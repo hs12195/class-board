@@ -3494,7 +3494,11 @@ function viewPoints(){
     '<button type="button" class="btn" style="background:#FFE066" onclick="enterSandbox()">🧪 進入學生體驗沙盒模式（自動發給測試用 30 顆星星）</button></section>';
   h += '<section class="card" style="background:#FFF8E1"><h3>🌟 老師額外獎勵：發放星星抽獎機會</h3>';
   h += '<div class="sub" style="margin-bottom:10px">點選全班或個別學生按鈕後，前台名字後方會<b>重新變回閃亮星星 ⭐</b>，可再次點擊抽獎！</div>';
-  h += '<div style="margin-bottom:12px"><button class="btn green" data-act="grantLottoAll">🌟 全班每人再抽獎一次</button></div>';
+  const remainTotal = b.students.reduce((n, st) => n + Math.max(0, drawAllowance(b, st.seat) - ((b.lotteryUsedCount && Number(b.lotteryUsedCount[st.seat])) || 0)), 0);
+  h += '<div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap">'+
+    '<button class="btn green" data-act="grantLottoAll">🌟 全班每人再抽獎一次</button>'+
+    '<button class="btn coral" data-act="revokeLottoAll"'+(remainTotal ? '' : ' disabled')+'>'+(S.revokeArm ? '⚠️ 再按一次確認歸零' : '↩️ 收回全班未抽的機會'+(remainTotal ? '（'+remainTotal+' 次）' : ''))+'</button>'+
+    '</div>';
   h += '<div class="seats">';
   b.students.forEach(s => {
     const ready = canDraw(s.seat);
@@ -3504,25 +3508,6 @@ function viewPoints(){
       '<span class="lbl">'+(ready ? '⭐ 可抽獎中' : (drew ? '已抽 +'+drew+'分 (點我再抽)' : '點我獎勵抽獎'))+'</span></span></button>';
   });
   h += '</div></section>';
-
-  {
-    const remainOf = seat => Math.max(0, drawAllowance(b, seat) - ((b.lotteryUsedCount && Number(b.lotteryUsedCount[seat])) || 0));
-    const holders = b.students.filter(s => remainOf(s.seat) > 0);
-    const totalRemain = holders.reduce((n, s) => n + remainOf(s.seat), 0);
-    h += '<section class="card" style="background:#FDEBE6"><h3>↩️ 收回學生的星星抽獎機會</h3>';
-    h += '<div class="sub" style="margin-bottom:10px">只收回「今天還沒抽」的機會，已經抽到的分數不會被扣（要扣分請用下方「課堂加減分」）。收回後前台名字後方的 ⭐ 會立刻消失；之後仍可用上方「發放抽獎機會」再給。</div>';
-    if (!holders.length) {
-      h += '<div class="note">目前沒有學生持有未使用的抽獎機會 👍</div>';
-    } else {
-      h += '<div style="margin-bottom:12px"><button class="btn coral" data-act="revokeLottoAll">'+(S.revokeArm ? '⚠️ 再按一次確認：全班歸零' : '🧹 全班抽獎機會歸零（目前共 '+totalRemain+' 次）')+'</button></div>';
-      holders.forEach(s => {
-        h += '<div class="lrow" style="grid-template-columns:1fr auto auto"><span style="font-size:19px"><b>'+s.seat+' 號 '+esc(s.name)+'</b> <span class="sub">還有 '+remainOf(s.seat)+' 次</span></span>'+
-          '<button class="btn sm sky" data-act="revokeLotto" data-seat="'+s.seat+'" data-mode="one">收回 1 次</button>'+
-          '<button class="btn sm coral" data-act="revokeLotto" data-seat="'+s.seat+'" data-mode="zero">歸零</button></div>';
-      });
-    }
-    h += '</section>';
-  }
 
   h += '<section class="card"><h3>⭐ 課堂加減分</h3>';
   h += '<div class="sub" style="margin-bottom:8px">步驟 1：選取學生（可單選或全選）</div>';
