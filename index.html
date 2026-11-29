@@ -864,9 +864,10 @@ function sbEnsure(){
     students: JSON.parse(JSON.stringify(b.students || [])),
     scores: Object.assign({}, b.scoreTotal || {}),
     pets: JSON.parse(JSON.stringify(b.pets || {})),
-    pointLogs: [], notice: b.notice || '', lotteryQuota: {}
+    pointLogs: [], notice: b.notice || '', lotteryQuota: {}, lotteryRevoke: {}
   };
   SB.db.lotteryQuota[getTodayTaipei()] = Object.assign({}, b.lotteryExtraQuota || {});
+  SB.db.lotteryRevoke[getTodayTaipei()] = Object.assign({}, b.lotteryRevoked || {});
 }
 function sbKeys(path){ return String(path).split('/').filter(Boolean); }
 function sbGet(path){
@@ -890,6 +891,7 @@ function sbSync(){
   (sb.students || []).forEach(s => { sb.scoreTotal[s.seat] = Number(sc[s.seat] || 0); });
   sb.pets = SB.db.pets || {};
   sb.lotteryExtraQuota = Object.assign({}, (SB.db.lotteryQuota && SB.db.lotteryQuota[getTodayTaipei()]) || {});
+  sb.lotteryRevoked = Object.assign({}, (SB.db.lotteryRevoke && SB.db.lotteryRevoke[getTodayTaipei()]) || {});
   sb.pointLogs = (Array.isArray(SB.db.pointLogs) ? SB.db.pointLogs : []).slice(0, 20);
   S.lastJson = '';
 }
@@ -944,18 +946,18 @@ async function fbGetBoardData(date){
   const r = await Promise.all([
     fbGet('students'), fbGet('notice'), fbGet('scores'), fbGet('pointLogs'), fbGet('carry'), null,
     fbGet('sourceOverrides/' + d), fbGet('homework/' + d), fbGet('tempItems/' + d),
-    fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d)
+    fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d), fbGet('lotteryRevoke/' + d)
   ]);
   const srcOv = r[6], hwDate = r[7];
   const src = srcOv || stepSchool(d, -1);
   const hwSrc = (src === d) ? hwDate : await fbGet('homework/' + src);
   const raw = {
     students: r[0], notice: r[1], scores: r[2], pointLogs: r[3], carry: r[4], pets: r[5],
-    sourceOverrides: {}, homework: {}, tempItems: {}, status: {}, lottery: {}, lotteryQuota: {}
+    sourceOverrides: {}, homework: {}, tempItems: {}, status: {}, lottery: {}, lotteryQuota: {}, lotteryRevoke: {}
   };
   if (srcOv) raw.sourceOverrides[d] = srcOv;
   raw.homework[d] = hwDate; raw.homework[src] = hwSrc;
-  raw.tempItems[d] = r[8]; raw.status[d] = r[9]; raw.lottery[d] = r[10]; raw.lotteryQuota[d] = r[11];
+  raw.tempItems[d] = r[8]; raw.status[d] = r[9]; raw.lottery[d] = r[10]; raw.lotteryQuota[d] = r[11]; raw.lotteryRevoke[d] = r[12];
   return raw;
 }
 
@@ -1092,6 +1094,9 @@ function buildBoardFromDb(rawDb, targetDate){
   Object.keys(todayQuota).forEach(seat => {
     lotteryExtraQuota[seat] = Number(todayQuota[seat] || 0);
   });
+  const todayRevoke = ((rawDb && rawDb.lotteryRevoke) || {})[date] || {};
+  const lotteryRevoked = {};
+  Object.keys(todayRevoke).forEach(seat => { lotteryRevoked[seat] = Number(todayRevoke[seat] || 0); });
 
   const scoreTotal = {};
   students.forEach(s => {
@@ -1102,7 +1107,7 @@ function buildBoardFromDb(rawDb, targetDate){
     today, date, weekday, source, srcAuto, srcOverride,
     notice: String((rawDb && rawDb.notice) || ''),
     students, lines, items, status, carry,
-    lotteryToday, lotteryUsedCount, lotteryExtraQuota,
+    lotteryToday, lotteryUsedCount, lotteryExtraQuota, lotteryRevoked,
     scoreTotal,
     pets: (rawDb && rawDb.pets) || {},
     pointLogs: pointLogsArr.slice(0, 20)
@@ -1527,6 +1532,23 @@ async function gsCore(fn){
     return { ok: true, count: stus.length };
   }
 
+  if (fn === 'revokeLottery') {
+    // args: seat 或 'all'、mode：'one' 收回 1 次 / 'zero' 今天剩下的全部歸零
+    const mode = args[1] === 'one' ? 'one' : 'zero';
+    const today = getTodayTaipei();
+    const b = S.sandbox ? S.sandboxBoard : buildBoardFromDb(await fbGetBoardData(today), today);
+    const targets = args[0] === 'all' ? b.students.map(x => x.seat) : [Number(args[0])];
+    const patches = {}; let total = 0;
+    targets.forEach(seat => {
+      const used = Number((b.lotteryUsedCount && b.lotteryUsedCount[seat]) || 0);
+      const remain = Math.max(0, drawAllowance(b, seat) - used);
+      const n = mode === 'one' ? Math.min(1, remain) : remain;
+      if (n > 0) { patches[seat] = SV_INC(n); total += n; }
+    });
+    if (total > 0) await fbPatch('lotteryRevoke/' + today, patches);
+    return { ok: true, total, count: Object.keys(patches).length };
+  }
+
   if (fn === 'addPoints') {
     const seats = args[0] || [], delta = Number(args[1] || 0), reason = String(args[2] || '');
     const stus = getStudentsList({ students: await fbGet('students') });
@@ -1541,7 +1563,7 @@ async function gsCore(fn){
   }
 
   if (fn === 'resetAllScores') {
-    await Promise.all([fbPut('scores', null), fbPut('lottery', null), fbPut('lotteryQuota', null), fbPut('pointLogs', null)]);
+    await Promise.all([fbPut('scores', null), fbPut('lottery', null), fbPut('lotteryQuota', null), fbPut('lotteryRevoke', null), fbPut('pointLogs', null)]);
     return { ok: true };
   }
 
@@ -1612,7 +1634,8 @@ function drawAllowance(b, seat){
     }) &&
     !b.carry.some(g => g.entries.some(e => e.seat === seat));
   const extra = (b.lotteryExtraQuota && Number(b.lotteryExtraQuota[seat])) || 0;
-  return (hwCompleted ? 1 : 0) + extra;
+  const revoked = (b.lotteryRevoked && Number(b.lotteryRevoked[seat])) || 0;   // 老師收回的次數
+  return Math.max(0, (hwCompleted ? 1 : 0) + extra - revoked);
 }
 function canDraw(seat){
   const b = S.board; if (!b) return false;
@@ -3482,6 +3505,25 @@ function viewPoints(){
   });
   h += '</div></section>';
 
+  {
+    const remainOf = seat => Math.max(0, drawAllowance(b, seat) - ((b.lotteryUsedCount && Number(b.lotteryUsedCount[seat])) || 0));
+    const holders = b.students.filter(s => remainOf(s.seat) > 0);
+    const totalRemain = holders.reduce((n, s) => n + remainOf(s.seat), 0);
+    h += '<section class="card" style="background:#FDEBE6"><h3>↩️ 收回學生的星星抽獎機會</h3>';
+    h += '<div class="sub" style="margin-bottom:10px">只收回「今天還沒抽」的機會，已經抽到的分數不會被扣（要扣分請用下方「課堂加減分」）。收回後前台名字後方的 ⭐ 會立刻消失；之後仍可用上方「發放抽獎機會」再給。</div>';
+    if (!holders.length) {
+      h += '<div class="note">目前沒有學生持有未使用的抽獎機會 👍</div>';
+    } else {
+      h += '<div style="margin-bottom:12px"><button class="btn coral" data-act="revokeLottoAll">'+(S.revokeArm ? '⚠️ 再按一次確認：全班歸零' : '🧹 全班抽獎機會歸零（目前共 '+totalRemain+' 次）')+'</button></div>';
+      holders.forEach(s => {
+        h += '<div class="lrow" style="grid-template-columns:1fr auto auto"><span style="font-size:19px"><b>'+s.seat+' 號 '+esc(s.name)+'</b> <span class="sub">還有 '+remainOf(s.seat)+' 次</span></span>'+
+          '<button class="btn sm sky" data-act="revokeLotto" data-seat="'+s.seat+'" data-mode="one">收回 1 次</button>'+
+          '<button class="btn sm coral" data-act="revokeLotto" data-seat="'+s.seat+'" data-mode="zero">歸零</button></div>';
+      });
+    }
+    h += '</section>';
+  }
+
   h += '<section class="card"><h3>⭐ 課堂加減分</h3>';
   h += '<div class="sub" style="margin-bottom:8px">步驟 1：選取學生（可單選或全選）</div>';
   h += '<div class="chips">';
@@ -3676,6 +3718,26 @@ adBody.addEventListener('click', async ev=>{
       await fetchBoard(true);
       renderAdmin();
       toast('🌟 已給予全班 ' + (res.count || '') + ' 位同學再抽獎一次！');
+    } catch(e){ handleErr(e); }
+    btn.disabled = false;
+    return;
+  }
+
+  if (act === 'revokeLotto' || act === 'revokeLottoAll') {
+    const all = act === 'revokeLottoAll';
+    if (all && !S.revokeArm) {
+      S.revokeArm = true; renderAdmin();
+      setTimeout(() => { if (S.revokeArm) { S.revokeArm = false; if (S.tab === 'points') renderAdmin(); } }, 4000);
+      return;
+    }
+    S.revokeArm = false;
+    btn.disabled = true;
+    try {
+      const res = await gs('revokeLottery', all ? 'all' : +btn.dataset.seat, btn.dataset.mode || 'zero');
+      S.writeSeq++; S.lastJson = '';
+      await fetchBoard(true);
+      renderAdmin();
+      toast(res.total ? '↩️ 已收回 ' + res.total + ' 次抽獎機會' : '沒有可收回的抽獎機會');
     } catch(e){ handleErr(e); }
     btn.disabled = false;
     return;
