@@ -15,8 +15,6 @@
  * 【外掛擴充模組設定】
  * ===================================================================== */
 const PLUGIN_URL = 'https://raw.githubusercontent.com/hs12195/class-board-plugins/main/lotto-plugins.js';
-/* 外掛檔的 SHA-256。雜湊不符時會拒絕載入（防止 GitHub 檔案被竄改後在教室頁面執行）。
- * 你自己更新 lotto-plugins.js 後，請重新執行 patch 或把這裡換成新的雜湊值；留空字串＝不檢查。 */
 const PLUGIN_SHA256 = 'b4fbc47659bc82cfa81d8e73448ea5aa81dbc710eacc3b58e65fab554531b744';
 window.LOTTO_PLUGINS = [];
 (async function () {
@@ -301,7 +299,6 @@ svg{display:block}
 .fish-btn.caught{animation:none;transform:scale(1.22);background:#FFFDF5;border-color:var(--red);color:var(--red);font-weight:700;z-index:3}
 .fish-btn.dim{opacity:.48}
 
-
 /* ---------- 全班抽籤點名活動 ---------- */
 .sky-icons{cursor:pointer;border-radius:14px;padding:2px 6px;transition:transform .12s}
 .sky-icons:active{transform:scale(.92)}
@@ -323,16 +320,30 @@ svg{display:block}
 .pick-winner .pw-seat{font-size:22px;font-weight:700;color:var(--navy)}
 .pick-winner .pw-name{font-size:34px;font-weight:700;color:var(--red);margin-top:2px}
 
-
 /* ---------- 🐾 班級電子寵物樂園 ---------- */
-.pet-modal{width:min(680px,100%);max-height:92vh}
-.pet-top-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;background:var(--odd);border:var(--bd);border-radius:16px}
+.pet-modal{width:min(740px,100%);max-height:92vh}
+.pet-top-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:10px 14px;background:var(--odd);border:var(--bd);border-radius:16px}
 .pet-sel{flex:1;min-width:170px;min-height:46px;padding:6px 12px;border:var(--bd);border-radius:12px;background:#FFF;font:inherit;font-size:18px;font-weight:700}
 .pet-pts-badge{padding:6px 14px;border:2.5px solid var(--ink);border-radius:999px;background:var(--yellow);font-size:18px;font-weight:700}
-.pet-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.pet-nav-btn{min-height:48px;border:var(--bd);border-radius:14px;background:var(--card);font-size:18px;font-weight:700}
+
+/* 🎪 全班寵物嘉年華進度條 */
+.carnival-bar{margin-bottom:10px;padding:9px 14px;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(135deg,#FFF3C4,#FDEBE6);box-shadow:2px 2px 0 var(--ink)}
+.carnival-bar.active{background:linear-gradient(135deg,#1B365D,#3B2D63);color:#FFF}
+.carnival-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:700;margin-bottom:6px}
+.carnival-track{height:14px;border:2px solid var(--ink);border-radius:999px;background:#FFF;overflow:hidden}
+.carnival-fill{height:100%;background:linear-gradient(90deg,#F2A497,#F6D27A,#6DB04F);transition:width .4s}
+
+/* 🎒 隨身背包列 */
+.bag-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFFDF5;font-size:13px}
+.bag-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:700}
+.bag-pill.gem{background:#EBF6FC}
+.bag-pill.snack{background:#FFF4D6}
+.bag-pill.bottle{background:#FDEBE6}
+
+.pet-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pet-nav-btn{min-height:46px;padding:4px 6px;border:var(--bd);border-radius:14px;background:var(--card);font-size:16px;font-weight:700}
 .pet-nav-btn.on{background:var(--sky);box-shadow:3px 3px 0 var(--ink)}
-.pet-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.pet-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px}
 .pet-card{padding:16px;border:var(--bd);border-radius:20px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
 .pet-card.locked{background:#F4F1EA;justify-content:center;min-height:260px}
 .pet-stage-tag{position:absolute;top:10px;left:12px;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);font-size:13px;font-weight:700}
@@ -343,26 +354,27 @@ svg{display:block}
 .pet-sub{font-size:15px;opacity:.85;margin-bottom:10px}
 .pet-prog-wrap{width:100%;height:18px;border:2.5px solid var(--ink);border-radius:999px;background:#FFF;overflow:hidden;margin-bottom:10px}
 .pet-prog-bar{height:100%;background:var(--green);transition:width .35s}
-.pet-speech{width:100%;min-height:56px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF;font-size:15px;line-height:1.4;margin-bottom:12px;display:flex;align-items:center;justify-content:center}
+.pet-speech{width:100%;min-height:56px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF;font-size:15px;line-height:1.4;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
 .pet-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .pet-act-btn{min-height:52px;padding:6px 4px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:2px 2px 0 var(--ink);font-size:15px;font-weight:700;line-height:1.2}
 .pet-act-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-.pet-act-btn small{display:block;font-size:12px;opacity:.75}
-.pet-street{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+.pet-act-btn small{display:block;font-size:11px;opacity:.8}
+.bag-feed-row{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px}
+.bag-feed-btn{flex:1;min-width:90px;min-height:40px;padding:4px 6px;border:2px solid var(--ink);border-radius:12px;background:#FFF4D6;font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.bag-feed-btn.fav{background:#FFE066;border-color:var(--red)}
+.diary-btn{margin-top:8px;width:100%;min-height:38px;border:2px solid var(--ink);border-radius:12px;background:#EBF6FC;font-size:14px;font-weight:700}
+
+.pet-street{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
 .street-item{padding:12px;border:var(--bd);border-radius:18px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center}
 .street-item.egg-only{opacity:.7;background:#F5F2EB}
 .street-ic{font-size:48px;line-height:1.1;margin:6px 0}
-.street-who{font-size:16px;font-weight:700}
+.street-who{font-size:15px;font-weight:700;line-height:1.3}
+.title-chip{display:inline-block;margin-top:2px;padding:1px 8px;border:1.5px solid var(--ink);border-radius:999px;background:#FFF3C4;font-size:12px;font-weight:700;color:var(--navy)}
 .street-pet{font-size:15px;color:var(--navy);font-weight:700;margin-bottom:8px}
-.street-btns{display:flex;gap:6px;width:100%}
-.street-btns button{flex:1;min-height:40px;padding:4px;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);font-size:13px;font-weight:700}
-.event-banner{margin-top:12px;padding:12px 14px;border:var(--bd);border-radius:16px;background:#FFF3C4;box-shadow:3px 3px 0 var(--ink);text-align:center;animation:pop .35s ease-out}
-.event-banner h4{font-size:19px;color:var(--red);margin-bottom:4px}
-.event-banner p{font-size:16px;line-height:1.45}
+.street-btns{display:flex;gap:5px;width:100%;flex-wrap:wrap}
+.street-btns button{flex:1;min-width:54px;min-height:38px;padding:4px;border:2px solid var(--ink);border-radius:10px;background:var(--yellow);font-size:13px;font-weight:700}
 
-
-
-/* ---------- ✨ 寵物進階表現、頭飾穿戴定位與獎勵明顯提示 ---------- */
+/* ---------- ✨ 寵物進階表現、頭飾穿戴定位與獎勵提示 ---------- */
 .pet-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:110px;height:105px;margin:18px 0 6px}
 .pet-avatar-wrap .pet-avatar{margin:0;font-size:78px;z-index:1;transition:transform .3s}
 .pet-avatar-wrap.lv-teen .pet-avatar{filter:drop-shadow(0 0 10px rgba(246,210,122,.9))}
@@ -372,6 +384,7 @@ svg{display:block}
 .pet-acc-wear.pos-neck{bottom:2px;left:50%;transform:translateX(-50%);font-size:34px}
 .pet-acc-wear.pos-eyes{top:26px;left:50%;transform:translateX(-50%);font-size:36px}
 .pet-acc-wear.pos-back{top:18px;left:-10px;font-size:40px;z-index:0}
+.pet-acc-wear.pos-float{top:-8px;right:-16px;font-size:34px;animation:float 3s ease-in-out infinite}
 
 .pet-badge-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
 .pet-talent-tag{padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:#EBF6FC;font-size:13px;font-weight:700;color:var(--navy)}
@@ -381,6 +394,7 @@ svg{display:block}
 .street-acc-wear.pos-neck{bottom:-2px;left:50%;transform:translateX(-50%);font-size:22px}
 .street-acc-wear.pos-eyes{top:14px;left:50%;transform:translateX(-50%);font-size:22px}
 .street-acc-wear.pos-back{top:10px;left:-10px;font-size:24px}
+.street-acc-wear.pos-float{top:-6px;right:-12px;font-size:22px}
 
 .pet-draw-alert{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -392,23 +406,45 @@ svg{display:block}
 .event-banner{margin-top:12px;padding:14px 16px;border:3px solid var(--ink);border-radius:18px;background:#FFF3C4;box-shadow:4px 4px 0 var(--ink);text-align:center;animation:pop .35s ease-out}
 .event-banner h4{font-size:20px;color:var(--red);margin-bottom:6px}
 .event-banner p{font-size:16px;line-height:1.5}
-.event-reward-pill{display:inline-block;margin-top:8px;padding:6px 16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--green);font-size:18px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.event-reward-pill{display:inline-block;margin-top:8px;padding:6px 16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--green);font-size:17px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 
-/* ---------- 🎒 寵物專屬小配件／點心屋 ---------- */
-.pet-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:20px 0 6px}
-.pet-avatar-wrap .pet-avatar{margin:0}
-.pet-acc-badge{position:absolute;top:-14px;right:-16px;font-size:34px;filter:drop-shadow(2px 2px 0 var(--ink));pointer-events:none;animation:twinkle 2.2s ease-in-out infinite}
-.pet-acc-list{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:24px;margin-bottom:6px;font-size:18px}
-.pet-shop-btn{width:100%;margin-top:8px;min-height:42px;border:2px solid var(--ink);border-radius:12px;background:var(--yellow);font-size:15px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
-.pet-shop-btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
-.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:10px}
-.shop-item{padding:12px 10px;border:var(--bd);border-radius:16px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center}
-.shop-item.owned{background:#FFF8E1}
+/* 商店與工坊樣式 */
+.shop-target-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;background:var(--odd);border:2px solid var(--ink);border-radius:14px;font-weight:700}
+.shop-slot-btn{min-height:38px;padding:4px 12px;border:2px solid var(--ink);border-radius:999px;background:#FFF;font-size:14px;font-weight:700}
+.shop-slot-btn.on{background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.shop-sec-title{margin:14px 0 8px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--th);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.shop-sec-title.gem-sec{background:linear-gradient(135deg,#EBF6FC,#F3E8FF)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.shop-card{position:relative;padding:12px 10px;border:var(--bd);border-radius:16px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center}
+.shop-card.craft-card{background:linear-gradient(180deg,#F7FBFF,#FFFDF8)}
+.shop-tag{align-self:flex-start;padding:1px 8px;border:1.5px solid var(--ink);border-radius:999px;background:var(--sky);font-size:11px;font-weight:700;margin-bottom:4px}
+.shop-tag.snack{background:var(--coral)}
+.shop-tag.craft{background:#E2D4FF}
 .shop-ic{font-size:42px;line-height:1.1;margin-bottom:4px}
-.shop-nm{font-size:17px;font-weight:700}
-.shop-ds{font-size:13px;opacity:.8;margin:4px 0 8px;min-height:2.6em}
-.shop-buy{width:100%;min-height:40px;border:2px solid var(--ink);border-radius:12px;background:var(--green);font-size:15px;font-weight:700}
-.shop-buy.equip{background:var(--sky)}
+.shop-name{font-size:16px;font-weight:700}
+.shop-desc{font-size:12px;opacity:.82;margin:4px 0 8px;min-height:2.6em;line-height:1.35}
+.recipe-pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.recipe-pill{padding:2px 7px;border:1.5px solid var(--ink);border-radius:999px;font-size:12px;font-weight:700;background:#FFF}
+.recipe-pill.ok{background:var(--green)}
+.recipe-pill.no{background:#FDEBE6;color:var(--red)}
+
+/* 🏅 榮譽成就牆 */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.ach-card{padding:14px;border:var(--bd);border-radius:18px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;gap:8px}
+.ach-top{display:flex;align-items:center;gap:10px}
+.ach-ic{font-size:38px;width:54px;height:54px;border:2px solid var(--ink);border-radius:14px;background:#FFF;display:grid;place-items:center;flex:none}
+.ach-tiers{display:flex;gap:6px;flex-wrap:wrap}
+.tier-pill{padding:3px 9px;border:2px solid var(--ink);border-radius:999px;font-size:12px;font-weight:700;background:#EEE;opacity:.65}
+.tier-pill.unlocked{opacity:1;background:#FFF3C4}
+.tier-pill.equipped{background:var(--green);box-shadow:2px 2px 0 var(--ink)}
+
+/* 📖 成長日記彈窗 */
+.diary-box{text-align:left}
+.diary-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.diary-stat{padding:10px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--odd);text-align:center}
+.diary-stat b{display:block;font-size:22px;color:var(--red)}
+.diary-sec{margin-top:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF}
+.diary-sec h4{font-size:16px;margin-bottom:6px;color:var(--navy)}
 
 /* ---------- ⏱️ 大字體視覺倒數計時器 ---------- */
 .timer-modal{width:min(540px,100%);text-align:center}
@@ -430,7 +466,6 @@ svg{display:block}
 @keyframes ringBell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-10deg)}}
 .timer-done-shake{animation:ringBell .6s ease-in-out 3}
 
-
 /* ---------- 🧪 老師專用：學生體驗沙盒模式 ---------- */
 .sandbox-banner{
   position:sticky;top:0;z-index:45;
@@ -450,7 +485,7 @@ body.sandbox-on #front{height:calc(100vh - 52px);height:calc(100dvh - 52px)}
 .rank-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-size:19px}
 .rank-row.top1{background:#FFF3C4}
 .rank-medal{width:32px;text-align:center;font-size:22px;font-weight:700;flex:none}
-.rank-name{flex:1;min-width:0}
+.rank-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rank-sc{font-size:22px;font-weight:700;color:var(--red)}
 
 /* ---------- 老師後台 ---------- */
@@ -509,9 +544,8 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
   .tabs{grid-template-columns:repeat(2,1fr)}
   .tab{font-size:15px;min-height:52px}
   .seats{grid-template-columns:repeat(2,1fr)}
+  .pet-nav{grid-template-columns:repeat(2,1fr)}
 }
-
-
 
 /* ---------- 🏡 寵物空間（依寵物種類的棲地背景） ---------- */
 .pet-room{position:relative;width:100%;height:232px;margin:30px 0 10px;border:var(--bd);border-radius:16px;overflow:hidden;background:#EBF6FC}
@@ -519,7 +553,7 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .room-tag{position:absolute;top:8px;left:8px;z-index:4;padding:1px 9px;border:2px solid var(--ink);border-radius:999px;background:rgba(255,254,250,.92);font-size:12px;font-weight:700}
 .pet-room .pet-avatar-wrap{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);margin:0;z-index:2}
 .room-items{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.room-item{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:0 8px;border:2px solid var(--ink);border-radius:10px;background:rgba(255,254,250,.9);font-size:22px;line-height:1}
+.room-item{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:0 8px;border:2px solid var(--ink);border-radius:10px;background:rgba(255,254,250,.9);font-size:20px;line-height:1}
 .room-item.on{background:var(--yellow)}
 .room-item small{font-size:11px;font-weight:700}
 .room-hint{padding:1px 8px;border-radius:999px;background:rgba(255,254,250,.88);font-size:11px;opacity:.85}
@@ -610,9 +644,9 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 
 <!-- ============ 🧪 老師專用：學生體驗沙盒模式提示條 ============ -->
 <div class="sandbox-banner" id="sandboxBanner">
-  <span>🧪 <b>【測試模擬模式中】</b>此處所有抽獎、花星星、養寵物、買配件都不會動到班級真實資料！</span>
+  <span>🧪 <b>【測試模擬模式中】</b>此處所有抽獎、花星星、養寵物、合成寶石都不會動到班級真實資料！</span>
   <div class="sb-acts">
-    <button type="button" class="sb-btn sky" id="sbGivePts">＋測試加 30 顆星星</button>
+    <button type="button" class="sb-btn sky" id="sbGivePts">＋測試加 30 星與寶石</button>
     <button type="button" class="sb-btn" id="sbReset">↺ 重設測試狀態</button>
     <button type="button" class="sb-btn warn" id="sbExit">✕ 結束測試回後台</button>
   </div>
@@ -722,16 +756,30 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
       <select id="petActorSel" class="pet-sel" aria-label="選擇你的座號姓名"></select>
       <span class="pet-pts-badge" id="petMyPts">⭐ 積分：0 分</span>
     </div>
-    <div class="pet-nav" style="grid-template-columns:repeat(3,1fr)">
+    <div id="carnivalBox"></div>
+    <div id="bagStripBox"></div>
+    <div class="pet-nav">
       <button type="button" class="pet-nav-btn on" data-pettab="my">🏡 我的寵物</button>
-      <button type="button" class="pet-nav-btn" data-pettab="shop">🎒 配件點心屋</button>
+      <button type="button" class="pet-nav-btn" data-pettab="shop">🎒 商店與工坊</button>
       <button type="button" class="pet-nav-btn" data-pettab="street">🏘️ 寵物街</button>
+      <button type="button" class="pet-nav-btn" data-pettab="ach">🏅 榮譽成就</button>
     </div>
     <div id="petDrawAlert"></div>
     <div id="petBody"></div>
     <div id="petEventBox"></div>
     <div class="row2">
       <button type="button" class="btn plain grow" id="petClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 📖 寵物成長日記彈窗 ============ -->
+<div class="overlay" id="diaryOv" role="dialog" aria-modal="true" aria-labelledby="diaryTtl">
+  <div class="modal diary-box">
+    <h2 id="diaryTtl">📖 寵物成長日記</h2>
+    <div id="diaryBody"></div>
+    <div class="row2">
+      <button type="button" class="btn green grow" id="diaryClose">關閉日記</button>
     </div>
   </div>
 </div>
@@ -795,10 +843,7 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 <script>
 /* =====================================================================
  * 【Firebase Realtime Database 設定】
- * 請將下方引號內的網址，替換為你 Firebase 控制台的 Realtime Database 網址
- * （例如：https://class-board-12345-default-rtdb.asia-southeast1.firebasedatabase.app）
  * ===================================================================== */
-
 const FIREBASE_DB_URL = 'https://class-board-8762b-default-rtdb.asia-southeast1.firebasedatabase.app';
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -822,12 +867,170 @@ function stepSchool(s,dir){ let d = addDays(s,dir); while(dow(d)===0 || dow(d)==
 function md(s){ const p = s.split('-'); return (+p[1])+'/'+(+p[2]); }
 function nowTime(){ return new Date().toLocaleTimeString('zh-TW',{hour12:false}); }
 
-/* Firebase 鍵值安全編碼（Firebase Key 不可包含 . # $ / [ ] |） */
-function fbKey(str){
-  return encodeURIComponent(String(str)).replace(/\./g, '%2E');
+function fbKey(str){ return encodeURIComponent(String(str)).replace(/\./g, '%2E'); }
+function fbUnkey(k){ try { return decodeURIComponent(String(k)); } catch(e) { return String(k); } }
+
+/* =====================================================================
+ * 💎 尋寶掉落物、隨身背包、本命零食、合成配件、成就與嘉年華常數定義
+ * ===================================================================== */
+const GEMS_DEF = {
+  ruby:     { id:'ruby',     icon:'🔴', name:'紅寶石碎片' },
+  sapphire: { id:'sapphire', icon:'🔵', name:'藍水晶碎片' },
+  emerald:  { id:'emerald',  icon:'🟢', name:'翡翠石碎片' },
+  prism:    { id:'prism',    icon:'🌈', name:'彩虹星鑽' }
+};
+
+const BAG_SNACKS_DEF = {
+  fish:   { id:'fish',   icon:'🐟', name:'香酥小魚乾' },
+  carrot: { id:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' },
+  honey:  { id:'honey',  icon:'🥞', name:'金黃蜂蜜鬆餅' }
+};
+
+// 每種寵物的本命最愛零食（餵食對應喜愛零食成長值 +2）
+const FAV_SNACK_BY_SPECIES = {
+  cat: 'fish', penguin: 'fish', owl: 'fish', turtle: 'fish',
+  shiba: 'carrot', rabbit: 'carrot', hamster: 'carrot',
+  fox: 'honey', dragon: 'honey', unicorn: 'honey'
+};
+
+const BOTTLE_MSGS = [
+  '「願你的每一天都像剛出爐的蜂蜜鬆餅一樣溫暖！」',
+  '「海風帶來遠方的祝福：努力學習的你最閃亮！」',
+  '「小海鷗偷偷告訴我，今天會有好事發生在你身上喔～」',
+  '「把煩惱裝進瓶子漂走，把快樂留在寵物小屋裡吧！」',
+  '「傳說集齊四種寶石，就能在工坊打造出夢幻裝備！」'
+];
+
+// 寶石合成工坊限定配件（無法用星星購買）
+const CRAFT_CATALOG = [
+  { id:'craft_wizard', icon:'🧙‍♂️', name:'魔法師尖帽',   recipe:{ sapphire:2, prism:1 }, desc:'蘊含星辰魔力的尖頂帽，戴上散發神祕學者氣息' },
+  { id:'craft_astro',  icon:'🪐', name:'太空人頭盔',   recipe:{ sapphire:2, emerald:2 }, desc:'探索宇宙的夢幻裝備，在寵物街回頭率 100%' },
+  { id:'craft_cape',   icon:'🦸', name:'金色王者披風', recipe:{ ruby:3, prism:1 },     desc:'只有頂尖尋寶獵人才能打造的傳說級披風' },
+  { id:'craft_halo',   icon:'🔮', name:'彩虹星辰光環', recipe:{ ruby:1, sapphire:1, emerald:1, prism:1 }, desc:'集結四大寶石精華的奇蹟聖物' }
+];
+
+// 嘉年華達標門檻
+const CARNIVAL_GOAL = 50;
+
+// 榮譽成就四大系列（銅／銀／金三階）
+const ACH_DEFS = [
+  {
+    key: 'hatch', icon: '🥚', name: '孵化大師',
+    desc: '細心照顧神祕蛋並成功孵化小寵物',
+    tiers: [
+      { lv:1, target:1,  badge:'🥉 初心者飼育員' },
+      { lv:2, target:2,  badge:'🥈 雙寵孵化達人' },
+      { lv:3, target:25, badge:'🥇 傳說孵化大師' } // 達標 2 隻孵化且任一隻互動滿 25 次
+    ]
+  },
+  {
+    key: 'social', icon: '🤝', name: '班級萬人迷',
+    desc: '熱心到同學家的寵物小屋串門子互動',
+    tiers: [
+      { lv:1, target:3,  badge:'🥉 友善小鄰居' },
+      { lv:2, target:10, badge:'🥈 暖心串門王' },
+      { lv:3, target:25, badge:'🥇 班級萬人迷' }
+    ]
+  },
+  {
+    key: 'hunter', icon: '💎', name: '寶藏獵人',
+    desc: '與寵物互動並帶回寶石、零食或漂流瓶',
+    tiers: [
+      { lv:1, target:2,  badge:'🥉 見習尋寶家' },
+      { lv:2, target:8,  badge:'🥈 寶石探險隊' },
+      { lv:3, target:20, badge:'🥇 傳奇寶藏獵人' }
+    ]
+  },
+  {
+    key: 'stylist', icon: '👑', name: '時尚造型師',
+    desc: '幫小寵物收集可愛與限定合成配件',
+    tiers: [
+      { lv:1, target:1,  badge:'🥉 萌寵穿搭師' },
+      { lv:2, target:3,  badge:'🥈 潮流造型師' },
+      { lv:3, target:6,  badge:'🥇 皇家時尚大師' }
+    ]
+  }
+];
+
+function emptyBag(){
+  return {
+    gems: { ruby:0, sapphire:0, emerald:0, prism:0 },
+    snacks: { fish:0, carrot:0, honey:0 },
+    bottles: 0,
+    bottleNotes: [],
+    stats: { visits:0, treasures:0, dailyGoodMorningDate:'' },
+    unlockedAch: {},
+    equippedTitle: ''
+  };
 }
-function fbUnkey(k){
-  try { return decodeURIComponent(String(k)); } catch(e) { return String(k); }
+
+function normBag(raw){
+  const b = emptyBag();
+  if (!raw || typeof raw !== 'object') return b;
+  if (raw.gems) Object.keys(b.gems).forEach(k => b.gems[k] = Number(raw.gems[k] || 0));
+  if (raw.snacks) Object.keys(b.snacks).forEach(k => b.snacks[k] = Number(raw.snacks[k] || 0));
+  b.bottles = Number(raw.bottles || 0);
+  b.bottleNotes = Array.isArray(raw.bottleNotes) ? raw.bottleNotes.slice(0, 10) : [];
+  if (raw.stats) {
+    b.stats.visits = Number(raw.stats.visits || 0);
+    b.stats.treasures = Number(raw.stats.treasures || 0);
+    b.stats.dailyGoodMorningDate = String(raw.stats.dailyGoodMorningDate || '');
+  }
+  b.unlockedAch = (raw.unlockedAch && typeof raw.unlockedAch === 'object') ? Object.assign({}, raw.unlockedAch) : {};
+  b.equippedTitle = String(raw.equippedTitle || '');
+  return b;
+}
+
+function evalAchievements(bag, slots){
+  const hatchedCount = slots.filter(p => p && p.stage === 'pet').length;
+  const maxCares = slots.reduce((m, p) => Math.max(m, Number((p && p.careCount) || 0)), 0);
+  const hatchVal = hatchedCount >= 2 && maxCares >= 25 ? 25 : hatchedCount;
+
+  const accSet = new Set();
+  slots.forEach(p => {
+    if (p && Array.isArray(p.accessories)) p.accessories.forEach(a => accSet.add(a));
+  });
+
+  const vals = {
+    hatch: hatchVal,
+    social: bag.stats.visits,
+    hunter: bag.stats.treasures,
+    stylist: accSet.size
+  };
+
+  const newlyUnlocked = [];
+  ACH_DEFS.forEach(def => {
+    const curVal = vals[def.key] || 0;
+    const prevLv = Number(bag.unlockedAch[def.key] || 0);
+    let newLv = prevLv;
+    def.tiers.forEach(t => {
+      if (curVal >= t.target && t.lv > newLv) {
+        newLv = t.lv;
+        newlyUnlocked.push({ series: def.name, badge: t.badge, lv: t.lv });
+      }
+    });
+    if (newLv > prevLv) {
+      bag.unlockedAch[def.key] = newLv;
+      if (!bag.equippedTitle && newlyUnlocked.length) {
+        bag.equippedTitle = newlyUnlocked[newlyUnlocked.length - 1].badge;
+      }
+    }
+  });
+  return { vals, newlyUnlocked };
+}
+
+function computeCarnivalProgress(petsMap){
+  let pts = 0;
+  Object.values(petsMap || {}).forEach(rec => {
+    if (!rec) return;
+    const slots = Array.isArray(rec.slots) ? rec.slots : (rec.slots ? Object.values(rec.slots) : []);
+    slots.forEach(p => {
+      if (!p) return;
+      if (p.stage === 'egg') pts += Number(p.growth || 0);
+      else if (p.stage === 'pet') pts += 5 + Number(p.careCount || 1);
+    });
+  });
+  return { current: pts, goal: CARNIVAL_GOAL, active: pts >= CARNIVAL_GOAL };
 }
 
 const S = {
@@ -844,7 +1047,7 @@ const S = {
 };
 
 /* =====================================================================
- * Firebase Realtime Database 讀寫引擎（全記憶體結構化資料，0.1 秒極速回應）
+ * Firebase Realtime Database 讀寫引擎
  * ===================================================================== */
 function dbBaseUrl(){
   if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes('請在這裡貼上')) {
@@ -853,7 +1056,6 @@ function dbBaseUrl(){
   return FIREBASE_DB_URL.replace(/\/+$/, '');
 }
 
-/* 🧪 沙盒：記憶體模擬資料庫。沙盒模式下所有 fb* 讀寫都導向這裡，完全不碰真實 Firebase */
 const SB = { db: null, src: null };
 function sbEnsure(){
   const b = S.sandboxBoard;
@@ -896,13 +1098,12 @@ function sbSync(){
   S.lastJson = '';
 }
 
-/* 原子扣星星：餘額不足就不扣（避免連點超支、負分） */
 async function spendStars(seat, cost){
+  if (cost <= 0) return;
   const tx = await fbTxn('scores/' + seat, cur => { const n = Number(cur) || 0; return n >= cost ? n - cost : undefined; });
   if (!tx.committed) throw new Error('星星積分不足 ' + cost + ' 分，快去完成作業抽獎集點吧！');
 }
-async function refundStars(seat, cost){ try { await fbPut('scores/' + seat, SV_INC(cost)); } catch(e){} }
-const PET_DAILY_CAP = 6;   // 每人每天寵物回禮上限（星星=1 單位、抽獎券=2 單位）
+async function refundStars(seat, cost){ if (cost > 0) { try { await fbPut('scores/' + seat, SV_INC(cost)); } catch(e){} } }
 
 async function fbGetAll(){
   const res = await fetch(dbBaseUrl() + '/boardData.json');
@@ -940,11 +1141,10 @@ async function fbGet(path){
   return res.json();
 }
 
-/* 只抓前台需要的節點（不再每 12 秒下載整個資料庫） */
 async function fbGetBoardData(date){
   const d = date || getTodayTaipei();
   const r = await Promise.all([
-    fbGet('students'), fbGet('notice'), fbGet('scores'), fbGet('pointLogs'), fbGet('carry'), null,
+    fbGet('students'), fbGet('notice'), fbGet('scores'), fbGet('pointLogs'), fbGet('carry'), fbGet('pets'),
     fbGet('sourceOverrides/' + d), fbGet('homework/' + d), fbGet('tempItems/' + d),
     fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d), fbGet('lotteryRevoke/' + d)
   ]);
@@ -961,8 +1161,6 @@ async function fbGetBoardData(date){
   return raw;
 }
 
-/* 以 ETag 做「讀取→修改→條件寫入」，多裝置同時操作時不會互相覆蓋。
- * updater 回傳 undefined 代表放棄寫入。若瀏覽器讀不到 ETag，會退回一般寫入。 */
 async function fbTxn(path, updater, tries){
   tries = tries || 6;
   if (S.sandbox) {
@@ -992,7 +1190,6 @@ async function fbTxn(path, updater, tries){
 }
 const SV_INC = n => ({ '.sv': { increment: n } });
 
-/* 預設範例學生名單（初次使用若資料庫為空時自動顯示，老師可在後台「班級名單」隨時修改） */
 function getStudentsList(rawDb){
   const arr = rawDb && rawDb.students;
   if (Array.isArray(arr) && arr.length) {
@@ -1027,7 +1224,6 @@ function buildBoardFromDb(rawDb, targetDate){
   const scoresMap = (rawDb && rawDb.scores) || {};
   const pointLogsArr = Array.isArray(rawDb && rawDb.pointLogs) ? rawDb.pointLogs : [];
 
-  /* 聯絡簿項目 */
   const dayLinesRaw = Array.isArray(homeworkMap[date]) ? homeworkMap[date] : [];
   const lines = dayLinesRaw.map(l => ({
     t: String(l.t || ''),
@@ -1035,7 +1231,6 @@ function buildBoardFromDb(rawDb, targetDate){
     name: String(l.name || l.t || '')
   }));
 
-  /* 作業來源日 */
   const srcAuto = stepSchool(date, -1);
   const srcOverride = sourceOverrides[date] || '';
   const source = srcOverride || srcAuto;
@@ -1054,7 +1249,6 @@ function buildBoardFromDb(rawDb, targetDate){
     });
   }
 
-  /* 當日作業狀態 */
   const status = {};
   const dayStatus = statusMap[date] || {};
   Object.keys(dayStatus).forEach(k => {
@@ -1062,12 +1256,11 @@ function buildBoardFromDb(rawDb, targetDate){
     if (v) status[fbUnkey(k)] = v;
   });
 
-  /* 跨日未結案欠交追蹤 */
   const carryGroups = {};
   Object.keys(carryMap).forEach(k => {
     const rec = carryMap[k];
     if (!rec || !rec.status) return;
-    if (rec.due >= date) return; // 只顯示早於檢視日的未結案
+    if (rec.due >= date) return;
     const gk = rec.due + '|' + rec.source + '|' + rec.name;
     if (!carryGroups[gk]) {
       carryGroups[gk] = { due: rec.due, source: rec.source, name: rec.name, entries: [] };
@@ -1077,7 +1270,6 @@ function buildBoardFromDb(rawDb, targetDate){
   const carry = Object.values(carryGroups).sort((a,b) => a.due.localeCompare(b.due));
   carry.forEach(g => g.entries.sort((a,b) => a.seat - b.seat));
 
-  /* 今日抽獎與總積分 */
   const todayLotto = lotteryMap[date] || {};
   const lotteryToday = {};
   const lotteryUsedCount = {};
@@ -1114,16 +1306,15 @@ function buildBoardFromDb(rawDb, targetDate){
   };
 }
 
-/* 統一後端呼叫轉接層（所有操作直接讀寫 Firebase Realtime Database） */
 async function gs(fn){
   const r = await gsCore.apply(null, arguments);
   if (S.sandbox && fn !== 'getBoard' && S.sandboxBoard) { sbEnsure(); sbSync(); }
   return r;
 }
+
 async function gsCore(fn){
   const args = Array.prototype.slice.call(arguments, 1);
 
-  /* 🧪 沙盒測試模式：所有操作在記憶體虛擬副本中執行，完全不寫入真實 Firebase */
   if (S.sandbox) {
     const sb = S.sandboxBoard;
     if (fn === 'getBoard') return JSON.parse(JSON.stringify(sb));
@@ -1137,14 +1328,15 @@ async function gsCore(fn){
       sbEnsure(); sbSet('scores/' + seat, sb.scoreTotal[seat]);
       return { ok: true, points: pts, todayTotal: sb.lotteryToday[seat], usedCount: sb.lotteryUsedCount[seat], total: sb.scoreTotal[seat] };
     }
-
   }
 
   if (fn === 'petAction') {
     const actorSeat = Number(args[0]);
     const ownerSeat = Number(args[1]);
-    const slotIdx = Number(args[2]); // 0 或 1
+    const slotIdx = Number(args[2]);
     const action = String(args[3]);
+    const extraArg = args[4];
+
     const stus = getStudentsList({ students: await fbGet('students') });
     const actor = stus.find(s => s.seat === actorSeat);
     const owner = stus.find(s => s.seat === ownerSeat);
@@ -1152,10 +1344,82 @@ async function gsCore(fn){
 
     const curScore = Number(await fbGet('scores/' + actorSeat)) || 0;
     const allPets = (await fbGet('pets')) || {};
+    const prevCarnival = computeCarnivalProgress(allPets);
+
     const actorRec = allPets[actorSeat] || {};
     const actorSlots = Array.isArray(actorRec.slots) ? actorRec.slots : (actorRec.slots ? Object.values(actorRec.slots) : []);
+    const actorBag = normBag(actorRec.bag);
     const actorHasHatched = actorSlots.some(p => p && p.stage === 'pet');
 
+    /* 🏅 切換配戴榮譽稱號 */
+    if (action === 'equip_title') {
+      const titleStr = String(extraArg || '');
+      const txTitle = await fbTxn('pets/' + actorSeat, cur => {
+        const rec = cur || { slots: [] };
+        const bag = normBag(rec.bag);
+        bag.equippedTitle = (bag.equippedTitle === titleStr) ? '' : titleStr;
+        rec.bag = bag;
+        return rec;
+      });
+      return { ok: true, newScore: curScore, slots: actorSlots, bag: txTitle.value.bag };
+    }
+
+    /* 🔮 寶石合成工坊：消耗寶石碎片合成限定配件 */
+    if (action.startsWith('craft_')) {
+      const craftItem = CRAFT_CATALOG.find(x => x.id === action);
+      if (!craftItem) throw new Error('找不到此合成配方');
+      if (actorSeat !== ownerSeat) throw new Error('只能在自己的工坊合成配件喔！');
+      const targetPet = actorSlots[slotIdx];
+      if (!targetPet || targetPet.stage !== 'pet') {
+        throw new Error('要等小寵物破殼出生之後，才能幫牠合成限定配件喔！');
+      }
+      const owned = Array.isArray(targetPet.accessories) ? targetPet.accessories : [];
+      if (owned.includes(craftItem.icon)) {
+        throw new Error('這隻小寵物已經擁有「' + craftItem.name + '」囉！');
+      }
+      for (const gk of Object.keys(craftItem.recipe)) {
+        const need = craftItem.recipe[gk];
+        if ((actorBag.gems[gk] || 0) < need) {
+          throw new Error((GEMS_DEF[gk] ? GEMS_DEF[gk].name : gk) + '不足（需要 ' + need + ' 顆）');
+        }
+      }
+
+      let newlyUnlockedAch = [];
+      const txCraft = await fbTxn('pets/' + actorSeat, cur => {
+        const rec = cur || { slots: [] };
+        const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+        const bag = normBag(rec.bag);
+        const p = slots[slotIdx];
+        if (!p || p.stage !== 'pet') return undefined;
+        for (const gk of Object.keys(craftItem.recipe)) {
+          if ((bag.gems[gk] || 0) < craftItem.recipe[gk]) return undefined;
+        }
+        for (const gk of Object.keys(craftItem.recipe)) {
+          bag.gems[gk] -= craftItem.recipe[gk];
+        }
+        const accList = Array.isArray(p.accessories) ? p.accessories.slice() : [];
+        if (!accList.includes(craftItem.icon)) accList.push(craftItem.icon);
+        p.accessories = accList;
+        p.equippedAcc = craftItem.icon;
+        p.lastSpeech = '哇啊啊！用珍貴寶石合成了限定「' + craftItem.name + ' ' + craftItem.icon + '」！全班都會羨慕我！';
+        slots[slotIdx] = p;
+        const ev = evalAchievements(bag, slots);
+        newlyUnlockedAch = ev.newlyUnlocked;
+        return { slots, bag };
+      });
+      if (!txCraft.committed) throw new Error('合成失敗，請確認寶石數量');
+
+      return {
+        ok: true,
+        newScore: curScore,
+        slots: txCraft.value.slots,
+        bag: txCraft.value.bag,
+        craftedItem: craftItem,
+        newlyUnlockedAch
+      };
+    }
+
+    /* 🛍️ 星星商店購買一般配件與高級點心 */
     const SHOP_ITEMS = {
       acc_crown:  { id:'acc_crown',  type:'acc',   icon:'👑', name:'閃亮小皇冠',   cost:8,  desc:'戴在頭上超威風！寵物街也看得到' },
       acc_bow:    { id:'acc_bow',    type:'acc',   icon:'🎀', name:'粉紅蝴蝶結',   cost:5,  desc:'可愛度破表的經典造型蝴蝶結' },
@@ -1181,10 +1445,12 @@ async function gsCore(fn){
         throw new Error('星星積分不足 ' + item.cost + ' 分，快去集點吧！');
       }
 
+      let newlyUnlockedAch = [];
       await spendStars(actorSeat, item.cost);
       const txShop = await fbTxn('pets/' + ownerSeat, cur => {
         const rec = cur || { slots: [] };
         const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+        const bag = normBag(rec.bag);
         const p = slots[slotIdx];
         if (!p || p.stage !== 'pet') return undefined;
         if (item.type === 'acc') {
@@ -1199,10 +1465,12 @@ async function gsCore(fn){
           p.careCount = Number(p.careCount || 1) + addCare;
           p.snacks = p.snacks || {};
           p.snacks[item.id] = Number(p.snacks[item.id] || 0) + 1;
-          p.lastSpeech = '嗚哇！是高級的「' + item.name + (item.icon === '🪽' ? '' : ' ' + item.icon) + '」！幸福爆表，互動度 +' + addCare + '！';
+          p.lastSpeech = '嗚哇！是高級的「' + item.name + '」！幸福爆表，互動度 +' + addCare + '！';
         }
         slots[slotIdx] = p;
-        return { slots };
+        const ev = evalAchievements(bag, slots);
+        newlyUnlockedAch = ev.newlyUnlocked;
+        return { slots, bag };
       }).catch(async e => { await refundStars(actorSeat, item.cost); throw e; });
       if (!txShop.committed) { await refundStars(actorSeat, item.cost); throw new Error('購買未完成，請再試一次'); }
 
@@ -1213,22 +1481,35 @@ async function gsCore(fn){
       }].concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
 
       const newScore = Number(await fbGet('scores/' + actorSeat)) || 0;
-      return { ok: true, newScore, slots: txShop.value.slots, shopPurchased: item };
+      return {
+        ok: true,
+        newScore,
+        slots: txShop.value.slots,
+        bag: txShop.value.bag,
+        shopPurchased: item,
+        newlyUnlockedAch
+      };
     }
 
+    /* 👕 穿戴／卸下配件 */
     if (action === 'equip_acc') {
-      const iconToEquip = String(args[4] || '');
+      const iconToEquip = String(extraArg || '');
       const txEq = await fbTxn('pets/' + ownerSeat, cur => {
         const rec = cur || { slots: [] };
         const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+        const bag = normBag(rec.bag);
         const p = slots[slotIdx];
         if (!p || p.stage !== 'pet') return undefined;
         p.equippedAcc = (p.equippedAcc === iconToEquip) ? '' : iconToEquip;
         slots[slotIdx] = p;
-        return { slots };
+        return { slots, bag };
       });
-      return { ok: true, newScore: curScore, slots: txEq.value ? txEq.value.slots : actorSlots };
+      return { ok: true, newScore: curScore, slots: txEq.value ? txEq.value.slots : actorSlots, bag: txEq.value ? txEq.value.bag : actorBag };
     }
+
+    /* 🎒 使用背包免費零食餵食（不扣星星，本命零食成長值 +2！） */
+    const isBagFeed = action.startsWith('bag_feed_');
+    const bagSnackKey = isBagFeed ? action.replace('bag_feed_', '') : '';
 
     let cost = 0;
     if (action === 'adopt') {
@@ -1242,6 +1523,13 @@ async function gsCore(fn){
       if (actorSlots[1]) throw new Error('你已經擁有第二隻小寵物啦！');
       if (curScore < 25) throw new Error('開啟第二隻寵物空間需要 25 顆星星（25 分）喔！');
       cost = 25;
+    } else if (isBagFeed) {
+      if (!BAG_SNACKS_DEF[bagSnackKey]) throw new Error('找不到此背包零食');
+      if ((actorBag.snacks[bagSnackKey] || 0) < 1) throw new Error('背包裡的「' + BAG_SNACKS_DEF[bagSnackKey].name + '」已經用完囉！');
+      if (actorSeat !== ownerSeat && !actorHasHatched) {
+        throw new Error('要等自己的小寵物破殼出生之後，才能去同學家串門子喔！');
+      }
+      cost = 0;
     } else {
       if (actorSeat !== ownerSeat && !actorHasHatched) {
         throw new Error('要等自己的小寵物破殼出生之後，才能去同學家串門子喔！');
@@ -1262,7 +1550,6 @@ async function gsCore(fn){
       { id:'dragon',  name:'水晶小飛龍', icon:'🐉', rarity:'傳說', w:3 },
       { id:'unicorn', name:'彩虹獨角獸', icon:'🦄', rarity:'傳說', w:3 }
     ];
-    // 確保每位學生開出的寵物絕對不會重複（排除自己已擁有的所有 speciesId）
     function rollUniqueSpecies(ownedIds){
       const excludeSet = new Set((ownedIds || []).filter(Boolean));
       const pool = SPECIES_POOL.filter(x => !excludeSet.has(x.id));
@@ -1276,16 +1563,19 @@ async function gsCore(fn){
       return finalPool[0];
     }
 
-    let eventCard = null;
     let speech = '';
     let hatchedNow = null;
     let evolvedNow = null;
     let isAdvancedPet = false;
+    let favSnackTriggered = false;
+    let growthGain = 1;
 
-    await spendStars(actorSeat, cost);
+    if (cost > 0) await spendStars(actorSeat, cost);
+
     const tx = await fbTxn('pets/' + ownerSeat, cur => {
       const rec = cur || { slots: [] };
       const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+      const bag = normBag(rec.bag);
       const eggIcons = ['🥚', '🪺', '🔮', '🌟'];
 
       if (action === 'adopt') {
@@ -1299,10 +1589,11 @@ async function gsCore(fn){
           lastAction: '',
           streak: 0,
           memories: {},
+          treasureLog: [],
           lastSpeech: '一顆暖呼呼的神祕蛋誕生了！用星星照顧牠就會破殼喔～'
         };
         speech = slots[0].lastSpeech;
-        return { slots };
+        return { slots, bag };
       }
 
       if (action === 'unlock2') {
@@ -1316,10 +1607,11 @@ async function gsCore(fn){
           lastAction: '',
           streak: 0,
           memories: {},
+          treasureLog: [],
           lastSpeech: '第二顆閃亮神祕蛋登場！裡面保證是一隻全新的夥伴喔！'
         };
         speech = slots[1].lastSpeech;
-        return { slots };
+        return { slots, bag };
       }
 
       const pet = slots[slotIdx];
@@ -1341,30 +1633,42 @@ async function gsCore(fn){
           pet.speciesName = sp.name;
           pet.icon = sp.icon;
           pet.rarity = sp.rarity;
+          pet.bornDate = getTodayTaipei();
           pet.careCount = 1;
           pet.lastAction = action;
           pet.streak = 1;
           hatchedNow = sp;
-          speech = '咔啦咔啦——「' + sp.name + ' ' + sp.icon + '」破殼出生啦！主人請多多指教！';
+          const favKey = FAV_SNACK_BY_SPECIES[sp.id] || 'honey';
+          speech = '咔啦咔啦——「' + sp.name + ' ' + sp.icon + '」破殼出生啦！（最愛吃 ' + BAG_SNACKS_DEF[favKey].icon + BAG_SNACKS_DEF[favKey].name + ' 喔！）';
         } else {
           const left = (pet.maxGrowth || 5) - pet.growth;
           speech = '蛋殼輕輕搖晃了一下！還差 ' + left + ' 點成長值就會破殼囉～';
         }
         pet.lastSpeech = speech;
         slots[slotIdx] = pet;
-        return { slots };
+        return { slots, bag };
       }
 
-      // 已孵化小寵物的互動與階段進階（12 次覺醒、25 次守護神）
-      const actKey = ['feed', 'pet', 'play', 'trick'].includes(action) ? action : 'pet';
+      // 已孵化小寵物互動（支援一般星星互動與背包本命零食彩蛋）
+      const actKey = isBagFeed ? 'feed' : (['feed', 'pet', 'play', 'trick'].includes(action) ? action : 'pet');
       const actNameMap = { feed: '餵食點心', pet: '溫柔摸頭', play: '開心陪玩', trick: '才藝特訓' };
+
+      const favKey = FAV_SNACK_BY_SPECIES[pet.speciesId] || 'honey';
+      if (isBagFeed && bagSnackKey === favKey) {
+        favSnackTriggered = true;
+        growthGain = 2; // 本命零食彩蛋：成長值 +2！
+      } else {
+        growthGain = 1;
+      }
+
       const prevCares = Number(pet.careCount || 1);
-      const newCares = prevCares + 1;
+      const newCares = prevCares + growthGain;
       const prevAct = pet.lastAction || '';
       const sameAct = (prevAct === actKey);
       pet.streak = sameAct ? (Number(pet.streak || 0) + 1) : 1;
       pet.lastAction = actKey;
       pet.careCount = newCares;
+      if (!pet.bornDate) pet.bornDate = getTodayTaipei();
       if (newCares >= 12) isAdvancedPet = true;
 
       if (prevCares < 12 && newCares >= 12) {
@@ -1373,13 +1677,18 @@ async function gsCore(fn){
         evolvedNow = { cares: newCares, title: '👑 傳說守護神' };
       }
 
-      const prevCountOfThis = Number(m[actKey] || 0);
-      m[actKey] = prevCountOfThis + 1;
+      m[actKey] = Number(m[actKey] || 0) + 1;
       m.total = Number(m.total || 0) + 1;
       m.name = actor.name;
       pet.memories[actorSeat] = m;
 
-      if (actorSeat !== ownerSeat) {
+      if (favSnackTriggered) {
+        const snDef = BAG_SNACKS_DEF[bagSnackKey];
+        speech = '💖【本命零食彩蛋觸發！】這是我最愛吃的「' + snDef.icon + snDef.name + '」！幸福感爆棚，成長互動值直接 +2 ✨';
+      } else if (isBagFeed) {
+        const snDef = BAG_SNACKS_DEF[bagSnackKey];
+        speech = '😋 哇～謝謝你請我吃背包裡的「' + snDef.icon + snDef.name + '」！完全不扣星星超開心！';
+      } else if (actorSeat !== ownerSeat) {
         speech = m.total === 1
           ? '哇！是 ' + actorSeat + ' 號 ' + actor.name + ' 第一次來找我玩，還幫我' + actNameMap[actKey] + '，好開心！'
           : actorSeat + ' 號 ' + actor.name + ' 又來串門子啦！你已經照顧我 ' + m.total + ' 次了，最喜歡你！';
@@ -1388,12 +1697,12 @@ async function gsCore(fn){
       } else if (actKey === 'trick') {
         const tricks = [
           '一個華麗的空中翻滾並對主人敬禮！',
-          '用鼻子頂起三顆閃亮星星轉圈圈！',
+          '用鼻子頂起三顆閃亮寶石轉圈圈！',
           '跳了一段超可愛的勝利搖擺舞！'
         ];
         speech = '「' + pet.speciesName + '」使出了進階才藝——' + tricks[newCares % tricks.length];
       } else if (newCares >= 12) {
-        speech = '（進階覺醒狀態）謝謝主人的「' + actNameMap[actKey] + '」！我現在充滿能量，隨時準備幫主人叼回星星禮物！';
+        speech = '（進階覺醒狀態）謝謝主人的「' + actNameMap[actKey] + '」！我現在充滿能量，隨時準備幫主人叼回稀有寶物！';
       } else if (pet.streak >= 3) {
         speech = '主人～你連續 ' + pet.streak + ' 次都幫我「' + actNameMap[actKey] + '」了！再互動 ' + Math.max(0, 12 - newCares) + ' 次我就要覺醒進化囉！';
       } else {
@@ -1402,56 +1711,159 @@ async function gsCore(fn){
 
       pet.lastSpeech = speech;
       slots[slotIdx] = pet;
-      return { slots };
-    }).catch(async e => { await refundStars(actorSeat, cost); throw e; });
+      return { slots, bag };
+    }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
 
-    if (!tx.committed) { await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
+    if (!tx.committed) { if (cost > 0) await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
 
-    // 觸發「寵物尋寶／幸運回禮」（進階覺醒期或使用才藝秀時機率高達 65%，一般為 50%）
-    const eventChance = (isAdvancedPet || action === 'trick') ? 0.35 : 0.30;   // 期望回禮約 0.6～0.7 顆 < 成本 1 顆
-    let bonusPts = 0;
-    let rewardCapped = false;
-    let bonusDraw = false;
-    if (action !== 'adopt' && action !== 'unlock2' && Math.random() < eventChance) {
-      const EVENTS = [
-        { title:'🍀 寵物尋寶大成功！', desc:'小寵物在草叢裡挖到 1 顆閃亮星星，開心叼回來送給你！', pts: 1, draw: false },
-        { title:'💎 寵物發現寶藏箱！', desc:'小寵物找到閃閃發光的寶石盒，直接送給你 +2 顆星星！', pts: 2, draw: false },
-        { title:'👑 傳說級星星大豐收！', desc:'太幸運啦！小寵物在彩虹樹下撿到 +3 顆星星大獎送給主人！', pts: 3, draw: false },
-        { title:'🎁 寵物送你幸運抽獎券！', desc:'小寵物向流星許願，幫你爭取到「額外 1 次 +1～+3 分抽獎機會」！', pts: 0, draw: true }
-      ];
-      eventCard = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-      {
-        const units = eventCard.draw ? 2 : eventCard.pts;
-        const capTx = await fbTxn('petReward/' + getTodayTaipei() + '/' + actorSeat, c => { const n = Number(c) || 0; return (n + units <= PET_DAILY_CAP) ? n + units : undefined; });
-        if (!capTx.committed) { eventCard = null; rewardCapped = true; }
-      }
-      if (eventCard && eventCard.pts > 0) {
-        bonusPts = eventCard.pts;
-        await fbPut('scores/' + actorSeat, SV_INC(bonusPts));
-      }
-      if (eventCard && eventCard.draw) {
-        bonusDraw = true;
-        await fbPut('lotteryQuota/' + getTodayTaipei() + '/' + actorSeat, SV_INC(1));
+    /* 💎 尋寶系統重構（取消星星／抽獎券，改掉寶石碎片、免費零食與漂流瓶） */
+    const todayStr = getTodayTaipei();
+    const isGoodMorningFirst = (action !== 'adopt' && action !== 'unlock2' && actorBag.stats.dailyGoodMorningDate !== todayStr);
+    const baseChance = (isAdvancedPet || action === 'trick') ? 0.55 : 0.45;
+    const willDropTreasure = (action !== 'adopt' && action !== 'unlock2') && (isGoodMorningFirst || Math.random() < baseChance);
+
+    let treasureDrop = null;
+    if (willDropTreasure) {
+      const r = Math.random();
+      if (r < 0.48) {
+        // 4 種寶石碎片
+        const gemKeys = ['ruby', 'sapphire', 'emerald', 'prism'];
+        const weights = [32, 32, 26, 10];
+        let roll = Math.random() * 100, chosenGem = 'ruby';
+        for (let i = 0; i < gemKeys.length; i++) {
+          roll -= weights[i];
+          if (roll <= 0) { chosenGem = gemKeys[i]; break; }
+        }
+        const gDef = GEMS_DEF[chosenGem];
+        treasureDrop = {
+          kind: 'gem',
+          key: chosenGem,
+          icon: gDef.icon,
+          name: gDef.name,
+          title: isGoodMorningFirst ? '🌅 每日早安首互動必掉寶物！' : '💎 寵物尋寶發現寶石碎片！',
+          desc: '小寵物在草叢裡挖到了閃亮的「' + gDef.icon + ' ' + gDef.name + '」，已放進你的隨身背包！'
+        };
+      } else if (r < 0.88) {
+        // 3 種免費隨身零食
+        const snackKeys = ['fish', 'carrot', 'honey'];
+        const chosenSnack = snackKeys[Math.floor(Math.random() * snackKeys.length)];
+        const sDef = BAG_SNACKS_DEF[chosenSnack];
+        treasureDrop = {
+          kind: 'snack',
+          key: chosenSnack,
+          icon: sDef.icon,
+          name: sDef.name,
+          title: isGoodMorningFirst ? '🌅 早安首互動驚喜點心！' : '🍱 寵物叼回免費隨身零食！',
+          desc: '小寵物找到了「' + sDef.icon + ' ' + sDef.name + '」放進背包！下次餵食免扣星星，餵給對應喜愛寵物成長值 +2！'
+        };
+      } else {
+        // 稀有漂流瓶紀念品
+        const note = BOTTLE_MSGS[Math.floor(Math.random() * BOTTLE_MSGS.length)];
+        treasureDrop = {
+          kind: 'bottle',
+          icon: '🍾',
+          name: '神祕漂流瓶紀念品',
+          note: note,
+          title: '🍾 撿到稀有「神祕漂流瓶紀念品」！',
+          desc: '小寵物在海邊撿到一個閃閃發光的漂流瓶，裡面寫著：' + note
+        };
       }
     }
 
-    const netDelta = -cost + bonusPts;
-    const reasonTxt = action === 'adopt' ? '🥚 領養第一顆神祕蛋'
-      : action === 'unlock2' ? '🏡 開啟第二隻寵物空間'
-      : (actorSeat === ownerSeat ? '🐾 照顧自己的小寵物' : '🤝 串門子照顧 ' + ownerSeat + '號寵物') + (bonusPts ? '（寵物尋寶回禮 +' + bonusPts + '）' : '');
-    await fbTxn('pointLogs', old => [{ seat: actorSeat, name: actor.name, delta: netDelta, reason: reasonTxt, ts: Date.now() }].concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
+    // 更新互動者（actorSeat）的隨身背包、消耗背包零食、統計成就與記錄成長日記尋寶戰績
+    let newlyUnlockedAch = [];
+    let finalActorBag = null;
+    const txActor = await fbTxn('pets/' + actorSeat, cur => {
+      const rec = cur || { slots: [] };
+      const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+      const bag = normBag(rec.bag);
+
+      if (isBagFeed && bagSnackKey) {
+        bag.snacks[bagSnackKey] = Math.max(0, Number(bag.snacks[bagSnackKey] || 0) - 1);
+      }
+      if (isGoodMorningFirst) {
+        bag.stats.dailyGoodMorningDate = todayStr;
+      }
+      if (actorSeat !== ownerSeat && action !== 'adopt' && action !== 'unlock2') {
+        bag.stats.visits += 1;
+      }
+      if (treasureDrop) {
+        bag.stats.treasures += 1;
+        if (treasureDrop.kind === 'gem') {
+          bag.gems[treasureDrop.key] = Number(bag.gems[treasureDrop.key] || 0) + 1;
+        } else if (treasureDrop.kind === 'snack') {
+          bag.snacks[treasureDrop.key] = Number(bag.snacks[treasureDrop.key] || 0) + 1;
+        } else if (treasureDrop.kind === 'bottle') {
+          bag.bottles += 1;
+          bag.bottleNotes.unshift(treasureDrop.note);
+          bag.bottleNotes = bag.bottleNotes.slice(0, 10);
+        }
+        // 若是照顧自己的寵物，把尋寶戰績寫進該寵物的成長日記
+        if (actorSeat === ownerSeat && slots[slotIdx]) {
+          const logs = Array.isArray(slots[slotIdx].treasureLog) ? slots[slotIdx].treasureLog.slice() : [];
+          logs.unshift({ date: todayStr, icon: treasureDrop.icon, name: treasureDrop.name });
+          slots[slotIdx].treasureLog = logs.slice(0, 12);
+        }
+      }
+
+      const ev = evalAchievements(bag, slots);
+      newlyUnlockedAch = ev.newlyUnlocked;
+      finalActorBag = bag;
+      return { slots, bag };
+    });
+
+    // 檢查全班寵物嘉年華是否剛好在這次達標！
+    const latestPets = S.sandbox ? SB.db.pets : ((await fbGet('pets')) || {});
+    const afterCarnival = computeCarnivalProgress(latestPets);
+    let carnivalJustUnlocked = false;
+    if (!prevCarnival.active && afterCarnival.active) {
+      carnivalJustUnlocked = true;
+      // 自動為全班已孵化的寵物解鎖「🎈 慶典彩色氣球」配件
+      for (const st of stus) {
+        await fbTxn('pets/' + st.seat, cur => {
+          const rec = cur || { slots: [] };
+          const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+          let changed = false;
+          slots.forEach(p => {
+            if (p && p.stage === 'pet') {
+              const acc = Array.isArray(p.accessories) ? p.accessories.slice() : [];
+              if (!acc.includes('🎈')) {
+                acc.push('🎈');
+                p.accessories = acc;
+                changed = true;
+              }
+            }
+          });
+          return changed ? { slots, bag: normBag(rec.bag) } : undefined;
+        });
+      }
+    }
+
+    if (cost > 0) {
+      const reasonTxt = action === 'adopt' ? '🥚 領養第一顆神祕蛋'
+        : action === 'unlock2' ? '🏡 開啟第二隻寵物空間'
+        : (actorSeat === ownerSeat ? '🐾 照顧自己的小寵物' : '🤝 串門子照顧 ' + ownerSeat + '號寵物');
+      await fbTxn('pointLogs', old => [{ seat: actorSeat, name: actor.name, delta: -cost, reason: reasonTxt, ts: Date.now() }].concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
+    }
 
     const newScore = Number(await fbGet('scores/' + actorSeat)) || 0;
+    const latestOwnerRec = S.sandbox ? sbGet('pets/' + ownerSeat) : await fbGet('pets/' + ownerSeat);
+    const latestOwnerSlots = latestOwnerRec && latestOwnerRec.slots ? (Array.isArray(latestOwnerRec.slots) ? latestOwnerRec.slots : Object.values(latestOwnerRec.slots)) : tx.value.slots;
+
     return {
       ok: true,
       newScore,
-      slots: tx.value.slots,
+      slots: latestOwnerSlots,
+      actorBag: finalActorBag || (txActor.value && txActor.value.bag),
       speech,
       hatchedNow,
       evolvedNow,
-      eventCard,
-      bonusDraw,
-      rewardCapped
+      treasureDrop,
+      isGoodMorningFirst,
+      favSnackTriggered,
+      growthGain,
+      newlyUnlockedAch,
+      carnivalJustUnlocked
     };
   }
 
@@ -1481,9 +1893,7 @@ async function gsCore(fn){
   }
 
   if (fn === 'saveNotice') { await fbPut('notice', args[0] || ''); return { ok: true }; }
-
   if (fn === 'setSource') { await fbPut('sourceOverrides/' + args[0], args[1] || null); return { ok: true }; }
-
   if (fn === 'addTempItem')    { await fbPut('tempItems/' + args[0] + '/' + fbKey(args[1]), true);  return { ok: true }; }
   if (fn === 'removeTempItem') { await fbPut('tempItems/' + args[0] + '/' + fbKey(args[1]), null); return { ok: true }; }
 
@@ -1533,7 +1943,6 @@ async function gsCore(fn){
   }
 
   if (fn === 'revokeLottery') {
-    // args: seat 或 'all'、mode：'one' 收回 1 次 / 'zero' 今天剩下的全部歸零
     const mode = args[1] === 'one' ? 'one' : 'zero';
     const today = getTodayTaipei();
     const b = S.sandbox ? S.sandboxBoard : buildBoardFromDb(await fbGetBoardData(today), today);
@@ -1552,7 +1961,7 @@ async function gsCore(fn){
   if (fn === 'addPoints') {
     const seats = args[0] || [], delta = Number(args[1] || 0), reason = String(args[2] || '');
     const stus = getStudentsList({ students: await fbGet('students') });
-    const patches = {}, newLogs = [];
+    const newLogs = [];
     seats.forEach(seat => {
       const stu = stus.find(x => x.seat === seat);
       newLogs.push({ seat: Number(seat), name: stu ? stu.name : '', delta, reason, ts: Date.now() });
@@ -1591,7 +2000,6 @@ function enqueue(fn, args){
   return S.queue;
 }
 
-/* ---------- 連點座號自動合併批次送出（250ms 防抖） ---------- */
 function flushStatusBuffer(){
   clearTimeout(S.batchTimer);
   S.batchTimer = null;
@@ -1634,7 +2042,7 @@ function drawAllowance(b, seat){
     }) &&
     !b.carry.some(g => g.entries.some(e => e.seat === seat));
   const extra = (b.lotteryExtraQuota && Number(b.lotteryExtraQuota[seat])) || 0;
-  const revoked = (b.lotteryRevoked && Number(b.lotteryRevoked[seat])) || 0;   // 老師收回的次數
+  const revoked = (b.lotteryRevoked && Number(b.lotteryRevoked[seat])) || 0;
   return Math.max(0, (hwCompleted ? 1 : 0) + extra - revoked);
 }
 function canDraw(seat){
@@ -1770,7 +2178,6 @@ async function fetchBoard(force){
   try {
     const b = await gs('getBoard', S.viewDate);
     if (w !== S.writeSeq || S.pending > 0 || S.batchTimer) return;
-    if (S.board && S.board.pets) b.pets = S.board.pets;   // 寵物資料只在寵物樂園開啟時更新
     const j = JSON.stringify(b);
     S.online = true;
     $('#dot').classList.remove('off');
@@ -1814,17 +2221,20 @@ $('#fsBtn').addEventListener('click', ()=>{
 document.addEventListener('fullscreenchange', ()=>{ updFsBtn(); setTimeout(fitVertical, 120); });
 document.addEventListener('webkitfullscreenchange', ()=>{ updFsBtn(); setTimeout(fitVertical, 120); });
 
-/* ---------- 班級積分榜 ---------- */
+/* ---------- 班級積分榜（含榮譽稱號徽章顯示） ---------- */
 function openRank(){
   const b = S.board; if (!b) return;
   const sc = b.scoreTotal || {};
+  const petsMap = b.pets || {};
   const ranked = b.students.slice().sort((a,b2)=>((sc[b2.seat]||0)-(sc[a.seat]||0)) || (a.seat-b2.seat));
   const medals = ['🥇','🥈','🥉'];
   const h = '<div class="rank-list">' + ranked.map((s, idx) => {
     const pts = sc[s.seat] || 0;
+    const bag = normBag(petsMap[s.seat] && petsMap[s.seat].bag);
+    const titleHtml = bag.equippedTitle ? '<span class="title-chip">'+esc(bag.equippedTitle)+'</span>' : '';
     return '<div class="rank-row'+(idx===0 && pts>0?' top1':'')+'">'+
       '<span class="rank-medal">'+(idx<3 && pts>0 ? medals[idx] : (idx+1))+'</span>'+
-      '<span class="rank-name">'+s.seat+' 號 '+esc(s.name)+'</span>'+
+      '<span class="rank-name"><span>'+s.seat+' 號 '+esc(s.name)+'</span>'+titleHtml+'</span>'+
       '<span class="rank-sc">'+pts+' 分</span></div>';
   }).join('') + '</div>';
   $('#rankBody').innerHTML = h;
@@ -2079,7 +2489,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (S.lottoBusy || !S.lottoSeat || !S.board) return;
   const seat = S.lottoSeat;
 
-  /* 0：掀牌 */
   const cardBtn = ev.target.closest('[data-lcard]');
   if (cardBtn) {
     S.lottoBusy = true;
@@ -2104,7 +2513,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 1：拉霸 */
   if (ev.target.closest('#slotPull')) {
     S.lottoBusy = true;
     const pullBtn = $('#slotPull'); pullBtn.disabled = true;
@@ -2133,7 +2541,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 2：滾珠珠 */
   if (ev.target.closest('#wheelSpin')) {
     S.lottoBusy = true;
     const spinBtn = $('#wheelSpin'); spinBtn.disabled = true;
@@ -2151,7 +2558,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 3：抽繩結 */
   const ropeBtn = ev.target.closest('[data-rope]');
   if (ropeBtn) {
     S.lottoBusy = true;
@@ -2177,7 +2583,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 5：套圈圈 */
   if (ev.target.closest('#ringThrow')) {
     S.lottoBusy = true;
     const throwBtn = $('#ringThrow'); throwBtn.disabled = true;
@@ -2203,7 +2608,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 6：投籃 */
   if (ev.target.closest('#shootBall')) {
     S.lottoBusy = true;
     const shootBtn = $('#shootBall'); shootBtn.disabled = true;
@@ -2222,7 +2626,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 7：射擊 */
   const targetBtn = ev.target.closest('[data-target]');
   if (targetBtn) {
     S.lottoBusy = true;
@@ -2246,7 +2649,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 8：摘蘋果 */
   const appleBtn = ev.target.closest('[data-apple]');
   if (appleBtn) {
     S.lottoBusy = true;
@@ -2269,7 +2671,6 @@ $('#lottoGame').addEventListener('click', async ev=>{
     return;
   }
 
-  /* 9：撈魚 */
   const fishBtn = ev.target.closest('[data-fish]');
   if (fishBtn) {
     S.lottoBusy = true;
@@ -2291,28 +2692,25 @@ $('#lottoGame').addEventListener('click', async ev=>{
   }
 });
 
-
-
 /* =====================================================
- * 🐾 班級電子寵物樂園（階段進化 / 精準穿戴 / 防重複孵化 / 明顯加分回饋）
+ * 🐾 班級電子寵物樂園（尋寶重構 / 背包工坊 / 成就稱號 / 成長日記與嘉年華）
  * ===================================================== */
 const PetUI = {
   actorSeat: null,
-  tab: 'my', // 'my' | 'shop' | 'street'
+  tab: 'my', // 'my' | 'shop' | 'street' | 'ach'
   shopSlot: 0,
   busy: false
 };
 
-// 配件穿戴位置對應
 function getAccPosClass(icon){
-  if (icon === '👑' || icon === '🎀') return 'pos-head';
-  if (icon === '🧣') return 'pos-neck';
-  if (icon === '🕶️') return 'pos-eyes';
+  if (icon === '👑' || icon === '🎀' || icon === '🧙‍♂️') return 'pos-head';
+  if (icon === '🧣' || icon === '🦸') return 'pos-neck';
+  if (icon === '🕶️' || icon === '🪐') return 'pos-eyes';
   if (icon === '🪽') return 'pos-back';
+  if (icon === '🔮' || icon === '🎈') return 'pos-float';
   return 'pos-head';
 }
 
-/* 🪽 Unicode 15 的小翅膀在很多裝置顯示成空白方框，改用內建 SVG 繪製（資料仍沿用 🪽 當作代號，舊資料不受影響） */
 function wingsSvg(cls){
   const w = '<path d="M72 44 C60 10 24 2 4 16 C16 22 14 32 9 36 C22 38 22 48 17 54 C36 58 56 54 72 48 Z" fill="#FFFCF6"/>' +
             '<path d="M72 44 C56 28 34 22 14 24 M72 47 C54 38 34 36 20 40" fill="none"/>';
@@ -2324,7 +2722,7 @@ function accIc(icon, mode){
   return icon;
 }
 
-/* 🏡 寵物空間：依寵物種類對應棲地與背景小屋 */
+/* 🏡 寵物空間（含全班嘉年華限時煙火慶典背景！） */
 const SC = 'stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"';
 function scn(inner){ return '<svg class="room-svg" viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + inner + '</svg>'; }
 function winGrid(x, y, cols, rows, fill){
@@ -2333,6 +2731,17 @@ function winGrid(x, y, cols, rows, fill){
   return o;
 }
 const HABITATS = {
+  carnival: { label: '🎪 全班寵物嘉年華・煙火慶典', svg: scn(
+    '<rect width="300" height="190" fill="#182C4E"/>' +
+    '<circle cx="62" cy="46" r="24" fill="none" stroke="#F6D27A" stroke-width="3" stroke-dasharray="4 6"/>' +
+    '<circle cx="62" cy="46" r="13" fill="none" stroke="#F2A497" stroke-width="2.5" stroke-dasharray="3 5"/>' +
+    '<circle cx="236" cy="42" r="26" fill="none" stroke="#A8D3E6" stroke-width="3" stroke-dasharray="4 6"/>' +
+    '<circle cx="236" cy="42" r="14" fill="none" stroke="#FFE066" stroke-width="2.5" stroke-dasharray="3 5"/>' +
+    '<path d="M0 14 Q75 44 150 16 T300 14" fill="none" stroke="#F2A497" stroke-width="3"/>' +
+    '<polygon points="35,23 43,35 51,25" fill="#F6D27A"/><polygon points="105,33 113,45 121,33" fill="#A8D3E6"/><polygon points="185,27 193,39 201,27" fill="#B9DAA5"/><polygon points="255,21 263,33 271,21" fill="#F2A497"/>' +
+    '<rect y="128" width="300" height="62" fill="#6DB04F"/><path d="M0 128H300" stroke="#3E3A39" stroke-width="2.5"/>' +
+    '<polygon points="205,132 248,74 291,132" fill="#D9453D" ' + SC + '/><polygon points="226,132 248,74 270,132" fill="#FFFCF6" ' + SC + '/>' +
+    '<circle cx="40" cy="95" r="3" fill="#FFE066"/><circle cx="150" cy="62" r="3" fill="#F2A497"/><circle cx="282" cy="70" r="3" fill="#FFE066"/>') },
   meadow: { label: '🌿 草原・暖陽小狗屋', svg: scn(
     '<rect width="300" height="190" fill="#BFE3F5"/><circle cx="48" cy="36" r="18" fill="#F6D27A" ' + SC + '/>' +
     '<ellipse cx="170" cy="34" rx="30" ry="11" fill="#fff"/><ellipse cx="190" cy="27" rx="20" ry="10" fill="#fff"/>' +
@@ -2399,21 +2808,22 @@ const HABITATS = {
     '<circle cx="46" cy="40" r="3" fill="#F6D27A"/><circle cx="250" cy="52" r="3" fill="#F6D27A"/><circle cx="150" cy="26" r="3" fill="#F2A497"/>') }
 };
 const SPECIES_HABITAT = { shiba:'meadow', cat:'city', rabbit:'garden', penguin:'snow', hamster:'room', fox:'forest', owl:'night', turtle:'beach', dragon:'cloud', unicorn:'cloud' };
-function habitatOf(pet){
+function habitatOf(pet, carnivalActive){
+  if (carnivalActive) return HABITATS.carnival;
   if (!pet || pet.stage !== 'pet') return HABITATS.nest;
   return HABITATS[SPECIES_HABITAT[pet.speciesId]] || HABITATS.meadow;
 }
-/* 寵物空間：背景小屋＋寵物＋買來的配件（擺在地上，可點擊穿戴／卸下）＋點心盤 */
-function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml){
+
+function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
   const hatched = pet && pet.stage === 'pet';
-  const hab = habitatOf(pet);
+  const hab = habitatOf(pet, carnivalActive);
   let items = '', snacks = '';
   if (hatched) {
     const owned = Array.isArray(pet.accessories) ? pet.accessories : [];
     const eq = pet.equippedAcc || '';
     items = owned.length
-      ? owned.map(ic => '<button type="button" class="room-item'+(ic===eq?' on':'')+'" title="'+(ic===eq?'點一下卸下':'點一下幫牠戴上')+'" data-pequip="'+ic+'" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'">'+accIc(ic,'inl')+(ic===eq?'<small>穿戴中</small>':'')+'</button>').join('')
-      : '<span class="room-hint">買到的配件會擺在這裡</span>';
+      ? owned.map(ic => '<button type="button" class="room-item'+(ic===eq?' on':'')+'" title="'+(ic===eq?'點一下卸下':'點一下幫牠戴上')+'" data-pequip="'+ic+'" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'">'+accIc(ic,'inl')+(ic===eq?'<small>穿戴</small>':'')+'</button>').join('')
+      : '<span class="room-hint">買到或合成的配件會擺在這裡</span>';
     const sn = pet.snacks || {};
     snacks = [['snack_cake','🍰'],['snack_star','🍭']].filter(x => Number(sn[x[0]]) > 0).map(x => '<span class="room-snack">'+x[1]+'×'+Number(sn[x[0]])+'</span>').join('');
   }
@@ -2422,7 +2832,6 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml){
     (hatched ? '<div class="room-items">'+items+'</div>' : '')+'</div>';
 }
 
-// 根據照顧次數計算寵物進階表現階段（12次覺醒、25次守護神）
 function getPetStageInfo(cares){
   const c = Number(cares || 1);
   if (c >= 25) {
@@ -2437,7 +2846,7 @@ function getPetStageInfo(cares){
     return {
       lvClass: 'lv-teen',
       badge: '🌟 進階覺醒期',
-      talent: '🍀 覺醒技能：高機率叼回星星禮物',
+      talent: '🍀 覺醒技能：高機率帶回寶石與零食',
       nextTip: '再互動 ' + (25 - c) + ' 次可進化為「傳說守護神」'
     };
   }
@@ -2457,11 +2866,18 @@ function getPetSlots(seat){
   return [];
 }
 
+function getActorBag(seat){
+  const petsMap = (S.board && S.board.pets) || {};
+  const rec = petsMap[seat] || {};
+  return normBag(rec.bag);
+}
+
 async function loadPets(){
   if (S.sandbox || !S.board) return;
   const p = await fbGet('pets');
   S.board.pets = p || {};
 }
+
 async function openPetPark(defaultSeat){
   const b = S.board;
   if (!b || !b.students || !b.students.length) {
@@ -2477,19 +2893,55 @@ async function openPetPark(defaultSeat){
     '<option value="'+s.seat+'"'+(s.seat===PetUI.actorSeat?' selected':'')+'>我是：'+s.seat+' 號 '+esc(s.name)+'</option>'
   ).join('');
   $('#petEventBox').innerHTML = '';
-  $('#petBody').innerHTML = '<div class="note" style="text-align:center">🐾 載入寵物中…</div>';
+  $('#petBody').innerHTML = '<div class="note" style="text-align:center">🐾 載入寵物樂園與背包中…</div>';
   $('#petOv').classList.add('show');
   try { await loadPets(); } catch(e) { handleErr(e); }
   renderPetPark();
+}
+
+function renderCarnivalBar(){
+  const b = S.board; if (!b) return;
+  const cv = computeCarnivalProgress(b.pets);
+  const pct = Math.min(100, Math.round((cv.current / cv.goal) * 100));
+  $('#carnivalBox').innerHTML =
+    '<div class="carnival-bar'+(cv.active?' active':'')+'">'+
+      '<div class="carnival-head">'+
+        '<span>'+(cv.active ? '🎪 <b>全班寵物嘉年華煙火慶典啟動中！</b>（已解鎖 🎈 慶典氣球）' : '🎪 <b>全班寵物嘉年華共同目標</b>（達標解鎖煙火背景＋🎈氣球）')+'</span>'+
+        '<span>全班進度：'+cv.current+' / '+cv.goal+'</span>'+
+      '</div>'+
+      '<div class="carnival-track"><div class="carnival-fill" style="width:'+pct+'%"></div></div>'+
+    '</div>';
+}
+
+function renderBagStrip(bag){
+  const todayStr = getTodayTaipei();
+  const gmReady = bag.stats.dailyGoodMorningDate !== todayStr;
+  $('#bagStripBox').innerHTML =
+    '<div class="bag-strip">'+
+      '<b>🎒 我的背包：</b>'+
+      '<span class="bag-pill gem">🔴×'+bag.gems.ruby+'</span>'+
+      '<span class="bag-pill gem">🔵×'+bag.gems.sapphire+'</span>'+
+      '<span class="bag-pill gem">🟢×'+bag.gems.emerald+'</span>'+
+      '<span class="bag-pill gem">🌈×'+bag.gems.prism+'</span>'+
+      '<span class="bag-pill snack">🐟×'+bag.snacks.fish+'</span>'+
+      '<span class="bag-pill snack">🥕×'+bag.snacks.carrot+'</span>'+
+      '<span class="bag-pill snack">🥞×'+bag.snacks.honey+'</span>'+
+      '<span class="bag-pill bottle">🍾×'+bag.bottles+'</span>'+
+      (gmReady ? '<span class="bag-pill" style="background:#FFE066;margin-left:auto">🌅 今日首互動必掉寶！</span>' : '')+
+    '</div>';
 }
 
 function renderPetPark(){
   const b = S.board; if (!b) return;
   const actor = PetUI.actorSeat;
   const myPts = (b.scoreTotal && Number(b.scoreTotal[actor])) || 0;
-  $('#petMyPts').textContent = '⭐ 目前可用星星：' + myPts + ' 顆';
+  const bag = getActorBag(actor);
+  const cv = computeCarnivalProgress(b.pets);
 
-  // 檢查該生是否還有未抽完的星星抽獎次數（含寵物送的抽獎券！）
+  $('#petMyPts').textContent = '⭐ 可用星星：' + myPts + ' 顆';
+  renderCarnivalBar();
+  renderBagStrip(bag);
+
   const used = (b.lotteryUsedCount && Number(b.lotteryUsedCount[actor])) || 0;
   const allowed = drawAllowance(b, actor);
   const remainDraws = Math.max(0, allowed - used);
@@ -2514,41 +2966,47 @@ function renderPetPark(){
 
   if (PetUI.tab === 'my') {
     let h = '<div class="pet-slots">';
-    h += renderSlotCard(actor, 0, mySlots[0], myPts, true);
-    h += renderSlotCard(actor, 1, mySlots[1], myPts, myHasHatched);
+    h += renderSlotCard(actor, 0, mySlots[0], myPts, true, bag, cv.active);
+    h += renderSlotCard(actor, 1, mySlots[1], myPts, myHasHatched, bag, cv.active);
     h += '</div>';
     body.innerHTML = h;
   } else if (PetUI.tab === 'shop') {
-    body.innerHTML = renderPetShop(actor, mySlots, myPts);
+    body.innerHTML = renderPetShop(actor, mySlots, myPts, bag);
+  } else if (PetUI.tab === 'ach') {
+    body.innerHTML = renderAchievementsTab(actor, mySlots, bag);
   } else {
-    // 班級寵物街（串門子）
     let h = '';
     if (!myHasHatched) {
       h += '<div class="note" style="background:#FFF3C4;padding:10px 14px;border-radius:14px;border:2px solid var(--ink)">🥚 <b>串門子小提醒：</b>要等<b>你自己的第一隻小寵物破殼出生</b>之後，才可以去同學家串門子、做友好互動喔！</div>';
     } else {
-      h += '<div class="note">點選同學已出生的小寵物，花 <b>1 顆星星</b>做友好互動，小寵物會記住你的名字，還有機會送你 <b>+1～+3 顆星星回禮</b>！</div>';
+      h += '<div class="note">點選同學已出生的小寵物做友好互動，小寵物會記住你的名字寫進成長日記，還有機會尋寶帶回 <b>寶石碎片、免費零食或漂流瓶</b>！</div>';
     }
     h += '<div class="pet-street">';
     b.students.forEach(s => {
       if (s.seat === actor) return;
       const slots = getPetSlots(s.seat);
       const p = slots[0];
+      const ownerBag = getActorBag(s.seat);
+      const titleBadge = ownerBag.equippedTitle ? '<div class="title-chip">'+esc(ownerBag.equippedTitle)+'</div>' : '';
+
       if (!p) {
-        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+'</div><div class="street-ic">🏠</div><div class="street-pet">尚未領養神祕蛋</div></div>';
+        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div><div class="street-ic">🏠</div><div class="street-pet">尚未領養神祕蛋</div></div>';
       } else if (p.stage === 'egg') {
-        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+'</div><div class="street-ic">'+(p.eggIcon||'🥚')+'</div><div class="street-pet">神祕蛋孵化中 ('+(p.growth||0)+'/5)</div></div>';
+        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div><div class="street-ic">'+(p.eggIcon||'🥚')+'</div><div class="street-pet">神祕蛋孵化中 ('+(p.growth||0)+'/5)</div></div>';
       } else {
         const mem = (p.memories && p.memories[actor]) ? p.memories[actor].total : 0;
         const dis = (!myHasHatched || myPts < 1) ? ' disabled' : '';
         const wearHtml = p.equippedAcc ? '<span class="street-acc-wear '+getAccPosClass(p.equippedAcc)+'">'+accIc(p.equippedAcc,'wear')+'</span>' : '';
+        const anyBagSnack = Object.keys(BAG_SNACKS_DEF).find(k => (bag.snacks[k] || 0) > 0);
         h += '<div class="street-item">'+
-          '<div class="street-who">'+s.seat+' 號 '+esc(s.name)+'</div>'+
-          '<div class="street-room">'+habitatOf(p).svg+'<div class="street-av">'+p.icon+wearHtml+'</div></div>'+
+          '<div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div>'+
+          '<div class="street-room">'+habitatOf(p, cv.active).svg+'<div class="street-av">'+p.icon+wearHtml+'</div></div>'+
           '<div class="street-pet">'+esc(p.speciesName)+(mem?' · 友好度 '+mem:'')+'</div>'+
           '<div class="street-btns">'+
             '<button type="button" data-pact="feed" data-owner="'+s.seat+'" data-slot="0"'+dis+'>🍎 餵食</button>'+
             '<button type="button" data-pact="pet" data-owner="'+s.seat+'" data-slot="0"'+dis+'>✋ 摸頭</button>'+
             '<button type="button" data-pact="play" data-owner="'+s.seat+'" data-slot="0"'+dis+'>⚽ 陪玩</button>'+
+            (myHasHatched && anyBagSnack ? '<button type="button" style="background:#FFE066" data-pact="bag_feed_'+anyBagSnack+'" data-owner="'+s.seat+'" data-slot="0">🎒 餵'+BAG_SNACKS_DEF[anyBagSnack].icon+'(免⭐)</button>' : '')+
           '</div></div>';
       }
     });
@@ -2557,13 +3015,13 @@ function renderPetPark(){
   }
 }
 
-function renderPetShop(actor, mySlots, myPts){
+function renderPetShop(actor, mySlots, myPts, bag){
   const hatchedIdxList = [];
   if (mySlots[0] && mySlots[0].stage === 'pet') hatchedIdxList.push(0);
   if (mySlots[1] && mySlots[1].stage === 'pet') hatchedIdxList.push(1);
 
   if (!hatchedIdxList.length) {
-    return '<div class="note" style="background:#FFF3C4;padding:14px 16px;border-radius:16px;border:2px solid var(--ink);text-align:center;font-size:17px">🥚 <b>配件點心屋尚未開放：</b>要先等你的第一隻小寵物破殼出生，才能幫牠買可愛配件與高級點心喔！</div>';
+    return '<div class="note" style="background:#FFF3C4;padding:14px 16px;border-radius:16px;border:2px solid var(--ink);text-align:center;font-size:17px">🥚 <b>商店與合成工坊尚未開放：</b>要先等你的第一隻小寵物破殼出生，才能幫牠購買或合成限定配件喔！</div>';
   }
   if (!hatchedIdxList.includes(PetUI.shopSlot)) {
     PetUI.shopSlot = hatchedIdxList[0];
@@ -2597,6 +3055,39 @@ function renderPetShop(actor, mySlots, myPts){
     '</div>'+
   '</div>';
 
+  /* 💎 寶石合成限定區 */
+  h += '<div class="shop-sec-title gem-sec"><span>💎 寶石合成限定區（消耗尋寶寶石・星星買不到！）</span><span style="font-size:13px">互動尋寶收集碎片</span></div>';
+  h += '<div class="shop-grid">';
+  CRAFT_CATALOG.forEach(it => {
+    const alreadyOwned = ownedAcc.includes(it.icon);
+    const isEquipped = (eqAcc === it.icon);
+    let canCraft = !alreadyOwned;
+    const pills = Object.keys(it.recipe).map(gk => {
+      const need = it.recipe[gk];
+      const have = bag.gems[gk] || 0;
+      const ok = have >= need;
+      if (!ok) canCraft = false;
+      return '<span class="recipe-pill '+(ok?'ok':'no')+'">'+GEMS_DEF[gk].icon+have+'/'+need+'</span>';
+    }).join('');
+
+    h += '<div class="shop-card craft-card">'+
+      '<span class="shop-tag craft">✨ 限定合成</span>'+
+      '<div class="shop-ic">'+it.icon+'</div>'+
+      '<div class="shop-name">'+esc(it.name)+'</div>'+
+      '<div class="shop-desc">'+esc(it.desc)+'</div>'+
+      '<div class="recipe-pills">'+pills+'</div>';
+    if (alreadyOwned) {
+      h += '<button type="button" class="btn sm '+(isEquipped?'yellow':'sky')+'" data-pequip="'+it.icon+'" data-owner="'+actor+'" data-slot="'+PetUI.shopSlot+'">'+(isEquipped?'✨ 穿戴中（點我卸下）':'👕 幫牠戴上 '+it.icon)+'</button>';
+    } else {
+      h += '<button type="button" class="btn sm '+(canCraft?'green':'')+'" data-pact="'+it.id+'" data-owner="'+actor+'" data-slot="'+PetUI.shopSlot+'"'+(canCraft?'':' disabled')+'>'+
+        (canCraft ? '🔨 立即合成打造' : '寶石碎片不足')+'</button>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  /* ⭐ 星星商店區 */
+  h += '<div class="shop-sec-title"><span>⭐ 星星配件與高級點心屋</span><span style="font-size:13px">消耗作業積分星星</span></div>';
   h += '<div class="shop-grid">';
   SHOP_CATALOG.forEach(it => {
     const alreadyOwned = (it.type === 'acc' && ownedAcc.includes(it.icon));
@@ -2619,7 +3110,104 @@ function renderPetShop(actor, mySlots, myPts){
   return h;
 }
 
-function renderSlotCard(ownerSeat, slotIdx, pet, myPts, canUnlock){
+/* 🏅 榮譽成就牆分頁 */
+function renderAchievementsTab(actor, mySlots, bag){
+  const ev = evalAchievements(bag, mySlots);
+  let h = '<div class="note" style="background:#FFF3C4;padding:10px 14px;border-radius:14px;border:2px solid var(--ink)">🏅 <b>榮譽稱號系統：</b>解鎖銅、銀、金三階成就後，點擊徽章即可配戴稱號，直接顯示在<b>寵物街</b>與<b>班級積分榜</b>你的名字旁！' +
+    (bag.equippedTitle ? '<br>目前配戴稱號：<b>'+esc(bag.equippedTitle)+'</b>' : '') + '</div>';
+
+  h += '<div class="ach-grid">';
+  ACH_DEFS.forEach(def => {
+    const curVal = ev.vals[def.key] || 0;
+    const unlockedLv = Number(bag.unlockedAch[def.key] || 0);
+    h += '<div class="ach-card">'+
+      '<div class="ach-top">'+
+        '<div class="ach-ic">'+def.icon+'</div>'+
+        '<div><div style="font-size:19px;font-weight:700">'+esc(def.name)+' <small style="font-size:13px;opacity:.75">(進度：'+curVal+')</small></div>'+
+        '<div style="font-size:13px;opacity:.8">'+esc(def.desc)+'</div></div>'+
+      '</div>'+
+      '<div class="ach-tiers">'+
+        def.tiers.map(t => {
+          const ok = unlockedLv >= t.lv;
+          const isEq = (bag.equippedTitle === t.badge);
+          if (ok) {
+            return '<button type="button" class="tier-pill unlocked'+(isEq?' equipped':'')+'" data-ptitle="'+esc(t.badge)+'">'+esc(t.badge)+(isEq?' ✓':'')+'</button>';
+          }
+          return '<span class="tier-pill">'+esc(t.badge)+' (需 '+t.target+')</span>';
+        }).join('')+
+      '</div>'+
+    '</div>';
+  });
+  h += '</div>';
+
+  if (bag.bottles > 0) {
+    h += '<div class="diary-sec" style="margin-top:14px"><h4>🍾 我的漂流瓶紀念品收藏（共 '+bag.bottles+' 瓶）</h4>'+
+      bag.bottleNotes.map(n => '<div style="padding:4px 0;border-bottom:1px dashed rgba(62,58,57,.25);font-size:14px">🌊 '+esc(n)+'</div>').join('')+
+      '</div>';
+  }
+  return h;
+}
+
+/* 📖 開啟寵物成長日記彈窗 */
+function openPetDiary(ownerSeat, slotIdx){
+  const slots = getPetSlots(ownerSeat);
+  const pet = slots[slotIdx];
+  if (!pet || pet.stage !== 'pet') return;
+
+  const mems = Object.entries(pet.memories || {})
+    .map(([seatStr, info]) => ({ seat: Number(seatStr), name: info.name || (seatStr + '號'), total: Number(info.total || 0) }))
+    .filter(x => x.seat !== ownerSeat && x.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  const favKey = FAV_SNACK_BY_SPECIES[pet.speciesId] || 'honey';
+  const favDef = BAG_SNACKS_DEF[favKey];
+  const tLogs = Array.isArray(pet.treasureLog) ? pet.treasureLog : [];
+
+  $('#diaryTtl').textContent = '📖 ' + pet.speciesName + '的成長日記';
+  let h = '<div style="display:flex;align-items:center;gap:12px;padding:10px;background:#FFF3C4;border:2px solid var(--ink);border-radius:16px">'+
+    '<div style="font-size:52px">'+pet.icon+'</div>'+
+    '<div><div style="font-size:20px;font-weight:700">'+esc(pet.speciesName)+' <small style="font-size:14px">('+esc(pet.rarity||'可愛')+')</small></div>'+
+    '<div style="font-size:14px">🎂 誕生日期：<b>'+esc(pet.bornDate || getTodayTaipei())+'</b></div>'+
+    '<div style="font-size:14px">💖 本命最愛零食：<b>'+favDef.icon+' '+favDef.name+'</b>（成長值 +2）</div></div>'+
+  '</div>';
+
+  h += '<div class="diary-stat-grid">'+
+    '<div class="diary-stat"><span>累計互動度</span><b>'+(pet.careCount || 1)+'</b></div>'+
+    '<div class="diary-stat"><span>來訪好朋友</span><b>'+mems.length+' 位</b></div>'+
+    '<div class="diary-stat"><span>尋寶戰績</span><b>'+tLogs.length+' 次</b></div>'+
+  '</div>';
+
+  h += '<div class="diary-sec"><h4>👯 最常來串門子的好朋友 TOP 3</h4>';
+  if (!mems.length) {
+    h += '<div style="font-size:14px;opacity:.75">目前還沒有同學來串門子，快邀請朋友來寵物街找牠玩吧！</div>';
+  } else {
+    const medals = ['🥇','🥈','🥉'];
+    h += mems.slice(0, 3).map((m, idx) =>
+      '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:15px">'+
+      '<span>'+medals[idx]+' <b>'+m.seat+' 號 '+esc(m.name)+'</b></span>'+
+      '<span>來照顧了 <b>'+m.total+' 次</b></span></div>'
+    ).join('');
+  }
+  h += '</div>';
+
+  h += '<div class="diary-sec"><h4>💎 近期尋寶戰績紀錄</h4>';
+  if (!tLogs.length) {
+    h += '<div style="font-size:14px;opacity:.75">尚無尋寶紀錄，多跟小寵物互動就會帶回寶石與零食喔！</div>';
+  } else {
+    h += tLogs.slice(0, 6).map(lg =>
+      '<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:14px">'+
+      '<span>'+lg.icon+' 帶回了 <b>'+esc(lg.name)+'</b></span>'+
+      '<span style="opacity:.7">'+esc(lg.date)+'</span></div>'
+    ).join('');
+  }
+  h += '</div>';
+
+  $('#diaryBody').innerHTML = h;
+  $('#diaryOv').classList.add('show');
+}
+$('#diaryClose').addEventListener('click', ()=>$('#diaryOv').classList.remove('show'));
+
+function renderSlotCard(ownerSeat, slotIdx, pet, myPts, canUnlock, bag, carnivalActive){
   if (!pet) {
     if (slotIdx === 0) {
       const ok = myPts >= 10;
@@ -2647,7 +3235,7 @@ function renderSlotCard(ownerSeat, slotIdx, pet, myPts, canUnlock){
     const dis = myPts < 1 ? ' disabled' : '';
     return '<div class="pet-card">'+
       '<span class="pet-stage-tag">第 '+(slotIdx+1)+' 格 · 孵化中</span>'+
-      renderPetRoom(null, ownerSeat, slotIdx, '<div class="pet-avatar-wrap"><div class="pet-avatar egg">'+(pet.eggIcon||'🥚')+'</div></div>')+
+      renderPetRoom(null, ownerSeat, slotIdx, '<div class="pet-avatar-wrap"><div class="pet-avatar egg">'+(pet.eggIcon||'🥚')+'</div></div>', carnivalActive)+
       '<div class="pet-name">盲盒神祕蛋（'+g+' / '+maxG+'）</div>'+
       '<div class="pet-prog-wrap"><div class="pet-prog-bar" style="width:'+pct+'%"></div></div>'+
       '<div class="pet-speech">'+esc(pet.lastSpeech || '用星星照顧我，我就會破殼出生喔！')+'</div>'+
@@ -2658,15 +3246,13 @@ function renderSlotCard(ownerSeat, slotIdx, pet, myPts, canUnlock){
       '</div></div>';
   }
 
-  // 已出生小寵物：依互動次數呈現階段進階與技能
   const cares = Number(pet.careCount || 1);
   const stInfo = getPetStageInfo(cares);
   const dis = myPts < 1 ? ' disabled' : '';
-  const ownedAcc = Array.isArray(pet.accessories) ? pet.accessories : [];
   const eqAcc = pet.equippedAcc || '';
   const wearHtml = eqAcc ? '<span class="pet-acc-wear '+getAccPosClass(eqAcc)+'">'+accIc(eqAcc,'wear')+'</span>' : '';
+  const favKey = FAV_SNACK_BY_SPECIES[pet.speciesId] || 'honey';
 
-  // 互動滿 12 次後，解鎖專屬進階互動按鈕「✨ 才藝秀」
   const actionButtonsHtml = cares >= 12
     ? '<button type="button" class="pet-act-btn" data-pact="feed" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'"'+dis+'>🍎 餵食<small>-1 ⭐</small></button>'+
       '<button type="button" class="pet-act-btn" data-pact="play" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'"'+dis+'>⚽ 陪玩<small>-1 ⭐</small></button>'+
@@ -2675,1097 +3261,1220 @@ function renderSlotCard(ownerSeat, slotIdx, pet, myPts, canUnlock){
       '<button type="button" class="pet-act-btn" data-pact="pet" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'"'+dis+'>✋ 摸頭<small>-1 ⭐</small></button>'+
       '<button type="button" class="pet-act-btn" data-pact="play" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'"'+dis+'>⚽ 陪玩<small>-1 ⭐</small></button>';
 
+  // 🎒 隨身背包免費零食按鈕（不扣 ⭐，本命零食成長值 +2！）
+  const availSnacks = Object.keys(BAG_SNACKS_DEF).filter(k => (bag.snacks[k] || 0) > 0);
+  const bagFeedHtml = availSnacks.length
+    ? '<div class="bag-feed-row">' + availSnacks.map(k => {
+        const sd = BAG_SNACKS_DEF[k];
+        const isFav = (k === favKey);
+        return '<button type="button" class="bag-feed-btn'+(isFav?' fav':'')+'" data-pact="bag_feed_'+k+'" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'">'+
+          '🎒 餵'+sd.icon+'×'+bag.snacks[k]+(isFav?' (本命+2!)':' (免⭐)')+
+        '</button>';
+      }).join('') + '</div>'
+    : '';
+
   return '<div class="pet-card">'+
     '<span class="pet-stage-tag">'+stInfo.badge+'</span>'+
     '<span class="pet-rarity">'+(pet.rarity||'可愛')+'</span>'+
-    renderPetRoom(pet, ownerSeat, slotIdx, '<div class="pet-avatar-wrap '+stInfo.lvClass+'"><div class="pet-avatar">'+pet.icon+'</div>'+wearHtml+'</div>')+
-    '<div class="pet-name">'+esc(pet.speciesName)+' <small style="font-size:14px;opacity:.75">(互動 '+cares+' 次)</small></div>'+
+    renderPetRoom(pet, ownerSeat, slotIdx, '<div class="pet-avatar-wrap '+stInfo.lvClass+'"><div class="pet-avatar">'+pet.icon+'</div>'+wearHtml+'</div>', carnivalActive)+
+    '<div class="pet-name">'+esc(pet.speciesName)+'</div>'+
+    '<div class="pet-sub">累計互動 <b>'+cares+' 次</b> · 最愛 '+BAG_SNACKS_DEF[favKey].icon+BAG_SNACKS_DEF[favKey].name+'</div>'+
     '<div class="pet-badge-row"><span class="pet-talent-tag">'+stInfo.talent+'</span></div>'+
-    '<div class="pet-speech">'+esc(pet.lastSpeech || '主人好！今天想跟我怎麼玩呢？')+'</div>'+
+    '<div class="pet-speech">'+esc(pet.lastSpeech || '主人好！今天也要一起加油喔！')+'</div>'+
     '<div class="pet-acts">'+actionButtonsHtml+'</div>'+
-    '<div style="font-size:12px;opacity:.7;margin-top:6px">'+stInfo.nextTip+'</div>'+
-    '</div>';
+    bagFeedHtml+
+    '<button type="button" class="diary-btn" data-pdiary="'+slotIdx+'" data-owner="'+ownerSeat+'">📖 查看'+esc(pet.speciesName)+'的成長日記</button>'+
+  '</div>';
 }
 
 $('#petBtn').addEventListener('click', ()=>openPetPark());
-setInterval(async ()=>{
-  if (document.hidden || PetUI.busy || S.sandbox || !$('#petOv').classList.contains('show')) return;
-  try { await loadPets(); if (!PetUI.busy) renderPetPark(); } catch(e){}
-}, 15000);
-$('#petClose').addEventListener('click', ()=>{ if (!PetUI.busy) $('#petOv').classList.remove('show'); });
-$('#petActorSel').addEventListener('change', ev=>{
-  PetUI.actorSeat = Number(ev.target.value);
+$('#petClose').addEventListener('click', ()=>{
+  if (PetUI.busy) return;
+  $('#petOv').classList.remove('show');
+  fetchBoard(true);
+});
+
+$('#petActorSel').addEventListener('change', e=>{
+  PetUI.actorSeat = Number(e.target.value);
   $('#petEventBox').innerHTML = '';
   renderPetPark();
 });
+
 document.querySelectorAll('.pet-nav-btn').forEach(btn => {
   btn.addEventListener('click', ()=>{
-    if (PetUI.busy) return;
     PetUI.tab = btn.dataset.pettab;
     $('#petEventBox').innerHTML = '';
     renderPetPark();
   });
 });
 
-// 點擊「立刻抽星星加分」直接開啟抽獎視窗！
-$('#petDrawAlert').addEventListener('click', ev=>{
-  if (ev.target.closest('#petGoDrawBtn')) {
-    const actor = PetUI.actorSeat;
-    if (canDraw(actor)) {
-      $('#petOv').classList.remove('show');
-      openLotto(actor);
-    } else {
-      toast('抽獎次數已使用完畢');
-      renderPetPark();
-    }
+$('#petDrawAlert').addEventListener('click', e=>{
+  if (e.target.closest('#petGoDrawBtn')) {
+    const seat = PetUI.actorSeat;
+    $('#petOv').classList.remove('show');
+    if (canDraw(seat)) openLotto(seat);
   }
 });
 
-$('#petEventBox').addEventListener('click', ev=>{
-  if (ev.target.closest('#evGoDrawBtn')) {
-    const actor = PetUI.actorSeat;
-    if (canDraw(actor)) {
-      $('#petOv').classList.remove('show');
-      openLotto(actor);
-    }
-  }
-});
-
-$('#petBody').addEventListener('click', async ev=>{
-  const shopSlotBtn = ev.target.closest('[data-shopslot]');
-  if (shopSlotBtn && !PetUI.busy) {
-    PetUI.shopSlot = Number(shopSlotBtn.dataset.shopslot);
+$('#petBody').addEventListener('click', async e=>{
+  // 切換商店目標寵物
+  const slotTab = e.target.closest('[data-shopslot]');
+  if (slotTab) {
+    PetUI.shopSlot = Number(slotTab.dataset.shopslot);
     renderPetPark();
     return;
   }
-  const eqBtn = ev.target.closest('[data-pequip]');
-  if (eqBtn && !PetUI.busy) {
+
+  // 📖 開啟寵物成長日記
+  const diaryBtn = e.target.closest('[data-pdiary]');
+  if (diaryBtn) {
+    openPetDiary(Number(diaryBtn.dataset.owner), Number(diaryBtn.dataset.pdiary));
+    return;
+  }
+
+  // 🏅 配戴／卸下榮譽稱號徽章
+  const titleBtn = e.target.closest('[data-ptitle]');
+  if (titleBtn) {
+    if (PetUI.busy) return;
     PetUI.busy = true;
     try {
-      const res = await gs('petAction', PetUI.actorSeat, Number(eqBtn.dataset.owner), Number(eqBtn.dataset.slot), 'equip_acc', eqBtn.dataset.pequip);
+      const res = await gs('petAction', PetUI.actorSeat, PetUI.actorSeat, 0, 'equip_title', titleBtn.dataset.ptitle);
       if (res && res.ok) {
-        S.board.pets[Number(eqBtn.dataset.owner)] = { slots: res.slots };
-        S.writeSeq++; S.lastJson = '';
-        saveLocalSnap(JSON.stringify(S.board));
+        if (!S.board.pets) S.board.pets = {};
+        if (!S.board.pets[PetUI.actorSeat]) S.board.pets[PetUI.actorSeat] = { slots: [] };
+        S.board.pets[PetUI.actorSeat].bag = res.bag;
+        toast(res.bag.equippedTitle ? '🏅 已配戴稱號：' + res.bag.equippedTitle : '已卸下稱號徽章');
         renderPetPark();
-        toast('✨ 已切換寵物穿戴造型！');
       }
-    } catch(e) { handleErr(e); }
+    } catch(err) { handleErr(err); }
     PetUI.busy = false;
     return;
   }
-  const btn = ev.target.closest('[data-pact]');
+
+  // 穿戴或卸下配件
+  const eqBtn = e.target.closest('[data-pequip]');
+  if (eqBtn) {
+    if (PetUI.busy) return;
+    PetUI.busy = true;
+    const owner = Number(eqBtn.dataset.owner);
+    const slot = Number(eqBtn.dataset.slot);
+    const icon = eqBtn.dataset.pequip;
+    try {
+      const res = await gs('petAction', PetUI.actorSeat, owner, slot, 'equip_acc', icon);
+      if (res && res.ok) {
+        if (!S.board.pets) S.board.pets = {};
+        if (!S.board.pets[owner]) S.board.pets[owner] = { slots: [] };
+        S.board.pets[owner].slots = res.slots;
+        if (res.bag) S.board.pets[owner].bag = res.bag;
+        toast('✨ 已更新小寵物的配件造型！');
+        renderPetPark();
+      }
+    } catch(err) { handleErr(err); }
+    PetUI.busy = false;
+    return;
+  }
+
+  const btn = e.target.closest('[data-pact]');
   if (!btn || PetUI.busy) return;
-  const act = btn.dataset.pact;
-  const ownerSeat = Number(btn.dataset.owner);
-  const slotIdx = Number(btn.dataset.slot);
-  const actorSeat = PetUI.actorSeat;
+
+  const action = btn.dataset.pact;
+  const owner = Number(btn.dataset.owner);
+  const slot = Number(btn.dataset.slot);
+  const actor = PetUI.actorSeat;
 
   PetUI.busy = true;
   btn.disabled = true;
-  $('#petEventBox').innerHTML = '';
-
   try {
-    const res = await gs('petAction', actorSeat, ownerSeat, slotIdx, act);
+    const res = await gs('petAction', actor, owner, slot, action);
     if (res && res.ok) {
-      if (!S.board.scoreTotal) S.board.scoreTotal = {};
+      S.board.scoreTotal[actor] = res.newScore;
       if (!S.board.pets) S.board.pets = {};
-      S.board.scoreTotal[actorSeat] = res.newScore;
-      S.board.pets[ownerSeat] = { slots: res.slots };
-      if (res.bonusDraw) {
-        if (!S.board.lotteryExtraQuota) S.board.lotteryExtraQuota = {};
-        S.board.lotteryExtraQuota[actorSeat] = Number(S.board.lotteryExtraQuota[actorSeat] || 0) + 1;
-        renderLeft();
-      }
-      S.writeSeq++; S.lastJson = '';
+      if (!S.board.pets[owner]) S.board.pets[owner] = { slots: [] };
+      S.board.pets[owner].slots = res.slots;
+      if (!S.board.pets[actor]) S.board.pets[actor] = { slots: [] };
+      if (res.actorBag) S.board.pets[actor].bag = res.actorBag;
+      if (res.bag) S.board.pets[actor].bag = res.bag;
+
+      S.lastJson = '';
       saveLocalSnap(JSON.stringify(S.board));
+      renderLeft();
       renderPetPark();
 
-      let bannerHtml = '';
-      if (res.hatchedNow) {
-        bannerHtml += '<div class="event-banner"><h4>🎉 恭喜盲盒孵化成功！</h4><p>誕生了【<b>'+res.hatchedNow.rarity+'</b>】<b>'+res.hatchedNow.icon+' '+esc(res.hatchedNow.name)+'</b>！現在可以去「班級寵物街」串門子囉！</p></div>';
+      const evBox = $('#petEventBox');
+      let banners = [];
+
+      if (res.carnivalJustUnlocked) {
+        banners.push(
+          '<div class="event-banner" style="background:linear-gradient(135deg,#182C4E,#3B2D63);color:#FFF">'+
+            '<h4 style="color:#FFE066">🎪 全班寵物嘉年華達標啟動！</h4>'+
+            '<p>太棒了！全班共同努力達成嘉年華目標，所有小屋切換為<b>限時煙火慶典背景</b>，並免費解鎖<b>🎈 慶典彩色氣球</b>配件！</p>'+
+          '</div>'
+        );
       }
-      if (res.evolvedNow) {
-        bannerHtml += '<div class="event-banner" style="background:#EBF6FC"><h4>🌟 寵物階段進化覺醒！</h4><p>你的小寵物互動累積滿 <b>'+res.evolvedNow.cares+' 次</b>，正式進階為「<b>'+res.evolvedNow.title+'</b>」，解鎖更強尋寶與才藝表現！</p></div>';
+
+      if (res.newlyUnlockedAch && res.newlyUnlockedAch.length) {
+        res.newlyUnlockedAch.forEach(a => {
+          banners.push(
+            '<div class="event-banner" style="background:linear-gradient(135deg,#FFF8DC,#FFE066)">'+
+              '<h4>🏅 解鎖全新榮譽稱號！【'+esc(a.series)+'】</h4>'+
+              '<p>恭喜達成成就，獲得稱號徽章：<span class="event-reward-pill">'+esc(a.badge)+'</span></p>'+
+            '</div>'
+          );
+        });
       }
-      if (res.shopPurchased) {
-        bannerHtml += '<div class="event-banner"><h4>🛍️ 購買成功！</h4><p>獲得了 <b>'+accIc(res.shopPurchased.icon,'inl')+' '+esc(res.shopPurchased.name)+'</b>！'+(res.shopPurchased.type==='acc'?'已放進你的寵物空間，並幫小寵物戴上囉！到「我的寵物」就能看到～':'點心已放進寵物空間的點心盤！')+'</p></div>';
+
+      if (res.craftedItem) {
+        banners.push(
+          '<div class="event-banner" style="background:linear-gradient(135deg,#EBF6FC,#F3E8FF)">'+
+            '<h4>🔨 寶石合成工坊打造成功！</h4>'+
+            '<p>成功合成並穿戴限定裝備：<b>'+res.craftedItem.icon+' '+esc(res.craftedItem.name)+'</b>！</p>'+
+          '</div>'
+        );
+      } else if (res.shopPurchased) {
+        banners.push(
+          '<div class="event-banner" style="background:#EBF6FC">'+
+            '<h4>🎒 購買成功！</h4>'+
+            '<p>已為小寵物購得 <b>'+accIc(res.shopPurchased.icon,'inl')+' '+esc(res.shopPurchased.name)+'</b>！</p>'+
+          '</div>'
+        );
+      } else if (res.hatchedNow) {
+        banners.push(
+          '<div class="event-banner" style="background:#E9F9E5">'+
+            '<h4>🎊 恭喜破殼誕生！</h4>'+
+            '<p>你的神祕蛋孵化出了【'+esc(res.hatchedNow.rarity)+'】<b>'+esc(res.hatchedNow.name)+' '+res.hatchedNow.icon+'</b>！</p>'+
+          '</div>'
+        );
+      } else if (res.evolvedNow) {
+        banners.push(
+          '<div class="event-banner" style="background:linear-gradient(135deg,#FFF3C4,#FDEBE6)">'+
+            '<h4>✨ 寵物階段進化達成！</h4>'+
+            '<p>在你的細心陪伴下，小寵物正式晉升為 <b>'+esc(res.evolvedNow.title)+'</b>！</p>'+
+          '</div>'
+        );
       }
-      if (res.rewardCapped) {
-        bannerHtml += '<div class="event-banner" style="background:#EBF6FC"><h4>🌙 今天的寵物回禮已達上限</h4><p>小寵物今天累了，明天再來找牠玩，會有新的驚喜！</p></div>';
+
+      if (res.treasureDrop) {
+        const td = res.treasureDrop;
+        banners.push(
+          '<div class="event-banner">'+
+            '<h4>'+esc(td.title)+'</h4>'+
+            '<p>'+esc(td.desc)+'</p>'+
+            '<div class="event-reward-pill">獲得：'+td.icon+' '+esc(td.name)+'</div>'+
+          '</div>'
+        );
+      } else if (res.favSnackTriggered) {
+        banners.push(
+          '<div class="event-banner" style="background:#FFF8DC">'+
+            '<h4>💖 本命零食彩蛋大成功！</h4>'+
+            '<p>小寵物吃到最愛的點心開心轉圈圈，互動成長值直接 <b>+2</b>！</p>'+
+          '</div>'
+        );
       }
-      if (res.eventCard) {
-        let rewardBadge = '';
-        if (res.eventCard.pts > 0) {
-          rewardBadge = '<div class="event-reward-pill">⭐ 你的總星星已自動 +' + res.eventCard.pts + ' 顆（目前共 ' + res.newScore + ' 顆）！</div>';
-        } else if (res.eventCard.draw) {
-          rewardBadge = '<div style="margin-top:10px"><button type="button" class="btn sm green" id="evGoDrawBtn">🎁 獲得 1 次 +1～+3 分抽獎！點我立刻抽獎 ⭐</button></div>';
-        }
-        bannerHtml += '<div class="event-banner"><h4>🃏 '+esc(res.eventCard.title)+'</h4><p>'+esc(res.eventCard.desc)+'</p>'+rewardBadge+'</div>';
-      }
-      $('#petEventBox').innerHTML = bannerHtml;
-      if (bannerHtml) {
-        setTimeout(() => { $('#petEventBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 80);
-      }
+
+      evBox.innerHTML = banners.join('');
     }
-  } catch(e) {
-    handleErr(e);
-    renderPetPark();
+  } catch(err) {
+    handleErr(err);
   }
   PetUI.busy = false;
+  btn.disabled = false;
 });
+
 /* =====================================================
- * ⏱️ 課堂視覺倒數計時器（含溫和風鈴提示音）
+ * ⏱️ 大字體視覺倒數計時器（含 Web Audio 溫和下課鐘聲）
  * ===================================================== */
-const TimerUI = {
+const Timer = {
   totalSec: 300,
   remainSec: 300,
   label: '📖 安靜自習時間',
   running: false,
   iv: null
 };
+const RING_CIRC = 653.45;
 
-function playChime(){
+function playGentleChime(){
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq;
-      const start = ctx.currentTime + idx * 0.22;
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(0.28, start + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 1.1);
+      const t0 = ctx.currentTime + idx * 0.24;
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.75);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 1.15);
+      osc.start(t0);
+      osc.stop(t0 + 0.78);
     });
   } catch(e){}
 }
 
-function renderTimer(){
-  const m = Math.floor(TimerUI.remainSec / 60);
-  const s = TimerUI.remainSec % 60;
+function renderTimerUI(){
+  const m = Math.floor(Timer.remainSec / 60);
+  const s = Timer.remainSec % 60;
   $('#timerDigits').textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-  $('#timerTag').textContent = TimerUI.label;
+  $('#timerTag').textContent = Timer.label;
 
-  const CIRC = 653.45;
-  const ratio = TimerUI.totalSec > 0 ? (TimerUI.remainSec / TimerUI.totalSec) : 0;
-  const fg = $('#timerRingFg');
-  fg.style.strokeDashoffset = String(CIRC * (1 - ratio));
-  fg.classList.remove('warn', 'urgent');
-  if (TimerUI.remainSec <= 15 && TimerUI.remainSec > 0) fg.classList.add('urgent');
-  else if (ratio <= 0.3) fg.classList.add('warn');
+  const ratio = Timer.totalSec > 0 ? (Timer.remainSec / Timer.totalSec) : 0;
+  const offset = RING_CIRC * (1 - ratio);
+  const ring = $('#timerRingFg');
+  ring.style.strokeDashoffset = String(offset);
+  ring.classList.remove('warn', 'urgent');
+  if (Timer.remainSec <= 15 && Timer.remainSec > 0) ring.classList.add('urgent');
+  else if (ratio <= 0.25 && Timer.remainSec > 0) ring.classList.add('warn');
 
   const btn = $('#timerStartBtn');
-  if (TimerUI.running) {
+  if (Timer.running) {
     btn.textContent = '⏸ 暫停';
     btn.className = 'btn coral';
   } else {
-    btn.textContent = TimerUI.remainSec === 0 ? '↺ 再來一次' : '▶ 開始';
+    btn.textContent = Timer.remainSec === 0 ? '↺ 再來一次' : '▶ 開始';
     btn.className = 'btn green';
   }
 }
 
-function stopTimer(){
-  TimerUI.running = false;
-  clearInterval(TimerUI.iv);
-  TimerUI.iv = null;
+function stopTimerInterval(){
+  Timer.running = false;
+  clearInterval(Timer.iv);
+  Timer.iv = null;
 }
 
-function setTimerMinutes(mins, label){
-  stopTimer();
-  const safeMin = Math.max(1, Math.min(60, Number(mins) || 5));
-  TimerUI.totalSec = safeMin * 60;
-  TimerUI.remainSec = TimerUI.totalSec;
-  if (label) TimerUI.label = label;
-  $('#timerCustomMin').value = safeMin;
+function setTimerDuration(minutes, customLabel){
+  stopTimerInterval();
+  const sec = Math.max(10, Math.min(3600, Math.round(minutes * 60)));
+  Timer.totalSec = sec;
+  Timer.remainSec = sec;
+  if (customLabel) Timer.label = customLabel;
   $('#timerModalBox').classList.remove('timer-done-shake');
-  renderTimer();
+  renderTimerUI();
 }
 
 $('#timerBtn').addEventListener('click', ()=>{
-  renderTimer();
+  renderTimerUI();
   $('#timerOv').classList.add('show');
 });
 $('#timerCloseBtn').addEventListener('click', ()=>{
   $('#timerOv').classList.remove('show');
 });
-$('#timerPresets').addEventListener('click', ev=>{
-  const btn = ev.target.closest('[data-tmin]');
+
+$('#timerPresets').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-tmin]');
   if (!btn) return;
   document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
-  setTimerMinutes(Number(btn.dataset.tmin), btn.dataset.tlabel);
+  const min = Number(btn.dataset.tmin);
+  $('#timerCustomMin').value = min;
+  setTimerDuration(min, btn.dataset.tlabel);
 });
+
 $('#timerSetCustom').addEventListener('click', ()=>{
+  const min = Math.max(1, Math.min(60, Number($('#timerCustomMin').value) || 5));
+  $('#timerCustomMin').value = min;
   document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.remove('on'));
-  const m = Number($('#timerCustomMin').value) || 5;
-  setTimerMinutes(m, '⏱️ 課堂倒數 ' + m + ' 分鐘');
+  setTimerDuration(min, '⏱️ 自訂 ' + min + ' 分鐘倒數');
 });
-$('#timerResetBtn').addEventListener('click', ()=>{
-  stopTimer();
-  TimerUI.remainSec = TimerUI.totalSec;
-  $('#timerModalBox').classList.remove('timer-done-shake');
-  renderTimer();
-});
+
 $('#timerStartBtn').addEventListener('click', ()=>{
-  if (TimerUI.running) {
-    stopTimer();
-    renderTimer();
+  if (Timer.running) {
+    stopTimerInterval();
+    renderTimerUI();
     return;
   }
-  if (TimerUI.remainSec <= 0) {
-    TimerUI.remainSec = TimerUI.totalSec;
+  if (Timer.remainSec <= 0) {
+    Timer.remainSec = Timer.totalSec;
   }
   $('#timerModalBox').classList.remove('timer-done-shake');
-  TimerUI.running = true;
-  renderTimer();
-  TimerUI.iv = setInterval(()=>{
-    if (TimerUI.remainSec > 0) {
-      TimerUI.remainSec--;
-      renderTimer();
-      if (TimerUI.remainSec === 0) {
-        stopTimer();
-        renderTimer();
-        playChime();
+  Timer.running = true;
+  renderTimerUI();
+  Timer.iv = setInterval(()=>{
+    if (Timer.remainSec > 0) {
+      Timer.remainSec--;
+      renderTimerUI();
+      if (Timer.remainSec === 0) {
+        stopTimerInterval();
+        renderTimerUI();
+        $('#timerTag').textContent = '🔔 時間到囉！';
         $('#timerModalBox').classList.add('timer-done-shake');
-        toast('🔔 時間到囉！');
+        playGentleChime();
       }
     }
   }, 1000);
 });
 
+$('#timerResetBtn').addEventListener('click', ()=>{
+  stopTimerInterval();
+  Timer.remainSec = Timer.totalSec;
+  $('#timerModalBox').classList.remove('timer-done-shake');
+  renderTimerUI();
+});
+
 /* =====================================================
- * 連點右下角天空插圖兩下 -> 全班隨機抽籤點名活動（樂透滾球 / 抽籤 / 翻牌）
+ * 🎲 全班抽籤點名活動（連點右下角雲朵鳥兒星星兩下開啟）
  * ===================================================== */
-const PickState = {
-  busy: false,
-  mode: 0,       // 0: 樂透滾球, 1: 幸運抽籤筒, 2: 翻牌點點名
-  winner: null,  // { seat, name }
-  rewarded: false,
-  history: new Set() // 記錄本輪已抽過的座號，優先抽未抽過的同學
-};
+const Pick = { mode: 0, candidates: [], pickedSeats: new Set(), busy: false };
 
-function drawRandomStudent(){
-  const b = S.board;
-  if (!b || !b.students || !b.students.length) return null;
-  let pool = b.students.filter(s => !PickState.history.has(s.seat));
-  if (!pool.length) {
-    PickState.history.clear();
-    pool = b.students.slice();
-  }
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-  PickState.history.add(chosen.seat);
-  return chosen;
-}
-
-function openClassPick(){
+function openClassPicker(){
   const b = S.board;
   if (!b || !b.students || !b.students.length) {
-    toast('尚未設定班級名單，無法抽籤');
+    toast('尚未設定班級名單，無法進行全班抽籤');
     return;
   }
-  PickState.busy = false;
-  PickState.winner = null;
-  PickState.rewarded = false;
-  PickState.mode = Math.floor(Math.random() * 3);
+  Pick.pickedSeats.clear();
+  Pick.mode = Math.floor(Math.random() * 3);
+  renderPickerStage();
+  $('#pickOv').classList.add('show');
+}
 
+function getAvailableStudents(){
+  const all = (S.board && S.board.students) || [];
+  const avail = all.filter(s => !Pick.pickedSeats.has(s.seat));
+  return avail.length ? avail : all;
+}
+
+function renderPickerStage(){
+  Pick.busy = false;
+  const avail = getAvailableStudents();
+  const totalCount = ((S.board && S.board.students) || []).length;
+  const doneCount = Pick.pickedSeats.size;
   const stage = $('#pickStage');
   const msg = $('#pickMsg');
   const acts = $('#pickActions');
 
-  if (PickState.mode === 0) {
-    $('#pickTtl').textContent = '🔮 樂透滾球抽點名';
-    $('#pickModeTag').textContent = '模式：幸運樂透機';
-    stage.innerHTML =
-      '<div class="wheel-wrap" style="margin:0">'+
-        '<div class="wheel-drum" id="pickDrum">'+
-          '<span class="mini-b b1">1</span><span class="mini-b b2">8</span>'+
-          '<span class="mini-b b3">15</span><span class="mini-b b4">⭐</span>'+
-        '</div>'+
-        '<div class="wheel-chute" id="pickChute">'+
-          '<button type="button" class="btn green" id="pickRollBtn">轉動滾出幸運球 ✨</button>'+
-        '</div>'+
-      '</div>';
-    msg.textContent = '按下按鈕轉動樂透機，看看哪位同學被抽中！';
-  } else if (PickState.mode === 1) {
-    $('#pickTtl').textContent = '🎋 幸運抽籤筒點名';
-    $('#pickModeTag').textContent = '模式：神祕抽籤筒';
+  const modeNames = ['🃏 幸運翻牌 3 選 1', '🎋 幸運神祕籤筒', '🎰 全班座號閃電輪盤'];
+  $('#pickModeTag').textContent = modeNames[Pick.mode] + '（已抽 ' + doneCount + ' / ' + totalCount + ' 人）';
+
+  if (Pick.mode === 0) {
+    const shuffled = avail.slice().sort(() => Math.random() - 0.5);
+    Pick.candidates = shuffled.slice(0, Math.min(3, shuffled.length));
+    const icons = ['#i-star', '#i-bird', '#i-cloud'];
+    stage.innerHTML = '<div class="pick-cards">' + Pick.candidates.map((s, idx) =>
+      '<button type="button" class="pcard" data-pcard="'+idx+'">'+
+        '<svg style="width:52px;height:52px"><use href="'+icons[idx % 3]+'"/></svg>'+
+        '<span style="font-size:18px;font-weight:700">幸運卡 '+(idx+1)+'</span>'+
+      '</button>'
+    ).join('') + '</div>';
+    msg.innerHTML = '請點選一張卡片，揭曉今天的小幫手／回答者！';
+  } else if (Pick.mode === 1) {
     stage.innerHTML =
       '<div class="tube-wrap">'+
-        '<div class="tube-box" id="pickTube">'+
-          '<div class="tube-stick" id="pickStick">？</div>'+
+        '<div class="tube-box" id="tubeBox">'+
+          '<div class="tube-stick" id="tubeStick">？</div>'+
           '<div class="tube-body">幸運籤</div>'+
         '</div>'+
-        '<button type="button" class="btn green" id="pickDrawStickBtn">搖一搖抽籤 🎋</button>'+
+        '<button type="button" class="btn green sm" id="pullStickBtn">搖一搖抽出幸運籤 ✨</button>'+
       '</div>';
-    msg.textContent = '點擊「搖一搖抽籤」，抽出幸運上台回答的同學！';
+    msg.innerHTML = '點擊按鈕搖動籤筒，抽出一位幸運同學！';
   } else {
-    $('#pickTtl').textContent = '🃏 翻牌點點名';
-    $('#pickModeTag').textContent = '模式：三選一翻牌';
-    const cardIcons = ['#i-bird', '#i-boat', '#i-star'];
+    const first = avail[0];
     stage.innerHTML =
-      '<div class="pick-cards">' + [0,1,2].map(i =>
-        '<button type="button" class="pcard" data-pcard="'+i+'">'+
-          '<svg style="width:52px;height:52px" aria-hidden="true"><use href="'+cardIcons[i]+'"/></svg>'+
-          '<span style="font-size:18px;font-weight:700">第 '+(i+1)+' 張</span>'+
-        '</button>'
-      ).join('') + '</div>';
-    msg.textContent = '請點選一張卡片翻開幸運同學！';
+      '<div class="pick-winner" id="rouletteBox" style="min-width:240px">'+
+        '<div class="pw-seat" id="rlSeat">'+first.seat+' 號</div>'+
+        '<div class="pw-name" id="rlName">'+esc(first.name)+'</div>'+
+      '</div>'+
+      '<button type="button" class="btn green sm" id="spinClassBtn" style="margin-top:14px">啟動全班輪盤 🎲</button>';
+    msg.innerHTML = '按下啟動按鈕，看看幸運指針停在哪位同學身上！';
   }
 
   acts.innerHTML =
-    '<button type="button" class="btn sky sm" id="pickSwitchMode">換一種玩法</button>'+
-    '<button type="button" class="btn plain grow" id="pickCloseBtn">關閉</button>';
-  $('#pickOv').classList.add('show');
-}
-
-function showPickWinnerActions(stu){
-  PickState.winner = stu;
-  $('#pickMsg').innerHTML = '🎉 恭喜 <b>' + stu.seat + ' 號 ' + esc(stu.name) + '</b> 中籤！';
-  $('#pickActions').innerHTML =
-    '<button type="button" class="btn green grow" id="pickCorrectBtn">⭕ 回答正確！抽 +1～+3 分</button>'+
-    '<button type="button" class="btn sky sm" id="pickAgainBtn">再抽一位</button>'+
+    '<button type="button" class="btn sky sm grow" id="pickNextBtn">再抽下一位（不重複）</button>'+
+    '<button type="button" class="btn sm" id="pickSwitchMode">換一種玩法</button>'+
     '<button type="button" class="btn plain sm" id="pickCloseBtn">關閉</button>';
 }
 
-let skyTapCnt = 0, skyTapTimer = null;
-$('#skyPickBtn').addEventListener('click', ()=>{
-  skyTapCnt++;
-  clearTimeout(skyTapTimer);
-  if (skyTapCnt >= 2) {
-    skyTapCnt = 0;
-    openClassPick();
-  } else {
-    skyTapTimer = setTimeout(()=>{ skyTapCnt = 0; }, 700);
-  }
-});
+function announcePickedStudent(stu){
+  Pick.pickedSeats.add(stu.seat);
+  const totalCount = ((S.board && S.board.students) || []).length;
+  const doneCount = Pick.pickedSeats.size;
+  const modeNames = ['🃏 幸運翻牌 3 選 1', '🎋 幸運神祕籤筒', '🎰 全班座號閃電輪盤'];
+  $('#pickModeTag').textContent = modeNames[Pick.mode] + '（已抽 ' + doneCount + ' / ' + totalCount + ' 人）';
+  $('#pickMsg').innerHTML = '🎉 恭喜 <b>' + stu.seat + ' 號 ' + esc(stu.name) + '</b> 中選！' +
+    (doneCount >= totalCount ? '<br><small>全班都已經抽過一輪囉，按「再抽下一位」將重新開始新的一輪！</small>' : '');
+}
 
-$('#pickStage').addEventListener('click', async ev=>{
-  if (PickState.busy || PickState.winner) return;
+let lastSkyTap = 0;
+const skyBtn = $('#skyPickBtn');
+if (skyBtn) {
+  skyBtn.addEventListener('dblclick', e => {
+    e.preventDefault();
+    openClassPicker();
+  });
+  skyBtn.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastSkyTap < 420) {
+      e.preventDefault();
+      lastSkyTap = 0;
+      openClassPicker();
+    } else {
+      lastSkyTap = now;
+    }
+  });
+}
 
-  /* 模式 0：樂透滾球 */
-  if (ev.target.closest('#pickRollBtn')) {
-    PickState.busy = true;
-    const btn = $('#pickRollBtn'); btn.disabled = true;
-    const drum = $('#pickDrum'); drum.classList.add('spinning');
-    $('#pickMsg').textContent = '樂透滾球轉動中…';
-    await new Promise(r => setTimeout(r, 950));
-    drum.classList.remove('spinning');
-    const stu = drawRandomStudent();
-    $('#pickChute').innerHTML =
-      '<div class="pick-winner"><div class="pw-seat">'+stu.seat+' 號</div><div class="pw-name">'+esc(stu.name)+'</div></div>';
-    PickState.busy = false;
-    showPickWinnerActions(stu);
-    return;
-  }
+$('#pickStage').addEventListener('click', async e => {
+  if (Pick.busy) return;
+  const avail = getAvailableStudents();
+  if (!avail.length) return;
 
-  /* 模式 1：抽籤筒 */
-  if (ev.target.closest('#pickDrawStickBtn')) {
-    PickState.busy = true;
-    const btn = $('#pickDrawStickBtn'); btn.disabled = true;
-    const tube = $('#pickTube'); tube.classList.add('shake');
-    $('#pickMsg').textContent = '喀啦喀啦搖籤筒中…';
-    await new Promise(r => setTimeout(r, 750));
-    tube.classList.remove('shake');
-    const stu = drawRandomStudent();
-    const stick = $('#pickStick');
-    stick.innerHTML = '<div style="text-align:center;line-height:1.2"><div style="font-size:15px">'+stu.seat+'號</div><div style="font-size:21px">'+esc(stu.name)+'</div></div>';
-    stick.classList.add('out');
-    PickState.busy = false;
-    showPickWinnerActions(stu);
-    return;
-  }
-
-  /* 模式 2：翻牌 */
-  const cardBtn = ev.target.closest('[data-pcard]');
+  const cardBtn = e.target.closest('[data-pcard]');
   if (cardBtn) {
-    PickState.busy = true;
-    const pickedIdx = +cardBtn.dataset.pcard;
+    Pick.busy = true;
+    const idx = Number(cardBtn.dataset.pcard);
+    const chosen = Pick.candidates[idx];
     const allCards = [...document.querySelectorAll('.pcard')];
-    allCards.forEach(b => b.disabled = true);
-    cardBtn.classList.add('picked');
-    $('#pickMsg').textContent = '翻開卡片中…';
-    await new Promise(r => setTimeout(r, 420));
-    const stu = drawRandomStudent();
-    const otherPool = S.board.students.filter(s => s.seat !== stu.seat).sort(() => Math.random() - 0.5);
-    let oi = 0;
-    allCards.forEach((b, idx) => {
-      if (idx === pickedIdx) {
-        b.innerHTML = '<div class="pseat">'+stu.seat+' 號</div><div class="pname">'+esc(stu.name)+'</div>';
+    allCards.forEach((b, i) => {
+      b.disabled = true;
+      const st = Pick.candidates[i];
+      if (i === idx) {
+        b.classList.add('picked');
+        b.innerHTML = '<div class="pseat">' + st.seat + ' 號</div><div class="pname">' + esc(st.name) + '</div>';
       } else {
         b.classList.add('dim');
-        const os = otherPool[oi++] || stu;
-        b.innerHTML = '<div style="font-size:18px;font-weight:700">'+os.seat+' 號</div><div style="font-size:15px">'+esc(os.name)+'</div>';
+        b.innerHTML = '<div style="font-size:20px;font-weight:700">' + st.seat + ' 號</div><div style="font-size:15px">' + esc(st.name) + '</div>';
       }
     });
-    PickState.busy = false;
-    showPickWinnerActions(stu);
+    announcePickedStudent(chosen);
+    Pick.busy = false;
+    return;
+  }
+
+  if (e.target.closest('#pullStickBtn')) {
+    Pick.busy = true;
+    const btn = $('#pullStickBtn');
+    btn.disabled = true;
+    const box = $('#tubeBox');
+    const stick = $('#tubeStick');
+    box.classList.add('shake');
+    $('#pickMsg').textContent = '籤筒搖晃中…';
+    await new Promise(r => setTimeout(r, 650));
+    box.classList.remove('shake');
+    const chosen = avail[Math.floor(Math.random() * avail.length)];
+    stick.innerHTML = '<div style="text-align:center;line-height:1.15"><div style="font-size:15px">' + chosen.seat + ' 號</div><div style="font-size:21px">' + esc(chosen.name) + '</div></div>';
+    stick.classList.add('out');
+    announcePickedStudent(chosen);
+    Pick.busy = false;
+    return;
+  }
+
+  if (e.target.closest('#spinClassBtn')) {
+    Pick.busy = true;
+    const btn = $('#spinClassBtn');
+    btn.disabled = true;
+    const seatEl = $('#rlSeat');
+    const nameEl = $('#rlName');
+    const boxEl = $('#rouletteBox');
+    $('#pickMsg').textContent = '全班座號快速跳動中…';
+    const chosen = avail[Math.floor(Math.random() * avail.length)];
+    const steps = 18;
+    for (let i = 0; i < steps; i++) {
+      const tmp = (i === steps - 1) ? chosen : avail[i % avail.length];
+      seatEl.textContent = tmp.seat + ' 號';
+      nameEl.textContent = tmp.name;
+      await new Promise(r => setTimeout(r, 45 + i * 10));
+    }
+    boxEl.style.background = '#FFE8A3';
+    boxEl.style.borderColor = 'var(--red)';
+    announcePickedStudent(chosen);
+    Pick.busy = false;
   }
 });
 
-$('#pickActions').addEventListener('click', async ev=>{
-  if (PickState.busy) return;
-
-  if (ev.target.closest('#pickCloseBtn')) {
+$('#pickActions').addEventListener('click', e => {
+  if (Pick.busy) return;
+  if (e.target.closest('#pickCloseBtn')) {
     $('#pickOv').classList.remove('show');
     return;
   }
-  if (ev.target.closest('#pickSwitchMode') || ev.target.closest('#pickAgainBtn')) {
-    openClassPick();
+  if (e.target.closest('#pickNextBtn')) {
+    const allCount = ((S.board && S.board.students) || []).length;
+    if (Pick.pickedSeats.size >= allCount) Pick.pickedSeats.clear();
+    renderPickerStage();
     return;
   }
-  if (ev.target.closest('#pickCorrectBtn')) {
-    const stu = PickState.winner;
-    if (!stu || PickState.rewarded) return;
-    PickState.busy = true;
-    PickState.rewarded = true;
-    const btn = $('#pickCorrectBtn');
-    btn.disabled = true;
-    btn.textContent = '🎲 正在抽取 +1～+3 分…';
-
-    const pts = Math.floor(Math.random() * 3) + 1;
-    try {
-      await gs('addPoints', [stu.seat], pts, '🎲 抽籤回答正確');
-      if (!S.board.scoreTotal) S.board.scoreTotal = {};
-      S.board.scoreTotal[stu.seat] = Number(S.board.scoreTotal[stu.seat] || 0) + pts;
-      S.writeSeq++; S.lastJson = '';
-      saveLocalSnap(JSON.stringify(S.board));
-      $('#pickMsg').innerHTML = '🌟 太棒了！<b>' + stu.seat + ' 號 ' + esc(stu.name) + '</b> 獲得 <b style="color:var(--red);font-size:24px">+' + pts + ' 分</b>！<br>目前總積分：<b>' + S.board.scoreTotal[stu.seat] + ' 分</b>';
-      btn.textContent = '✅ 已加 +' + pts + ' 分';
-    } catch(e) {
-      PickState.rewarded = false;
-      btn.disabled = false;
-      btn.textContent = '⭕ 回答正確！抽 +1～+3 分';
-      handleErr(e);
-    }
-    PickState.busy = false;
+  if (e.target.closest('#pickSwitchMode')) {
+    Pick.mode = (Pick.mode + 1) % 3;
+    renderPickerStage();
   }
 });
 
+/* =====================================================
+ * 秘密入口：連點右上角鉛筆圖示 2 下直接進入老師後台（免密碼）
+ * ===================================================== */
+let lastPencilTap = 0;
+function triggerAdminEntry(){
+  openAdmin();
+}
+const pencilEl = $('#secretPencil');
+pencilEl.addEventListener('dblclick', e=>{
+  e.preventDefault();
+  triggerAdminEntry();
+});
+pencilEl.addEventListener('touchend', e=>{
+  const now = Date.now();
+  if (now - lastPencilTap < 420) {
+    e.preventDefault();
+    lastPencilTap = 0;
+    triggerAdminEntry();
+  } else {
+    lastPencilTap = now;
+  }
+});
+pencilEl.addEventListener('keydown', e=>{
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerAdminEntry(); }
+});
 
 /* =====================================================
- * 🧪 老師專用：學生體驗沙盒模式控制
+ * 老師後台
  * ===================================================== */
-function initSandboxData(){
-  const base = JSON.parse(JSON.stringify(S.board || {
-    today: getTodayTaipei(), date: getTodayTaipei(), weekday: true,
-    students: [{ seat:1, name:'測試一號' }, { seat:2, name:'測試二號' }],
-    items: [], status: {}, carry: [], lines: [],
-    lotteryToday: {}, lotteryUsedCount: {}, lotteryExtraQuota: {}, scoreTotal: {}, pets: {}
-  }));
-  // 幫全班每位同學在測試環境中預設發放 30 顆測試星星 + 1 次測試抽獎機會，方便老師直接試玩！
-  base.students.forEach(s => {
-    base.scoreTotal[s.seat] = Math.max(30, Number(base.scoreTotal[s.seat] || 0));
-    base.lotteryExtraQuota[s.seat] = Number(base.lotteryExtraQuota[s.seat] || 0) + 1;
+function openAdmin(){
+  S.adminOpen = true;
+  document.body.classList.add('admin-open');
+  S.week = null; S.draft = {}; S.dirty = {};
+  renderAdmin();
+}
+function closeAdmin(){
+  S.adminOpen = false;
+  document.body.classList.remove('admin-open');
+  S.lastJson = '';
+  fetchBoard(true);
+}
+$('#adBack').addEventListener('click', closeAdmin);
+$('#adSync').addEventListener('click', ()=>{
+  toast('已向 Firebase 要求最新資料…');
+  if (S.tab === 'week') S.week = null;
+  S.lastJson = '';
+  fetchBoard(true);
+  if (S.tab === 'week') renderAdmin();
+});
+
+/* =====================================================
+ * 🧪 老師專用：學生體驗沙盒模擬模式
+ * ===================================================== */
+function createSandboxBoard(){
+  const real = S.board || buildBoardFromDb({}, getTodayTaipei());
+  const sb = JSON.parse(JSON.stringify(real));
+  sb.date = sb.today;
+  sb.weekday = true;
+  if (!sb.students || !sb.students.length) {
+    sb.students = [
+      { seat: 1, name: '測試小幫手' },
+      { seat: 2, name: '測試王小明' },
+      { seat: 3, name: '測試陳小華' }
+    ];
+  }
+  if (!sb.items || !sb.items.length) {
+    sb.items = [
+      { source: sb.source || sb.today, name: '國語習作（測試）', temp: false },
+      { source: sb.source || sb.today, name: '數學習作（測試）', temp: false }
+    ];
+  }
+  sb.lotteryToday = {};
+  sb.lotteryUsedCount = {};
+  sb.lotteryExtraQuota = {};
+  sb.pets = sb.pets || {};
+  sb.students.forEach((s, idx) => {
+    sb.scoreTotal[s.seat] = Math.max(30, Number(sb.scoreTotal[s.seat] || 0));
+    sb.items.forEach(it => { sb.status[skey(it, s.seat)] = 'done'; });
+    if (idx === 1 && !sb.pets[s.seat]) {
+      sb.pets[s.seat] = {
+        slots: [{
+          stage: 'pet', speciesId: 'shiba', speciesName: '暖陽柴犬', icon: '🐶',
+          rarity: '常見', bornDate: sb.today, careCount: 12, lastAction: 'play', streak: 1, memories: {}, treasureLog: [],
+          lastSpeech: '汪汪！歡迎來我們班的測試寵物街串門子！'
+        }],
+        bag: {
+          gems: { ruby:3, sapphire:3, emerald:2, prism:2 },
+          snacks: { fish:2, carrot:3, honey:2 },
+          bottles: 1,
+          bottleNotes: ['「歡迎來到測試沙盒，快試試寶石合成工坊與本命零食吧！」'],
+          stats: { visits:3, treasures:5, dailyGoodMorningDate:'' },
+          unlockedAch: { hatch:1, social:1, hunter:1 },
+          equippedTitle: '🥉 友善小鄰居'
+        }
+      };
+    }
   });
-  return base;
+  sb.carry = [];
+  return sb;
 }
 
-function enterSandbox(){
-  if (!S.board) { toast('資料尚未載入完成'); return; }
-  S.sandboxBackup = JSON.parse(JSON.stringify(S.board));
-  S.sandboxBoard = initSandboxData();
+function enterSandboxMode(){
   S.sandbox = true;
+  S.sandboxBackup = { board: S.board, viewDate: S.viewDate, lastJson: S.lastJson };
+  S.sandboxBoard = createSandboxBoard();
+  SB.src = null; sbEnsure();
   S.board = S.sandboxBoard;
+  S.viewDate = null;
   S.adminOpen = false;
   document.body.classList.remove('admin-open');
   document.body.classList.add('sandbox-on');
-  S.lastJson = '';
   renderAll();
-  setTimeout(fitVertical, 80);
-  toast('🧪 已進入「學生體驗沙盒模式」，全班預設 30 顆測試星星可隨意試玩！');
+  toast('🧪 已進入「學生體驗模擬模式」，可放心點擊抽獎、餵本命零食與寶石合成！');
 }
 
-function exitSandbox(){
+function exitSandboxMode(){
   S.sandbox = false;
-  if (S.sandboxBackup) {
-    S.board = S.sandboxBackup;
-    S.sandboxBackup = null;
-  }
   S.sandboxBoard = null;
+  SB.db = null; SB.src = null;
   document.body.classList.remove('sandbox-on');
-  S.lastJson = '';
+  if (S.sandboxBackup && S.sandboxBackup.board) {
+    S.board = S.sandboxBackup.board;
+    S.viewDate = S.sandboxBackup.viewDate;
+    S.lastJson = '';
+  }
+  S.sandboxBackup = null;
   openAdmin();
-  toast('已結束測試，班級真實資料完全未受影響 ✓');
+  fetchBoard(true);
+  toast('已結束測試模式，班級真實資料完全不受影響！');
 }
 
-$('#adSandbox').addEventListener('click', enterSandbox);
-$('#sbExit').addEventListener('click', exitSandbox);
+$('#adSandbox').addEventListener('click', enterSandboxMode);
+$('#sbExit').addEventListener('click', exitSandboxMode);
 $('#sbReset').addEventListener('click', ()=>{
-  if (!S.sandbox) return;
-  S.board = S.sandboxBackup;
-  S.sandboxBoard = initSandboxData();
+  S.sandboxBoard = createSandboxBoard();
+  SB.src = null; sbEnsure();
   S.board = S.sandboxBoard;
-  S.lastJson = '';
   renderAll();
-  toast('↺ 測試環境已重設為初始狀態（每人 30 顆測試星星）');
+  toast('↺ 已重設所有測試學生狀態（每位 30 顆星星＋全交可抽獎）');
 });
 $('#sbGivePts').addEventListener('click', ()=>{
   if (!S.sandbox || !S.sandboxBoard) return;
+  sbEnsure();
   S.sandboxBoard.students.forEach(s => {
-    S.sandboxBoard.scoreTotal[s.seat] = Number(S.sandboxBoard.scoreTotal[s.seat] || 0) + 30;
-    S.sandboxBoard.lotteryExtraQuota[s.seat] = Number(S.sandboxBoard.lotteryExtraQuota[s.seat] || 0) + 1;
+    const next = (S.sandboxBoard.scoreTotal[s.seat] || 0) + 30;
+    S.sandboxBoard.scoreTotal[s.seat] = next;
+    sbSet('scores/' + s.seat, next);
+    const bag = normBag(sbGet('pets/' + s.seat + '/bag'));
+    bag.gems.ruby += 3; bag.gems.sapphire += 3; bag.gems.emerald += 3; bag.gems.prism += 3;
+    bag.snacks.fish += 2; bag.snacks.carrot += 2; bag.snacks.honey += 2;
+    sbSet('pets/' + s.seat + '/bag', bag);
   });
-  S.lastJson = '';
+  sbSync();
   renderAll();
   if ($('#petOv').classList.contains('show')) renderPetPark();
-  toast('⭐ 已幫測試環境全班各加 30 顆星星與 1 次抽獎機會！');
+  toast('⭐ 已為所有測試學生各加 30 顆星星與全套寶石零食！');
 });
 
-/* =====================================================
- * 連點上方插圖的鉛筆三下 -> 直接開啟老師後台
- * ===================================================== */
-let tapCnt = 0, tapTimer = null;
-$('#secretPencil').addEventListener('click', ()=>{
-  tapCnt++;
-  clearTimeout(tapTimer);
-  if (tapCnt >= 3) {
-    tapCnt = 0;
-    openAdmin();
-  } else {
-    tapTimer = setTimeout(()=>{ tapCnt = 0; }, 1200);
-  }
-});
-$('#secretPencil').addEventListener('keydown', ev=>{
-  if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAdmin(); }
-});
-
-async function openAdmin(){
-  S.adminOpen = true; S.viewDate = null; S.lastJson = ''; S.resetArm = false;
-  document.body.classList.add('admin-open');
-  bumpIdle();
-  $('#adBody').innerHTML = '<div class="empty-ad">載入中…</div>';
-  await fetchBoard(true);
-  try { await loadWeek(null); } catch(e) { handleErr(e); }
-  renderAdmin();
-}
-async function backToFront(){
-  if (S.adminOpen) {
-    try { await flushStatusBuffer(); } catch(e){}
-    try { await saveAllDirty(); } catch(e){}
-  }
-  S.adminOpen = false;
-  document.body.classList.remove('admin-open');
-  S.viewDate = null; S.lastJson = ''; S.resetArm = false;
-  clearTimeout(idleT);
-  fetchBoard(true).then(()=>fitVertical());
-}
-$('#adBack').addEventListener('click', backToFront);
+/* ---------- 💾 一鍵匯出班級資料備份 ---------- */
 $('#adExport').addEventListener('click', async ()=>{
-  if (S.sandbox) { toast('沙盒模式下無法匯出，請先離開沙盒'); return; }
   try {
-    toast('備份下載中…');
-    const data = await fbGetAll();
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), boardData: data }, null, 2)], { type: 'application/json' });
+    toast('正在打包班級資料備份…');
+    const allData = await fbGetAll();
+    const jsonStr = JSON.stringify(allData, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'class-board-backup-' + getTodayTaipei() + '.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('✅ 已匯出備份檔');
-  } catch(e) { handleErr(e); }
-});
-$('#adSync').addEventListener('click', async ()=>{
-  await flushStatusBuffer();
-  await saveAllDirty();
-  await fetchBoard(true);
-  if (S.tab === 'week') { try { await loadWeek(S.week && S.week.monday); } catch(e){ handleErr(e); } }
-  renderAdmin(); toast('已同步 '+nowTime());
+    a.href = url;
+    a.download = '教室聯絡簿備份_' + getTodayTaipei() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('✅ 備份檔案已下載！');
+  } catch(e) {
+    handleErr(e);
+  }
 });
 
-let idleT;
-function bumpIdle(){ clearTimeout(idleT); if (S.adminOpen) idleT = setTimeout(()=>{ backToFront(); toast('閒置太久，已自動返回前台'); }, 15*60*1000); }
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, bumpIdle, {passive:true}));
-
-$('#tabs').addEventListener('click', async ev=>{
-  const t = ev.target.closest('.tab'); if (!t) return;
-  await flushStatusBuffer();
-  if (S.tab === 'week' && t.dataset.tab !== 'week') await saveAllDirty();
-  S.tab = t.dataset.tab; S.delArm = false; S.resetArm = false;
-  if (S.tab === 'week' && !S.week) { try { await loadWeek(null); } catch(e){ handleErr(e); } }
-  renderAdmin();
-  $('#admin').scrollTop = 0;
+$('#tabs').addEventListener('click', e=>{
+  const t = e.target.closest('.tab'); if (!t) return;
+  S.tab = t.dataset.tab; renderAdmin();
 });
-
-function adminRefresh(){
-  if (!S.adminOpen) return;
-  const ae = document.activeElement;
-  if (ae && ae.closest && ae.closest('#admin') && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
-  if (S.tab === 'register' || S.tab === 'track' || S.tab === 'points') renderAdmin();
-}
 function renderAdmin(){
-  document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===S.tab));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===S.tab));
   const body = $('#adBody');
-  if (S.tab === 'week') body.innerHTML = viewWeek();
-  else if (S.tab === 'register') { body.innerHTML = '<div id="regTop"></div><div id="regSeats"></div>'; renderRegTop(); renderRegSeats(); }
-  else if (S.tab === 'track') body.innerHTML = viewTrack();
-  else if (S.tab === 'points') body.innerHTML = viewPoints();
-  else body.innerHTML = viewRoster();
+  if (S.tab==='week')     renderWeek(body);
+  if (S.tab==='register') renderRegister(body);
+  if (S.tab==='track')    renderTrack(body);
+  if (S.tab==='points')   renderPoints(body);
+  if (S.tab==='roster')   renderRoster(body);
+}
+function adminRefresh(){
+  if (S.tab==='register') renderRegister($('#adBody'));
+  if (S.tab==='track')    renderTrack($('#adBody'));
+  if (S.tab==='points')   renderPoints($('#adBody'));
+  if (S.tab==='roster' && !$('#rosterTxt')) renderRoster($('#adBody'));
 }
 
-/* ---------- 分頁一：一週排程 + 黑板便條 ---------- */
-async function loadWeek(anchor){
-  const w = await gs('getWeek', anchor || null);
-  S.week = w; S.draft = {}; S.dirty = {};
-  w.days.forEach(d=>{
-    const rows = d.lines.map(l=>({ t:l.t, c:l.hw, s:(l.hw && l.name && l.name!==l.t) ? l.name : '' }));
-    rows.push({ t:'', c:true, s:'' });
-    S.draft[d.date] = rows;
-  });
-}
-function nextSchoolLabel(date){ const n = stepSchool(date,1); return md(n)+'（'+WD[dow(n)]+'）'; }
-function dayCard(d){
-  const rows = S.draft[d.date] || [];
-  const isToday = d.date === S.week.today;
-  let h = '<section class="card'+(isToday?' today':'')+'" data-day="'+d.date+'">';
-  h += '<h3>週'+WD[dow(d.date)]+' '+md(d.date)+(isToday?' <span class="chip" style="background:var(--coral)">今天</span>':'')+'</h3>';
-  rows.forEach((r,i)=>{
-    h += '<div class="lrow" data-i="'+i+'">'+
-      '<input class="in" data-f="t" value="'+esc(r.t)+'" placeholder="第 '+(i+1)+' 項聯絡簿內容" maxlength="80" enterkeyhint="next">'+
-      '<button class="chk'+(r.c?' on':'')+'" data-act="chk" aria-pressed="'+r.c+'">'+(r.c?'☑ 隔天檢查':'☐ 不檢查')+'</button>'+
-      '<button class="xbtn" data-act="del" aria-label="刪除這一項">✕</button>'+
-      (r.c ? '<input class="in sm" data-f="s" value="'+esc(r.s)+'" placeholder="登記表上的簡稱（選填，預設用整句）" maxlength="30">' : '')+
-    '</div>';
-  });
-  h += '<div class="sub" style="margin:4px 0 10px">勾選的項目會在 '+nextSchoolLabel(d.date)+' 自動出現在作業登記表。</div>';
-  h += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
-       '<button class="btn sm sky" data-act="add">＋新增一項</button>'+
-       '<button class="btn sm green" data-act="save">儲存這天</button>'+
-       '<span class="stxt" id="st_'+d.date+'">'+(S.dirty[d.date]?'尚未儲存':'')+'</span></div>';
-  return h+'</section>';
-}
-function viewWeek(){
-  if (!S.week) return '<div class="empty-ad">載入中…</div>';
-  const curNotice = (S.board && S.board.notice) ? S.board.notice : '';
-  let h = '<section class="card"><h3>📢 教室黑板便條（聯絡簿置頂提醒）</h3>'+
+/* ---------- 分頁一：一週排程（含今日黑板便條） ---------- */
+async function renderWeek(body){
+  if (!S.week) {
+    body.innerHTML = '<div class="empty-ad"><svg><use href="#i-cloud"/></svg><p>載入本週排程…</p></div>';
+    try {
+      const w = await gs('getWeek', S.weekAnchor || null);
+      S.week = w;
+      w.days.forEach(d => { if (!S.draft[d.date]) S.draft[d.date] = d.lines.map(l=>({text:l.t, check:l.hw, short:l.name})); });
+    } catch(e){ body.innerHTML = '<div class="card"><p>'+esc(errMsg(e))+'</p></div>'; return; }
+  }
+  const w = S.week, fri = w.days[4].date;
+  const noticeVal = (S.board && S.board.notice) || '';
+  let h = '<div class="card" style="background:#FFF8EC"><h3>📢 今日黑板重點提醒便條<span class="stxt" id="st-notice"></span></h3>'+
+    '<p class="sub" style="margin-bottom:8px">顯示在前台聯絡簿最上方醒目橫幅，適合放「明天帶游泳用具」、「週五戶外教學」等重要提醒。</p>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-    '<input class="in grow" id="noticeIn" value="'+esc(curNotice)+'" placeholder="例如：週五校外教學記得帶水壺、穿班服" maxlength="120" style="min-width:220px">'+
-    '<button class="btn sm green" data-act="saveNotice">更新便條</button>'+
-    '<button class="btn sm plain" data-act="clearNotice">清除</button></div></section>';
-  const m = S.week.monday, f = addDays(m,4);
-  h += '<div class="weeknav"><button class="btn sm plain" data-act="wprev">◀ 上週</button>'+
-    '<div class="mid">'+md(m)+'（一）～ '+md(f)+'（五）</div>'+
-    '<button class="btn sm plain" data-act="wnext">下週 ▶</button></div>'+
-    '<div class="weekgrid">'+S.week.days.map(dayCard).join('')+'</div>';
-  return h;
+      '<input class="in" id="noticeIn" placeholder="輸入重要提醒（留空則自動隱藏橫幅）" value="'+esc(noticeVal)+'" style="flex:1;min-width:220px">'+
+      '<button class="btn green sm" id="saveNoticeBtn">儲存便條</button>'+
+      (noticeVal ? '<button class="btn plain sm" id="clearNoticeBtn">清除</button>' : '')+
+    '</div></div>';
+
+  h += '<div class="weeknav">'+
+    '<button class="btn sm" id="wkPrev">◀ 上一週</button>'+
+    '<div class="mid"><b>'+md(w.monday)+' ～ '+md(fri)+'</b></div>'+
+    '<button class="btn sm" id="wkThis">本週</button>'+
+    '<button class="btn sm" id="wkNext">下一週 ▶</button></div>'+
+    '<div class="weekgrid">';
+  w.days.forEach(d => {
+    const isT = d.date === w.today, rows = S.draft[d.date] || [];
+    h += '<section class="card'+(isT?' today':'')+'" data-date="'+d.date+'">'+
+      '<h3>'+md(d.date)+' 星期'+WD[dow(d.date)]+(isT?' <span class="chip">今天</span>':'')+
+      '<span class="stxt" id="st-'+d.date+'">'+(S.dirty[d.date]?'尚未儲存':'')+'</span></h3>';
+    rows.forEach((r,i)=>{
+      h += '<div class="lrow" data-i="'+i+'">'+
+        '<input class="in" data-k="text" placeholder="聯絡簿項目…" value="'+esc(r.text)+'">'+
+        '<button type="button" class="chk'+(r.check?' on':'')+'" data-act="chk">'+(r.check?'✓ 隔天檢查':'隔天檢查')+'</button>'+
+        '<button type="button" class="xbtn" data-act="del" aria-label="刪除此行">✕</button>'+
+        (r.check?'<input class="in sm" data-k="short" placeholder="作業欄簡稱（留空則用項目文字）" value="'+esc(r.short)+'">':'')+
+      '</div>';
+    });
+    h += '<div class="row2">'+
+      '<button type="button" class="btn sm sky" data-act="add">＋ 新增一行</button>'+
+      '<button type="button" class="btn sm green grow" data-act="save">儲存這一天</button>'+
+    '</div></section>';
+  });
+  h += '</div>';
+  body.innerHTML = h;
 }
-function setStTxt(date, txt){ const el = document.getElementById('st_'+date); if (el) el.textContent = txt; }
-async function saveDay(date){
-  const rows = (S.draft[date]||[]).filter(r=>r.t.trim()).map(r=>({ text:r.t.trim(), check:r.c, short:(r.s||'').trim() }));
-  setStTxt(date,'儲存中…');
-  try {
-    await gs('saveHomework', date, rows);
-    S.dirty[date] = false; S.lastWrite = Date.now(); S.writeSeq++;
-    setStTxt(date,'已儲存 ✓ '+nowTime());
-    fetchBoard(true);
-    return true;
-  } catch(e) { setStTxt(date,'儲存失敗'); handleErr(e); return false; }
-}
-async function saveAllDirty(){
-  const ds = Object.keys(S.dirty).filter(d=>S.dirty[d]);
-  for (const d of ds) await saveDay(d);
-}
-function focusRow(day, i){
-  const el = document.querySelector('.card[data-day="'+day+'"] .lrow[data-i="'+i+'"] input[data-f="t"]');
-  if (el) el.focus();
+function saveDay(date){
+  const rows = (S.draft[date]||[]).filter(r=>r.text.trim());
+  S.draft[date] = rows;
+  const st = $('#st-'+date); if (st) st.textContent = '儲存中…';
+  enqueue('saveHomework',[date, rows]).then(()=>{
+    S.dirty[date] = false;
+    const st2 = $('#st-'+date); if (st2) st2.textContent = '已儲存 ✓';
+    toast(md(date)+' 已儲存');
+    if (S.board && (date===S.board.date || date===S.board.source)) { S.lastJson=''; fetchBoard(true); }
+  });
 }
 
 /* ---------- 分頁二：今日登記批改 ---------- */
-function selectedItem(){
-  const b = S.board; if (!b || !b.items.length) return null;
-  let it = b.items.find(x=>x.source+'|'+x.name === S.sel);
-  if (!it) { it = b.items[0]; S.sel = it.source+'|'+it.name; }
-  return it;
-}
-function renderRegTop(){
-  const el = $('#regTop'); if (!el) return;
+function renderRegister(body){
   const b = S.board;
-  if (!b) { el.innerHTML = '<div class="empty-ad">載入中…</div>'; return; }
-  let h = '<section class="card"><h3>今日作業登記 '+md(b.date)+'（'+WD[dow(b.date)]+'）</h3>';
-  if (!b.weekday) {
-    h += '<div class="empty-ad"><svg><use href="#i-moon"/></svg>今天是假日，沒有要登記的作業</div></section>';
-    el.innerHTML = h; return;
+  if (!b) { body.innerHTML = '<div class="empty-ad"><p>載入中…</p></div>'; return; }
+  const items = b.items, st = b.students;
+  if (!st.length) { body.innerHTML = '<div class="card"><p>請先到「班級名單」設定座號與姓名。</p></div>'; return; }
+  if (!S.sel || !items.some(it => skey(it,0)===S.sel)) S.sel = items[0] ? skey(items[0],0) : null;
+
+  let h = '<div class="card"><h3>作業來源日</h3>'+
+    '<p class="note">今日（'+md(b.date)+' 星期'+WD[dow(b.date)]+'）預設帶入 <b>'+md(b.srcAuto)+'（'+WD[dow(b.srcAuto)]+'）</b> 的聯絡簿作業；遇到連假或彈性調整可改選其他天。</p>'+
+    '<div class="row2" style="margin-top:0">'+
+      '<select class="in" id="srcSel">'+
+        '<option value=""'+(b.srcOverride?'':' selected')+'>自動（前一個上課日 '+md(b.srcAuto)+'）</option>'+
+        [1,2,3,4,5,6,7].map(n=>{ const d=addDays(b.date,-n); if(dow(d)===0||dow(d)===6) return '';
+          return '<option value="'+d+'"'+(b.srcOverride===d?' selected':'')+'>'+md(d)+' 星期'+WD[dow(d)]+'</option>'; }).join('')+
+      '</select>'+
+      '<button type="button" class="btn sm sky" id="openTemp">＋ 臨時加一項作業</button>'+
+    '</div>'+
+    (S.tempOpen?'<div class="row2"><input class="in" id="tempName" placeholder="臨時作業名稱（例如：學習單）"><button type="button" class="btn sm green" id="addTemp">加入</button></div>':'')+
+  '</div>';
+
+  if (!items.length) {
+    body.innerHTML = h + '<div class="card empty-ad"><svg><use href="#i-moon"/></svg><p>今天沒有應交作業</p><p class="sub">可點上方「臨時加一項作業」，或先到「一週排程」勾選「隔天檢查」。</p></div>';
+    return;
   }
-  h += '<div class="note">自動帶入 <b>'+(b.source?md(b.source)+'（'+WD[dow(b.source)]+'）':'—')+'</b> 聯絡簿勾選的作業項目。</div>';
-  let opts = '<option value="">自動：前一個上課日（'+md(b.srcAuto)+'）</option>';
-  let d = b.date;
-  for (let k=0;k<10;k++){ d = stepSchool(d,-1); opts += '<option value="'+d+'"'+(b.srcOverride && b.source===d?' selected':'')+'>'+md(d)+'（週'+WD[dow(d)]+'）聯絡簿</option>'; }
-  h += '<details style="margin-bottom:12px"><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">遇到放假或補課？更換作業來源日</summary>'+
-       '<select class="in" id="srcSel" style="margin-top:8px">'+opts+'</select></details>';
-  if (!b.items.length) h += '<div class="empty-ad" style="padding:14px"><svg><use href="#i-board"/></svg>目前沒有要檢查的項目<div class="sub">可到「一週排程」勾選前一天的聯絡簿項目，或按下方新增臨時項目</div></div>';
-  else {
-    const sel = selectedItem();
-    h += '<div class="chips">'+b.items.map((it,i)=>{
-      const total = b.students.length;
-      const ok = b.students.filter(s=>{ const t = b.status[skey(it,s.seat)]; return t==='done' || t==='corrected'; }).length;
-      return '<button class="chipsel'+(it===sel?' on':'')+'" data-act="sel" data-i="'+i+'">'+esc(it.name)+(it.temp?' <span class="chip" style="font-size:13px">臨</span>':'')+'<small>已完成 '+ok+' / '+total+'</small></button>';
-    }).join('')+'</div>';
+
+  const cur = items.find(it => skey(it,0)===S.sel) || items[0];
+  h += '<div class="card"><h3>① 選擇作業項目</h3><div class="chips">';
+  items.forEach(it=>{
+    let ok=0; st.forEach(s=>{ const t=b.status[skey(it,s.seat)]; if(t==='done'||t==='corrected') ok++; });
+    const on = skey(it,0)===S.sel;
+    h += '<button type="button" class="chipsel'+(on?' on':'')+'" data-pick="'+esc(skey(it,0))+'">'+esc(it.name)+(it.temp?' <i class="tmp">臨</i>':'')+'<small>完成 '+ok+' / '+st.length+'</small></button>';
+  });
+  h += '</div>';
+  if (cur.temp) {
+    h += '<div class="row2" style="margin-top:0;margin-bottom:10px">'+
+      (S.delArm
+        ? '<button type="button" class="btn sm coral" id="delTempYes">確定刪除「'+esc(cur.name)+'」</button><button type="button" class="btn sm plain" id="delTempNo">取消</button>'
+        : '<button type="button" class="btn sm plain" id="delTemp">刪除這項臨時作業</button>')+
+    '</div>';
   }
-  if (S.tempOpen) {
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in grow" id="tempIn" placeholder="例如：數學考卷簽名、通知單回條" maxlength="40" style="min-width:200px">'+
-         '<button class="btn sm green" data-act="tempgo">新增</button><button class="btn sm plain" data-act="tempno">取消</button></div>';
-  } else {
-    h += '<button class="btn" data-act="tempopen">＋臨時新增今日檢查項目</button>';
+
+  h += '<h3>② 點選狀態再點座號</h3><div class="modes">'+
+    [['done','✓ 已完成'],['unsubmitted','紅牌 未交'],['correction','藍牌 待訂正'],['corrected','藍牌打叉 訂正完成'],['cycle','點一下輪流切換']].map(m=>
+      '<button type="button" class="mode'+(S.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>'
+    ).join('')+'</div>';
+
+  h += '<div class="seats">';
+  st.forEach(s=>{
+    const stt = b.status[skey(cur,s.seat)] || '';
+    h += '<button type="button" class="seatbtn" data-seat="'+s.seat+'">'+
+      '<span class="ic">'+icon(stt,s.seat)+'</span>'+
+      '<span><b class="nmn">'+s.seat+' '+esc(s.name)+'</b><small class="lbl">'+(LABEL[stt]||'點一下登記')+'</small></span>'+
+    '</button>';
+  });
+  h += '</div><div class="bulk">'+
+    '<button type="button" class="btn green grow" id="allDone">全部設為「已完成」</button>'+
+    '<button type="button" class="btn plain" id="allClear">全部清除</button>'+
+  '</div></div>';
+  body.innerHTML = h;
+}
+function applyStatus(cur, seat, next){
+  const b = S.board;
+  b.status[skey(cur,seat)] = next;
+  if (b.date === b.today) {
+    if (next==='unsubmitted' || next==='correction') {
+      let g = b.carry.find(x=>x.due===b.date && x.source===cur.source && x.name===cur.name);
+      if (!g) { g = {due:b.date,source:cur.source,name:cur.name,entries:[]}; b.carry.push(g); }
+      const e = g.entries.find(x=>x.seat===seat);
+      if (e) e.status = next; else g.entries.push({seat, status:next});
+    } else {
+      b.carry.forEach(g=>{ if(g.due===b.date && g.source===cur.source && g.name===cur.name) g.entries = g.entries.filter(x=>x.seat!==seat); });
+      b.carry = b.carry.filter(g=>g.entries.length);
+    }
   }
-  const sel2 = selectedItem();
-  if (sel2 && sel2.temp) h += ' <button class="btn sm coral" data-act="tempdel">'+(S.delArm?'再按一次確認刪除':'刪除此臨時項目')+'</button>';
-  h += '</section>';
-  el.innerHTML = h;
-  if (S.tempOpen) { const ti = $('#tempIn'); if (ti) ti.focus(); }
-}
-const MODES = [['done','已完成 ✓'],['unsubmitted','未交（紅號）'],['correction','待訂正（藍號）'],['corrected','訂正完成（藍號打叉）'],['cycle','輪流切換']];
-function renderRegSeats(){
-  const el = $('#regSeats'); if (!el) return;
-  const b = S.board, it = selectedItem();
-  if (!b || !b.weekday || !it) { el.innerHTML = ''; return; }
-  let h = '<section class="card"><h3>「'+esc(it.name)+'」 點座號登記</h3>';
-  h += '<div class="sub">先選一種狀態，再點座號（0.1 秒極速寫入 Firebase）；同一個狀態再點一次＝清除回空白。</div>';
-  h += '<div class="modes">'+MODES.map(m=>'<button class="mode'+(S.mode===m[0]?' on':'')+'" data-act="mode" data-m="'+m[0]+'">'+m[1]+'</button>').join('')+'</div>';
-  h += '<div class="seats">'+b.students.map(s=>{
-    const t = b.status[skey(it,s.seat)] || '';
-    return '<button class="seatbtn" data-act="seat" data-seat="'+s.seat+'"><span class="ic">'+icon(t,s.seat)+'</span>'+
-      '<span class="nmn">'+s.seat+' 號 '+esc(s.name)+'<span class="lbl">'+(LABEL[t]||'未登記')+'</span></span></button>';
-  }).join('')+'</div>';
-  h += '<div class="bulk"><button class="btn green" data-act="allDone">全班已完成</button><button class="btn plain" data-act="allReset">全班清除重設</button></div></section>';
-  el.innerHTML = h;
-}
-function setLocal(it, seat, status){
-  if (status) S.board.status[skey(it,seat)] = status;
-  else delete S.board.status[skey(it,seat)];
-}
-function payload(it, seat, status){ return { due:S.board.date, source:it.source, name:it.name, seat:seat, status:status }; }
-function applyStatuses(it, list){
-  list.forEach(x=>setLocal(it,x[0],x[1]));
-  queueStatusBatch(list.map(x=>payload(it,x[0],x[1])));
-  S.lastJson = '';
-  saveLocalSnap(JSON.stringify(S.board));
-  renderRegTop(); renderRegSeats();
 }
 
 /* ---------- 分頁三：欠交追蹤 ---------- */
-function viewTrack(){
-  const b = S.board; if (!b) return '<div class="empty-ad">載入中…</div>';
-  if (!b.carry.length) return '<section class="card"><div class="empty-ad"><svg><use href="#i-star"/></svg>沒有未結案的欠交，大家都很棒！</div></section>';
-  const total = b.carry.reduce((n,g)=>n+g.entries.length,0);
-  let h = '<div class="note">共 <b>'+total+'</b> 筆未結案（紅號＝未交、藍號＝待訂正）。</div>';
-  b.carry.forEach((g,gi)=>{
-    h += '<section class="card tk"><h3>'+md(g.due)+'（週'+WD[dow(g.due)]+'）'+esc(g.name)+
-         '<span class="sub"> '+(g.source!==g.due?'來自 '+md(g.source)+' 聯絡簿':'臨時項目')+'</span></h3>';
+function renderTrack(body){
+  const b = S.board;
+  if (!b) { body.innerHTML = '<div class="empty-ad"><p>載入中…</p></div>'; return; }
+  const names = {}; b.students.forEach(s=>{ names[s.seat]=s.name; });
+  if (!b.carry.length) {
+    body.innerHTML = '<div class="card empty-ad"><svg><use href="#i-bird"/></svg><p>所有作業都已結案！</p><p class="sub">沒有任何跨日未交或待訂正的項目。</p></div>';
+    return;
+  }
+  body.innerHTML = b.carry.map((g,gi)=>{
+    let h = '<div class="card tk"><h3>'+md(g.due)+'（'+WD[dow(g.due)]+'）'+esc(g.name)+'</h3>';
     g.entries.forEach(e=>{
-      const stu = b.students.find(s=>s.seat===e.seat);
-      h += '<div class="who"><span class="bw" style="--b:42px"><span class="badge '+(e.status==='unsubmitted'?'red':'blue')+'">'+e.seat+'</span></span>'+
-        '<span class="wn">'+esc(stu?stu.name:'')+'<span class="sub"> '+LABEL[e.status]+'</span></span>'+
+      h += '<div class="who" data-gi="'+gi+'" data-seat="'+e.seat+'">'+
+        icon(e.status, e.seat)+
+        '<span class="wn"><b>'+e.seat+'號</b> '+esc(names[e.seat]||'')+' <small>（'+LABEL[e.status]+'）</small></span>'+
         (e.status==='unsubmitted'
-          ? '<button class="btn sm green" data-act="tk" data-g="'+gi+'" data-seat="'+e.seat+'" data-to="done">補交完成 ✓</button><button class="btn sm sky" data-act="tk" data-g="'+gi+'" data-seat="'+e.seat+'" data-to="correction">改待訂正</button>'
-          : '<button class="btn sm green" data-act="tk" data-g="'+gi+'" data-seat="'+e.seat+'" data-to="corrected">訂正完成 ✗</button>')+
-        '</div>';
+          ? '<button type="button" class="btn sm green" data-tact="done">已補交 ✓</button><button type="button" class="btn sm sky" data-tact="correction">改為待訂正</button>'
+          : '<button type="button" class="btn sm green" data-tact="corrected">訂正完成 ✕</button>')+
+      '</div>';
     });
-    h += '<div style="margin-top:8px"><button class="btn sm plain" data-act="tkall" data-g="'+gi+'">這一項全部結案</button></div></section>';
-  });
-  return h;
-}
-function tkApply(gi, list){
-  const b = S.board, g = b.carry[gi]; if (!g) return;
-  const it = { source:g.source, name:g.name };
-  list.forEach(x=>{
-    const e = g.entries.find(y=>y.seat===x[0]); if (!e) return;
-    if (x[1]==='done' || x[1]==='corrected') g.entries = g.entries.filter(y=>y!==e);
-    else e.status = x[1];
-  });
-  if (!g.entries.length) b.carry.splice(gi,1);
-  S.lastJson = '';
-  queueStatusBatch(list.map(x=>({ due:g.due, source:it.source, name:it.name, seat:x[0], status:x[1] })));
-  renderAdmin();
+    return h + '</div>';
+  }).join('');
 }
 
-/* ---------- 分頁四：額外獎勵抽獎、課堂加減分與積分歸零 ---------- */
-const PT_REASONS = ['發表踴躍','秩序良好','熱心助人','小組合作','提醒扣分'];
-function viewPoints(){
-  const b = S.board; if (!b) return '<div class="empty-ad">載入中…</div>';
+/* ---------- 分頁四：獎勵與積分管理 ---------- */
+function renderPoints(body){
+  const b = S.board;
+  if (!b) { body.innerHTML = '<div class="empty-ad"><p>載入中…</p></div>'; return; }
+  const st = b.students;
+  if (!st.length) { body.innerHTML = '<div class="card"><p>請先到「班級名單」設定座號與姓名。</p></div>'; return; }
+
   const sc = b.scoreTotal || {};
-
-  let h = '<section class="card" style="background:#EBF6FC"><h3>🧪 老師專用：學生前台體驗測試區（安全沙盒）</h3>'+
-    '<div class="sub" style="margin-bottom:10px">想測試學生點星星抽獎、花星星領蛋孵化、穿戴配件、去寵物街串門子，但<b>不想弄亂班級真實分數</b>嗎？點下方按鈕進入隔離測試環境，隨意試玩完一鍵退出即可！</div>'+
-    '<button type="button" class="btn" style="background:#FFE066" onclick="enterSandbox()">🧪 進入學生體驗沙盒模式（自動發給測試用 30 顆星星）</button></section>';
-  h += '<section class="card" style="background:#FFF8E1"><h3>🌟 老師額外獎勵：發放星星抽獎機會</h3>';
-  h += '<div class="sub" style="margin-bottom:10px">點選全班或個別學生按鈕後，前台名字後方會<b>重新變回閃亮星星 ⭐</b>，可再次點擊抽獎！</div>';
-  const remainTotal = b.students.reduce((n, st) => n + Math.max(0, drawAllowance(b, st.seat) - ((b.lotteryUsedCount && Number(b.lotteryUsedCount[st.seat])) || 0)), 0);
-  h += '<div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap">'+
-    '<button class="btn green" data-act="grantLottoAll">🌟 全班每人再抽獎一次</button>'+
-    '<button class="btn coral" data-act="revokeLottoAll"'+(remainTotal ? '' : ' disabled')+'>'+(S.revokeArm ? '⚠️ 再按一次確認歸零' : '↩️ 收回全班未抽的機會'+(remainTotal ? '（'+remainTotal+' 次）' : ''))+'</button>'+
+  const petsMap = b.pets || {};
+  let h = '<div class="card"><h3>⭐ 今日獎勵抽獎控制（發放與收回）</h3>'+
+    '<p class="note">完成作業的學生會自動獲得 1 次抽獎機會。老師也可<b>額外發放</b>獎勵機會，或對臨時發現缺交、違規的學生<b>收回抽獎資格</b>。</p>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+
+      '<button type="button" class="btn green sm" id="grantAllBtn">🎉 全班每人再多 1 次抽獎</button>'+
+      '<button type="button" class="btn coral sm" id="revokeAllBtn">🚫 收回全班未抽完的次數</button>'+
+    '</div>'+
+    '<div class="seats">';
+  st.forEach(s => {
+    const allowed = drawAllowance(b, s.seat);
+    const used = (b.lotteryUsedCount && Number(b.lotteryUsedCount[s.seat])) || 0;
+    const remain = Math.max(0, allowed - used);
+    const todayPts = (b.lotteryToday && b.lotteryToday[s.seat]) || 0;
+    const tot = sc[s.seat] || 0;
+    const bag = normBag(petsMap[s.seat] && petsMap[s.seat].bag);
+    h += '<div class="seatbtn" style="flex-direction:column;align-items:stretch;gap:6px;min-height:auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+        '<b class="nmn">'+s.seat+' '+esc(s.name)+'</b>'+
+        '<span class="chip" style="background:var(--yellow);font-size:14px">總 '+tot+' 分</span>'+
+      '</div>'+
+      '<small class="lbl">今日已抽 '+used+' 次'+(todayPts?'（+'+todayPts+'分）':'')+(remain>0?' · <b style="color:var(--red)">可再抽 '+remain+' 次</b>':'')+'</small>'+
+      '<small class="lbl" style="opacity:.75">🎒 寶石 🔴'+bag.gems.ruby+' 🔵'+bag.gems.sapphire+' 🟢'+bag.gems.emerald+' 🌈'+bag.gems.prism+' · 🍾'+bag.bottles+'</small>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button type="button" class="btn sm sky grow" data-grant="'+s.seat+'">＋1次</button>'+
+        (remain > 0 ? '<button type="button" class="btn sm coral" data-revoke="'+s.seat+'" title="收回 1 次未抽的抽獎資格">－收回</button>' : '')+
+      '</div>'+
     '</div>';
-  h += '<div class="seats">';
-  b.students.forEach(s => {
-    const ready = canDraw(s.seat);
-    const drew = (b.lotteryToday && b.lotteryToday[s.seat]) || 0;
-    h += '<button class="seatbtn'+(ready?' picked':'')+'" data-act="grantLotto" data-seat="'+s.seat+'">'+
-      '<span class="nmn">'+s.seat+' 號 '+esc(s.name)+
-      '<span class="lbl">'+(ready ? '⭐ 可抽獎中' : (drew ? '已抽 +'+drew+'分 (點我再抽)' : '點我獎勵抽獎'))+'</span></span></button>';
   });
-  h += '</div></section>';
+  h += '</div></div>';
 
-  h += '<section class="card"><h3>⭐ 課堂加減分</h3>';
-  h += '<div class="sub" style="margin-bottom:8px">步驟 1：選取學生（可單選或全選）</div>';
-  h += '<div class="chips">';
-  h += '<button class="btn sm plain" data-act="ptAll">全選全班</button>';
-  h += '<button class="btn sm plain" data-act="ptClear">取消全選</button>';
-  h += '</div><div class="seats">';
-  b.students.forEach(s => {
-    const on = S.ptSeats.has(s.seat);
-    h += '<button class="seatbtn'+(on?' picked':'')+'" data-act="ptSeat" data-seat="'+s.seat+'">'+
-      '<span class="nmn">'+s.seat+' 號 '+esc(s.name)+'<span class="lbl">目前 '+(sc[s.seat]||0)+' 分</span></span></button>';
+  const presets = ['發表踴躍','熱心助人','秩序優良','整潔模範','上課專心','小組合作'];
+  h += '<div class="card"><h3>➕➖ 手動加減積分</h3>'+
+    '<p class="note">點選一位或多位學生，選擇原因後直接加分或扣分。</p>'+
+    '<div class="chips" id="ptReasonChips">' + presets.map(r =>
+      '<button type="button" class="chk'+(S.ptReason===r?' on':'')+'" data-preason="'+esc(r)+'">'+esc(r)+'</button>'
+    ).join('') + '</div>'+
+    '<div style="margin-bottom:10px"><input class="in" id="ptReasonIn" placeholder="或自行輸入加扣分原因…" value="'+esc(S.ptReason)+'"></div>'+
+    '<div class="row2" style="margin-top:0;margin-bottom:12px">'+
+      '<button type="button" class="btn sm plain" id="ptSelAll">全選學生</button>'+
+      '<button type="button" class="btn sm plain" id="ptSelNone">取消全選</button>'+
+    '</div>'+
+    '<div class="seats" id="ptSeatGrid">';
+  st.forEach(s => {
+    const picked = S.ptSeats.has(s.seat);
+    const tot = sc[s.seat] || 0;
+    h += '<button type="button" class="seatbtn'+(picked?' picked':'')+'" data-ptseat="'+s.seat+'" style="min-height:66px">'+
+      '<span class="ic" style="width:40px;font-size:22px;font-weight:700">'+(picked?'✅':s.seat)+'</span>'+
+      '<span><b class="nmn">'+esc(s.name)+'</b><small class="lbl">目前 '+tot+' 分</small></span>'+
+    '</button>';
   });
-  h += '</div>';
-  h += '<div class="sub" style="margin:14px 0 8px">步驟 2：選擇原因並加減分</div>';
-  h += '<div class="chips">' + PT_REASONS.map(r =>
-    '<button class="chk'+(S.ptReason===r?' on':'')+'" data-act="ptRsn" data-r="'+esc(r)+'">'+esc(r)+'</button>'
-  ).join('') + '</div>';
-  h += '<input class="in" id="ptReasonIn" value="'+esc(S.ptReason)+'" placeholder="或自行輸入原因" maxlength="40" style="margin-bottom:12px">';
-  h += '<div class="bulk">' +
-    [1,2,3,5].map(d => '<button class="btn green" data-act="ptGo" data-d="'+d+'">+'+d+' 分</button>').join('') +
-    [-1,-2].map(d => '<button class="btn coral" data-act="ptGo" data-d="'+d+'">'+d+' 分</button>').join('') +
-    '</div>';
+  h += '</div>'+
+    '<div class="bulk">'+
+      '<button type="button" class="btn green grow" data-ptdelta="1">＋1 分</button>'+
+      '<button type="button" class="btn green grow" data-ptdelta="2">＋2 分</button>'+
+      '<button type="button" class="btn green grow" data-ptdelta="3">＋3 分</button>'+
+      '<button type="button" class="btn coral grow" data-ptdelta="-1">－1 分</button>'+
+    '</div></div>';
 
-  h += '<div style="margin-top:20px;padding-top:14px;border-top:2px dashed rgba(62,58,57,.3)">'+
-    '<button class="btn coral" data-act="resetScores">'+(S.resetArm ? '⚠️ 再按一次確認「清空全班所有積分」' : '🔄 全班積分歸零（重新計算）')+'</button>'+
-    '<div class="sub" style="margin-top:6px">會清空所有加減分與抽獎累計紀錄，讓全班從 0 分重新開始。</div></div>';
-  h += '</section>';
+  const logs = b.pointLogs || [];
+  h += '<div class="card"><h3>📜 近期積分紀錄</h3>';
+  if (!logs.length) h += '<p class="sub">尚無手動加減分紀錄。</p>';
+  else h += logs.map(l =>
+    '<div style="padding:6px 0;border-top:2px dashed rgba(var(--inkrgb),.25);display:flex;justify-content:space-between;gap:8px">'+
+      '<span><b>'+l.seat+'號 '+esc(l.name)+'</b>・'+esc(l.reason||'老師調整')+'</span>'+
+      '<b style="color:'+(l.delta>=0?'var(--tickgreen)':'var(--red)')+'">'+(l.delta>=0?'+':'')+l.delta+' 分</b>'+
+    '</div>'
+  ).join('');
+  h += '<div class="row2" style="margin-top:16px">' +
+    (S.resetArm
+      ? '<button type="button" class="btn coral grow" id="resetScoreYes">⚠️ 確定歸零全班所有積分與抽獎紀錄</button><button type="button" class="btn plain" id="resetScoreNo">取消</button>'
+      : '<button type="button" class="btn plain" id="resetScoreBtn">新學期重置：清空全班積分</button>') +
+  '</div></div>';
 
-  if (b.pointLogs && b.pointLogs.length) {
-    h += '<section class="card"><h3>📝 最近加減分紀錄</h3>';
-    b.pointLogs.forEach(l => {
-      h += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:2px dotted rgba(62,58,57,.2)">'+
-        '<span><b>'+l.seat+'號 '+esc(l.name)+'</b> · '+esc(l.reason)+'</span>'+
-        '<span style="font-weight:700;color:'+(l.delta>0?'var(--tickgreen)':'var(--red)')+'">'+(l.delta>0?'+'+l.delta:l.delta)+' 分</span></div>';
-    });
-    h += '</section>';
-  }
-
-  return h;
+  body.innerHTML = h;
 }
 
-/* ---------- 分頁五：班級名單設定（直接存 Firebase，免用試算表） ---------- */
-function viewRoster(){
-  const stus = (S.board && S.board.students) || [];
-  const lines = stus.map(s => s.seat + ' ' + s.name).join('\n');
-  return '<section class="card"><h3>👥 班級學生名單設定</h3>'+
-    '<div class="note">一行一位學生，格式為「<b>座號 姓名</b>」（中間用空格或 Tab 分隔，也可直接從 Excel 複製兩欄貼上）：</div>'+
-    '<textarea class="in" id="rosterTxt" placeholder="1 王小明&#10;2 陳小華&#10;3 林美美">'+esc(lines)+'</textarea>'+
-    '<div class="row2"><button class="btn green" data-act="saveRoster">💾 儲存班級名單</button></div>'+
-    '</section>';
+/* ---------- 分頁五：班級名單 ---------- */
+function renderRoster(body){
+  const st = (S.board && S.board.students) || [];
+  const txt = st.map(s=>s.seat+' '+s.name).join('\n');
+  body.innerHTML = '<div class="card"><h3>班級名單（共 '+st.length+' 人）</h3>'+
+    '<p class="note">一行一位學生，格式為「座號 姓名」（例如 <code>1 王小明</code>）。修改後直接儲存至 Firebase 雲端資料庫。</p>'+
+    '<textarea class="in" id="rosterTxt" placeholder="1 王小明&#10;2 陳小華&#10;3 林美美">'+esc(txt)+'</textarea>'+
+    '<div class="row2"><button type="button" class="btn green grow" id="saveRoster">儲存名單</button></div></div>';
 }
 
-/* =====================================================
- * 後台事件（事件委派）
- * ===================================================== */
-const adBody = $('#adBody');
-adBody.addEventListener('input', ev=>{
-  if (ev.target.id === 'ptReasonIn') { S.ptReason = ev.target.value; return; }
-  const row = ev.target.closest('.lrow'); if (!row) return;
-  const day = row.closest('.card').dataset.day, i = +row.dataset.i, f = ev.target.dataset.f;
-  if (!f) return;
-  S.draft[day][i][f === 't' ? 't' : 's'] = ev.target.value;
-  S.dirty[day] = true; setStTxt(day,'尚未儲存');
+/* ---------- 後台事件委派 ---------- */
+$('#adBody').addEventListener('input', e=>{
+  if (e.target.id === 'ptReasonIn') { S.ptReason = e.target.value; return; }
+  const card = e.target.closest('[data-date]'); if (!card) return;
+  const date = card.dataset.date, i = +e.target.closest('[data-i]').dataset.i;
+  S.draft[date][i][e.target.dataset.k] = e.target.value;
+  S.dirty[date] = true;
+  const st = $('#st-'+date); if (st) st.textContent = '尚未儲存';
 });
-adBody.addEventListener('keydown', ev=>{
-  if (ev.key !== 'Enter' || !ev.target.matches('input[data-f="t"]')) return;
-  ev.preventDefault();
-  const row = ev.target.closest('.lrow'), day = row.closest('.card').dataset.day, i = +row.dataset.i;
-  const rows = S.draft[day];
-  if (i === rows.length-1) { rows.push({t:'',c:true,s:''}); renderAdmin(); }
-  focusRow(day, i+1);
+$('#adBody').addEventListener('change', e=>{
+  if (e.target.id !== 'srcSel') return;
+  const v = e.target.value, b = S.board;
+  b.srcOverride = v; b.source = v || b.srcAuto;
+  enqueue('setSource',[b.date, v]).then(()=>{ S.lastJson=''; fetchBoard(true); });
+  renderRegister($('#adBody'));
 });
-adBody.addEventListener('change', async ev=>{
-  if (ev.target.id === 'srcSel') {
-    try { await gs('setSource', S.board.date, ev.target.value); S.writeSeq++; S.lastJson=''; await fetchBoard(true); renderAdmin(); toast('已更換作業來源'); }
-    catch(e){ handleErr(e); }
-  }
-});
-adBody.addEventListener('click', async ev=>{
-  const btn = ev.target.closest('[data-act]'); if (!btn) return;
-  const act = btn.dataset.act;
-  const card = btn.closest('.card');
-  const day = card && card.dataset.day;
+$('#adBody').addEventListener('click', e=>{
+  const t = e.target;
 
-  if (act === 'saveRoster') {
-    const raw = ($('#rosterTxt').value || '').trim();
-    const parsed = [];
-    raw.split(/\r?\n/).forEach(line => {
-      const m = line.trim().match(/^(\d+)[\s,，\t]+(.+)$/);
-      if (m) parsed.push({ seat: Number(m[1]), name: m[2].trim() });
+  if (t.id==='saveNoticeBtn') {
+    const val = ($('#noticeIn').value || '').trim();
+    if (S.board) S.board.notice = val;
+    const st = $('#st-notice'); if (st) st.textContent = '儲存中…';
+    enqueue('saveNotice', [val]).then(()=>{
+      if (st) st.textContent = '已儲存 ✓';
+      toast('重點提醒便條已更新');
+      renderRight();
     });
-    if (!parsed.length) { toast('請至少輸入一位學生（格式：1 王小明）'); return; }
-    parsed.sort((a,b) => a.seat - b.seat);
-    btn.disabled = true;
-    try {
-      await gs('saveStudents', parsed);
-      S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true);
-      renderAdmin();
-      toast('✅ 已更新班級名單（共 ' + parsed.length + ' 位學生）');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+    return;
+  }
+  if (t.id==='clearNoticeBtn') {
+    $('#noticeIn').value = '';
+    if (S.board) S.board.notice = '';
+    enqueue('saveNotice', ['']).then(()=>{ toast('已清除重點提醒便條'); renderRight(); renderWeek($('#adBody')); });
     return;
   }
 
-  if (act === 'saveNotice' || act === 'clearNotice') {
-    const val = act === 'clearNotice' ? '' : ($('#noticeIn').value || '').trim();
-    btn.disabled = true;
-    try {
-      await gs('saveNotice', val);
-      S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true);
-      renderAdmin();
-      toast(val ? '已更新黑板便條' : '已清除黑板便條');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+  if (t.id==='wkPrev' || t.id==='wkNext' || t.id==='wkThis') {
+    const base = S.week ? S.week.monday : getTodayTaipei();
+    S.weekAnchor = t.id==='wkThis' ? null : addDays(base, t.id==='wkPrev'?-7:7);
+    S.week = null; renderWeek($('#adBody')); return;
+  }
+  const card = t.closest('[data-date]');
+  if (card) {
+    const date = card.dataset.date, act = t.dataset.act; if (!act) return;
+    if (act==='add') { (S.draft[date]=S.draft[date]||[]).push({text:'',check:false,short:''}); S.dirty[date]=true; renderWeek($('#adBody')); return; }
+    if (act==='save') { saveDay(date); return; }
+    const i = +t.closest('[data-i]').dataset.i;
+    if (act==='chk') { S.draft[date][i].check = !S.draft[date][i].check; S.dirty[date]=true; renderWeek($('#adBody')); }
+    if (act==='del') { S.draft[date].splice(i,1); S.dirty[date]=true; renderWeek($('#adBody')); }
     return;
   }
 
-  if (act === 'chk') { const i = +btn.closest('.lrow').dataset.i; const r = S.draft[day][i]; r.c = !r.c; S.dirty[day] = true; renderAdmin(); return; }
-  if (act === 'del') { const i = +btn.closest('.lrow').dataset.i; S.draft[day].splice(i,1); if (!S.draft[day].length) S.draft[day].push({t:'',c:true,s:''}); S.dirty[day] = true; renderAdmin(); return; }
-  if (act === 'add') { S.draft[day].push({t:'',c:true,s:''}); renderAdmin(); focusRow(day, S.draft[day].length-1); return; }
-  if (act === 'save') { btn.disabled = true; const ok = await saveDay(day); btn.disabled = false; if (ok) toast('已儲存 '+md(day)); return; }
-  if (act === 'wprev' || act === 'wnext') {
-    await saveAllDirty();
-    try { await loadWeek(addDays(S.week.monday, act==='wprev'?-7:7)); } catch(e){ handleErr(e); }
-    renderAdmin(); return;
+  if (t.id==='openTemp') { S.tempOpen = !S.tempOpen; renderRegister($('#adBody')); return; }
+  if (t.id==='addTemp') {
+    const name = ($('#tempName').value||'').trim(); if (!name) return;
+    const b = S.board;
+    if (!b.items.some(it=>it.source===b.date && it.name===name)) b.items.push({source:b.date, name, temp:true});
+    S.sel = b.date+'|'+name+'|0'; S.tempOpen = false;
+    enqueue('addTempItem',[b.date, name]);
+    renderRegister($('#adBody')); renderLeft(); return;
+  }
+  if (t.id==='delTemp')   { S.delArm = true;  renderRegister($('#adBody')); return; }
+  if (t.id==='delTempNo') { S.delArm = false; renderRegister($('#adBody')); return; }
+  if (t.id==='delTempYes') {
+    const b = S.board, cur = b.items.find(it=>skey(it,0)===S.sel); S.delArm = false; if (!cur) return;
+    b.items = b.items.filter(it=>!(it.temp && it.name===cur.name));
+    Object.keys(b.status).forEach(k=>{ if(k.startsWith(b.date+'|'+cur.name+'|')) delete b.status[k]; });
+    b.carry = b.carry.filter(g=>!(g.due===b.date && g.source===b.date && g.name===cur.name));
+    S.sel = null;
+    enqueue('removeTempItem',[b.date, cur.name]);
+    renderRegister($('#adBody')); renderLeft(); return;
+  }
+  const pick = t.closest('[data-pick]');
+  if (pick) { S.sel = pick.dataset.pick; S.delArm = false; renderRegister($('#adBody')); return; }
+  const mode = t.closest('[data-mode]');
+  if (mode) { S.mode = mode.dataset.mode; renderRegister($('#adBody')); return; }
+  const sb = t.closest('[data-seat]');
+  if (sb) {
+    const seat = +sb.dataset.seat, b = S.board, cur = b.items.find(it=>skey(it,0)===S.sel); if (!cur) return;
+    const prev = b.status[skey(cur,seat)] || '';
+    const next = S.mode==='cycle' ? NEXT[prev] : (prev===S.mode ? '' : S.mode);
+    applyStatus(cur, seat, next);
+    sb.querySelector('.ic').innerHTML = icon(next, seat);
+    sb.querySelector('.lbl').textContent = LABEL[next] || '點一下登記';
+    sb.classList.remove('pop'); void sb.offsetWidth; sb.classList.add('pop');
+    const c = b.items.findIndex(it=>skey(it,0)===S.sel);
+    let ok=0; b.students.forEach(s=>{ const v=b.status[skey(cur,s.seat)]; if(v==='done'||v==='corrected') ok++; });
+    const sm = document.querySelectorAll('.chipsel small')[c]; if (sm) sm.textContent = '完成 '+ok+' / '+b.students.length;
+    queueStatusBatch([{ due:b.date, source:cur.source, name:cur.name, seat, status:next }]);
+    renderLeft(); return;
+  }
+  if (t.id==='allDone' || t.id==='allClear') {
+    const next = t.id==='allDone' ? 'done' : '', b = S.board, cur = b.items.find(it=>skey(it,0)===S.sel); if (!cur) return;
+    const list = b.students.map(s=>{ applyStatus(cur, s.seat, next); return { due:b.date, source:cur.source, name:cur.name, seat:s.seat, status:next }; });
+    queueStatusBatch(list);
+    renderRegister($('#adBody')); renderLeft(); return;
   }
 
-  if (act === 'sel') { await flushStatusBuffer(); const it = S.board.items[+btn.dataset.i]; S.sel = it.source+'|'+it.name; S.delArm = false; renderRegTop(); renderRegSeats(); return; }
-  if (act === 'mode') { S.mode = btn.dataset.m; renderRegSeats(); return; }
-  if (act === 'seat') {
-    const it = selectedItem(); if (!it) return;
-    const seat = +btn.dataset.seat, cur = S.board.status[skey(it,seat)] || '';
-    let nx;
-    if (S.mode === 'cycle') nx = NEXT[cur] !== undefined ? NEXT[cur] : 'done';
-    else nx = (cur === S.mode) ? '' : S.mode;
-    applyStatuses(it, [[seat,nx]]);
-    const nb = $('#regSeats .seatbtn[data-seat="'+seat+'"] .ic'); if (nb) nb.classList.add('pop');
-    return;
-  }
-  if (act === 'allDone' || act === 'allReset') {
-    const it = selectedItem(); if (!it) return;
-    applyStatuses(it, S.board.students.map(s=>[s.seat, act==='allDone'?'done':'']));
-    return;
-  }
-  if (act === 'tempopen') { S.tempOpen = true; renderRegTop(); return; }
-  if (act === 'tempno')   { S.tempOpen = false; renderRegTop(); return; }
-  if (act === 'tempgo') {
-    const name = ($('#tempIn').value||'').trim(); if (!name) { toast('請輸入項目名稱'); return; }
-    btn.disabled = true;
-    try {
-      await flushStatusBuffer();
-      await gs('addTempItem', S.board.date, name);
-      S.writeSeq++; S.lastJson=''; S.tempOpen = false; S.sel = S.board.date+'|'+name;
-      await fetchBoard(true); renderAdmin(); toast('已新增臨時項目');
-    } catch(e) { handleErr(e); btn.disabled = false; }
-    return;
-  }
-  if (act === 'tempdel') {
-    if (!S.delArm) { S.delArm = true; renderRegTop(); setTimeout(()=>{ if (S.delArm) { S.delArm=false; if (S.tab==='register') renderRegTop(); } }, 3500); return; }
-    const it = selectedItem(); S.delArm = false;
-    try { await flushStatusBuffer(); await gs('removeTempItem', S.board.date, it.name); S.writeSeq++; S.sel = null; S.lastJson=''; await fetchBoard(true); renderAdmin(); toast('已刪除臨時項目'); }
-    catch(e){ handleErr(e); }
-    return;
+  const tact = t.closest('[data-tact]');
+  if (tact) {
+    const row = tact.closest('[data-gi]'), g = S.board.carry[+row.dataset.gi], seat = +row.dataset.seat, next = tact.dataset.tact;
+    g.entries = g.entries.filter(x=>x.seat!==seat);
+    if (!g.entries.length) S.board.carry.splice(+row.dataset.gi, 1);
+    enqueue('setStatusBatch',[[{ due:g.due, source:g.source, name:g.name, seat, status:next }]]);
+    renderTrack($('#adBody')); renderLeft(); return;
   }
 
-  if (act === 'tk') { tkApply(+btn.dataset.g, [[+btn.dataset.seat, btn.dataset.to]]); return; }
-  if (act === 'tkall') {
-    const g = S.board.carry[+btn.dataset.g]; if (!g) return;
-    tkApply(+btn.dataset.g, g.entries.map(e=>[e.seat, e.status==='unsubmitted'?'done':'corrected']));
+  const grantBtn = t.closest('[data-grant]');
+  if (grantBtn) {
+    const seat = +grantBtn.dataset.grant;
+    grantBtn.disabled = true;
+    enqueue('grantExtraLottery', [seat]).then(()=>{
+      if (!S.board.lotteryExtraQuota) S.board.lotteryExtraQuota = {};
+      S.board.lotteryExtraQuota[seat] = (Number(S.board.lotteryExtraQuota[seat]) || 0) + 1;
+      toast('已發放給 ' + seat + ' 號額外 1 次抽獎機會 ⭐');
+      renderPoints($('#adBody')); renderLeft();
+    });
     return;
   }
-
-  if (act === 'grantLotto') {
-    const seat = +btn.dataset.seat;
-    btn.disabled = true;
-    try {
-      const res = await gs('grantExtraLottery', seat);
-      S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true);
-      renderAdmin();
-      toast('⭐ 已發放抽獎機會給 ' + seat + ' 號 ' + (res.name || '') + '！');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+  const revokeBtn = t.closest('[data-revoke]');
+  if (revokeBtn) {
+    const seat = +revokeBtn.dataset.revoke;
+    revokeBtn.disabled = true;
+    enqueue('revokeLottery', [seat, 'one']).then(()=>{
+      if (!S.board.lotteryRevoked) S.board.lotteryRevoked = {};
+      S.board.lotteryRevoked[seat] = (Number(S.board.lotteryRevoked[seat]) || 0) + 1;
+      toast('🚫 已收回 ' + seat + ' 號 1 次抽獎機會');
+      renderPoints($('#adBody')); renderLeft();
+    });
     return;
   }
-  if (act === 'grantLottoAll') {
-    btn.disabled = true;
-    try {
-      const res = await gs('grantAllExtraLottery');
-      S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true);
-      renderAdmin();
-      toast('🌟 已給予全班 ' + (res.count || '') + ' 位同學再抽獎一次！');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+  if (t.id === 'revokeAllBtn') {
+    t.disabled = true;
+    enqueue('revokeLottery', ['all', 'zero']).then(()=>{
+      if (!S.board.lotteryRevoked) S.board.lotteryRevoked = {};
+      S.board.students.forEach(s => {
+        const used = (S.board.lotteryUsedCount && Number(S.board.lotteryUsedCount[s.seat])) || 0;
+        const remain = Math.max(0, drawAllowance(S.board, s.seat) - used);
+        if (remain > 0) S.board.lotteryRevoked[s.seat] = (Number(S.board.lotteryRevoked[s.seat]) || 0) + remain;
+      });
+      toast('🚫 已收回全班尚未抽完的抽獎次數');
+      renderPoints($('#adBody')); renderLeft();
+    });
     return;
   }
-
-  if (act === 'revokeLotto' || act === 'revokeLottoAll') {
-    const all = act === 'revokeLottoAll';
-    if (all && !S.revokeArm) {
-      S.revokeArm = true; renderAdmin();
-      setTimeout(() => { if (S.revokeArm) { S.revokeArm = false; if (S.tab === 'points') renderAdmin(); } }, 4000);
-      return;
-    }
-    S.revokeArm = false;
-    btn.disabled = true;
-    try {
-      const res = await gs('revokeLottery', all ? 'all' : +btn.dataset.seat, btn.dataset.mode || 'zero');
-      S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true);
-      renderAdmin();
-      toast(res.total ? '↩️ 已收回 ' + res.total + ' 次抽獎機會' : '沒有可收回的抽獎機會');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+  if (t.id === 'grantAllBtn') {
+    t.disabled = true;
+    enqueue('grantAllExtraLottery', []).then(()=>{
+      if (!S.board.lotteryExtraQuota) S.board.lotteryExtraQuota = {};
+      S.board.students.forEach(s => {
+        S.board.lotteryExtraQuota[s.seat] = (Number(S.board.lotteryExtraQuota[s.seat]) || 0) + 1;
+      });
+      toast('🎉 全班每人都已增加 1 次抽獎機會！');
+      renderPoints($('#adBody')); renderLeft();
+    });
     return;
   }
-
-  if (act === 'ptSeat') { const s = +btn.dataset.seat; S.ptSeats.has(s)?S.ptSeats.delete(s):S.ptSeats.add(s); renderAdmin(); return; }
-  if (act === 'ptAll') { S.board.students.forEach(s=>S.ptSeats.add(s.seat)); renderAdmin(); return; }
-  if (act === 'ptClear') { S.ptSeats.clear(); renderAdmin(); return; }
-  if (act === 'ptRsn') { S.ptReason = btn.dataset.r; renderAdmin(); return; }
-  if (act === 'ptGo') {
-    if (!S.ptSeats.size) { toast('請先點選要加減分的學生'); return; }
-    const delta = +btn.dataset.d;
-    const reason = ($('#ptReasonIn').value || '').trim() || S.ptReason;
-    btn.disabled = true;
-    try {
-      await gs('addPoints', [...S.ptSeats], delta, reason);
-      S.ptSeats.clear(); S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true); renderAdmin();
-      toast('已記錄 '+(delta>0?'+'+delta:delta)+' 分！');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+  const preasonBtn = t.closest('[data-preason]');
+  if (preasonBtn) {
+    S.ptReason = preasonBtn.dataset.preason;
+    renderPoints($('#adBody'));
     return;
   }
-  if (act === 'resetScores') {
-    if (!S.resetArm) {
-      S.resetArm = true;
-      renderAdmin();
-      setTimeout(() => { if (S.resetArm) { S.resetArm = false; if (S.tab === 'points') renderAdmin(); } }, 4000);
-      return;
-    }
+  if (t.id === 'ptSelAll') {
+    S.board.students.forEach(s => S.ptSeats.add(s.seat));
+    renderPoints($('#adBody')); return;
+  }
+  if (t.id === 'ptSelNone') {
+    S.ptSeats.clear();
+    renderPoints($('#adBody')); return;
+  }
+  const ptSeatBtn = t.closest('[data-ptseat]');
+  if (ptSeatBtn) {
+    const seat = +ptSeatBtn.dataset.ptseat;
+    if (S.ptSeats.has(seat)) S.ptSeats.delete(seat); else S.ptSeats.add(seat);
+    renderPoints($('#adBody')); return;
+  }
+  const ptDeltaBtn = t.closest('[data-ptdelta]');
+  if (ptDeltaBtn) {
+    if (!S.ptSeats.size) { toast('請先點選要加扣分的學生'); return; }
+    const delta = +ptDeltaBtn.dataset.ptdelta;
+    const seats = [...S.ptSeats];
+    const reason = (S.ptReason || '').trim() || '老師調整';
+    seats.forEach(seat => {
+      if (!S.board.scoreTotal) S.board.scoreTotal = {};
+      S.board.scoreTotal[seat] = Math.max(0, (S.board.scoreTotal[seat] || 0) + delta);
+    });
+    S.ptSeats.clear();
+    enqueue('addPoints', [seats, delta, reason]).then(()=>{
+      toast('已為 ' + seats.length + ' 位學生 ' + (delta>=0?'+':'') + delta + ' 分');
+      fetchBoard(true);
+    });
+    renderPoints($('#adBody'));
+    return;
+  }
+  if (t.id === 'resetScoreBtn') { S.resetArm = true; renderPoints($('#adBody')); return; }
+  if (t.id === 'resetScoreNo')  { S.resetArm = false; renderPoints($('#adBody')); return; }
+  if (t.id === 'resetScoreYes') {
     S.resetArm = false;
-    btn.disabled = true;
-    try {
-      await gs('resetAllScores');
-      S.ptSeats.clear(); S.writeSeq++; S.lastJson = '';
-      await fetchBoard(true); renderAdmin();
-      toast('🔄 全班積分已全部歸零！');
-    } catch(e){ handleErr(e); }
-    btn.disabled = false;
+    enqueue('resetAllScores', []).then(()=>{
+      toast('全班積分與抽獎紀錄已清空歸零');
+      S.lastJson = '';
+      fetchBoard(true);
+    });
     return;
+  }
+
+  if (t.id==='saveRoster') {
+    const list = ($('#rosterTxt').value||'').split(/\r?\n/).map(line=>{
+      const m = line.trim().match(/^(\d+)\s*[、.,．:：\-\s]\s*(.+)$/);
+      return m ? {seat:+m[1], name:m[2].trim()} : null;
+    }).filter(Boolean).sort((a,b)=>a.seat-b.seat);
+    if (!list.length) { toast('請至少輸入一位學生'); return; }
+    S.board.students = list;
+    enqueue('saveStudents',[list]).then(()=>{ toast('名單已儲存至雲端（'+list.length+' 人）'); fetchBoard(true); });
   }
 });
 
+/* 啟動流程 */
 renderLegend();
 bootFromLocalSnap();
 fetchBoard(true);
