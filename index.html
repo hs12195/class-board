@@ -732,9 +732,9 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     <div id="lottoGame"></div>
     <div class="lotto-msg" id="lottoMsg"></div>
     <div class="row2">
-      <button type="button" class="btn sky sm" id="lottoReroll">🔄 換個玩法 (剩 5 次)</button>
-      <button type="button" class="btn plain grow" id="lottoClose">關閉</button>
-    </div>
+     <button type="button" class="btn sky grow" id="lottoReroll">🔄 換個玩法 (剩 5 次)</button>
+     <button type="button" class="btn green grow" id="lottoClose" style="display:none">太棒了！</button>
+</div>
   </div>
 </div>
 
@@ -2365,7 +2365,7 @@ function openLotto(seat, isReroll){
   const pick = S._lottoLastMode[prevModeKey];
 
   $('#lottoWho').textContent = seat + ' 號 ' + stu.name;
-  $('#lottoClose').textContent = '關閉';
+  $('#lottoClose').style.display = 'none';
   updateRerollBtn(seat, false);
   const gameEl = $('#lottoGame');
   const msgEl = $('#lottoMsg');
@@ -2514,6 +2514,7 @@ function finishLottoState(seat, res){
   updateRerollBtn(seat, true);
   $('#lottoMsg').innerHTML = (res.already ? '今天的抽獎機會已經用完囉！' : '🎉 恭喜獲得 <b>+'+res.points+' 分</b>！') +
     '<br>目前總積分：<b>'+res.total+' 分</b>';
+  $('#lottoClose').style.display = '';
   $('#lottoClose').textContent = '太棒了！';
 }
 
