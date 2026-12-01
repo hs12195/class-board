@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>課堂無線即時搶答系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 QRCode.js 用於動態生成掃描條碼 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- 引入 Tone.js 用於生成搶答與倒數音效 (無需外部音檔) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            touch-action: manipulation; /* 防止雙擊縮放，優化手機點擊反應 */
+            user-select: none;
+            /* 明亮童趣的晴空奶油漸層背景 */
+            background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 50%, #FCE7F3 100%);
+            background-attachment: fixed;
+        }
+        /* 童趣立體糖果按鈕效果 (紅色搶答鍵 / 綠色開始鍵) */
+        .candy-btn-red {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 12px 0 #DC2626, 0 20px 25px -5px rgba(239, 68, 68, 0.4);
+        }
+        .candy-btn-red:active:not(:disabled) {
+            transform: translateY(10px);
+            box-shadow: 0 2px 0 #DC2626, 0 5px 10px -3px rgba(239, 68, 68, 0.4);
+        }
+        .candy-btn-green {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 12px 0 #059669, 0 20px 30px -5px rgba(16, 185, 129, 0.4);
+        }
+        .candy-btn-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 0 #059669, 0 24px 35px -5px rgba(16, 185, 129, 0.5);
+        }
+        .candy-btn-green:active {
+            transform: translateY(10px);
+            box-shadow: 0 2px 0 #059669, 0 5px 10px -3px rgba(16, 185, 129, 0.4);
+        }
+        .candy-btn-disabled {
+            box-shadow: 0 8px 0 #CBD5E1;
+            transform: translateY(4px);
+        }
+        /* 活潑呼吸光圈動畫 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
+            70% { transform: scale(1.02); box-shadow: 0 0 0 28px rgba(244, 63, 94, 0); }
+            100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.4s infinite;
+        }
+        /* 漂浮雲朵裝飾動畫 */
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float-slow 4s ease-in-out infinite;
+        }
+        /* 彈出登場動畫 */
+        @keyframes pop-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- 背景童趣裝飾元素 -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-60">
+        <i class="fa-solid fa-cloud text-white text-8xl absolute top-16 left-8 animate-float"></i>
+        <i class="fa-solid fa-star text-amber-300 text-5xl absolute top-28 right-12 animate-pulse"></i>
+        <i class="fa-solid fa-cloud text-white text-9xl absolute bottom-12 right-16 animate-float" style="animation-delay: 1.5s;"></i>
+        <i class="fa-solid fa-shapes text-pink-300 text-6xl absolute bottom-20 left-12 animate-bounce" style="animation-duration: 3s;"></i>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-md border-b-4 border-amber-300 px-4 py-3 flex flex-wrap justify-between items-center sticky top-0 z-40 shadow-sm gap-2">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-400 flex items-center justify-center text-white font-black text-xl shadow-md transform -rotate-3">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+                <h1 class="font-black text-lg sm:text-xl text-slate-800 tracking-wide">快樂課堂搶答王</h1>
+            </div>
+            <span id="room-badge" class="bg-sky-100 text-sky-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-sky-300">
+                房號: 載入中...
+            </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- 連線狀態指示燈 (點擊可手動重新連線) -->
+            <button id="connection-status" onclick="manualReconnect()" title="點擊重新連線" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 cursor-pointer active:scale-95 transition">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> 連線中...
+            </button>
+
+            <!-- 老師端專用：QR Code 展開/收合控制鈕 -->
+            <button id="btn-toggle-qr" onclick="toggleQrPanel()" class="hidden bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 px-3.5 py-2 rounded-2xl text-sm font-black shadow-sm border-2 border-amber-500 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-qrcode"></i>
+                <span id="qr-toggle-text">展開掃描碼</span>
+            </button>
+
+            <!-- 角色切換按鈕 (僅限老師端顯示，學生端會自動完全隱藏) -->
+            <div id="role-switcher-box" class="hidden bg-slate-100 p-1 rounded-2xl border-2 border-slate-200">
+                <button id="btn-mode-teacher" onclick="switchRole('teacher')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-sky-500 text-white shadow-sm">
+                    <i class="fa-solid fa-chalkboard-user mr-1"></i>老師黑板
+                </button>
+                <button id="btn-mode-student" onclick="switchRole('student')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-mobile-screen mr-1"></i>模擬學生
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息框 -->
+    <div id="toast-msg" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-md w-[90%]">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border-2 border-amber-400">
+            <i class="fa-solid fa-circle-exclamation text-amber-400 text-lg shrink-0"></i>
+            <span id="toast-text" class="text-sm font-bold leading-snug">訊息內容</span>
+        </div>
+    </div>
+
+    <!-- ==================== 老師端介面 (投影黑板模式) ==================== -->
+    <main id="teacher-view" class="flex-1 container mx-auto p-4 md:p-6 flex flex-col items-center justify-center relative z-10 hidden max-w-5xl">
+        
+        <!-- 可開合的 QR Code 掃描面板 -->
+        <div id="qr-collapsible-panel" class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-xl mb-6 transition-all duration-300">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-dashed border-amber-200">
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-400 text-slate-900 text-xs font-black px-2.5 py-1 rounded-full">邀請加入</span>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-800">請同學用手機掃描 QR Code</h2>
+                </div>
+                <button onclick="toggleQrPanel()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-500 flex items-center justify-center transition" title="收合掃描面板">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+                <!-- QR Code 白底卡片 -->
+                <div class="bg-white p-3 rounded-2xl border-4 border-sky-200 shadow-md shrink-0">
+                    <div id="qrcode" class="flex items-center justify-center"></div>
+                </div>
+
+                <!-- 右側說明與連結備用區 -->
+                <div class="flex-1 text-center sm:text-left space-y-3 w-full">
+                    <p class="text-slate-600 font-bold text-sm sm:text-base">
+                        <i class="fa-solid fa-1 text-sky-500 mr-1"></i> 掃描條碼進入網頁 (直接進入學生端)<br>
+                        <i class="fa-solid fa-2 text-amber-500 mr-1"></i> 輸入「座號或姓名」<br>
+                        <i class="fa-solid fa-3 text-emerald-500 mr-1"></i> 準備好後老師可點擊右上角收合此視窗
+                    </p>
+                    
+                    <div class="bg-slate-100 rounded-2xl p-2 flex items-center justify-between border-2 border-slate-200">
+                        <input id="share-url-input" type="text" readonly class="bg-transparent text-xs text-slate-500 w-full outline-none px-2 font-mono" value="產生連結中...">
+                        <button onclick="copyShareUrl()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-black px-3 py-2 rounded-xl shrink-0 transition shadow-sm">
+                            <i class="fa-regular fa-copy mr-1"></i>複製網址
+                        </button>
+                    </div>
+
+                    <div class="flex justify-center sm:justify-start gap-4 pt-1 text-xs font-bold text-slate-400">
+                        <button onclick="createNewRoom()" class="hover:text-amber-600 transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> 更換新房號
+                        </button>
+                        <button onclick="playBeep('win')" class="hover:text-emerald-600 transition flex items-center gap-1">
+                            <i class="fa-solid fa-volume-high"></i> 測試音效
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中央核心主舞台：超大開始搶答按鈕 / 搶答進行中 / 確認贏家姓名 -->
+        <div id="teacher-stage" class="w-full flex-1 bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 border-4 border-sky-300 flex flex-col items-center justify-center text-center relative min-h-[380px] shadow-2xl transition-all duration-300">
+            
+            <!-- 狀態 1: 待機中 -> 中間大大個「開始搶答」按鈕 -->
+            <div id="stage-waiting" class="flex flex-col items-center justify-center w-full py-4">
+                <div class="mb-6">
+                    <span class="inline-block bg-sky-100 text-sky-700 font-black px-4 py-1.5 rounded-full text-sm mb-2">
+                        <i class="fa-solid fa-lock mr-1"></i> 目前學生按鈕已鎖定
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-700">準備好出題了嗎？</h2>
+                </div>
+
+                <!-- 中央超大開始搶答按鈕 -->
+                <button id="btn-teacher-start" onclick="teacherStartRound()" 
+                    class="candy-btn-green w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-500 text-white border-8 border-emerald-200 flex flex-col items-center justify-center cursor-pointer group">
+                    <i class="fa-solid fa-play text-6xl sm:text-7xl mb-3 ml-2 group-hover:scale-110 transition-transform"></i>
+                    <span class="text-3xl sm:text-4xl font-black tracking-wider drop-shadow">開始搶答</span>
+                </button>
+            </div>
+
+            <!-- 狀態 2: 開放搶答中 (Active) -->
+            <div id="stage-active" class="hidden flex-col items-center justify-center w-full py-4">
+                <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-rose-100 border-8 border-rose-300 flex items-center justify-center text-rose-500 text-6xl sm:text-7xl mb-6 animate-pulse-ring">
+                    <i class="fa-solid fa-bullhorn animate-bounce"></i>
+                </div>
+                <h2 class="text-4xl sm:text-6xl font-black text-rose-500 tracking-wider mb-3">搶答進行中！</h2>
+                <p class="text-slate-500 font-bold text-lg sm:text-xl mb-8">同學們快按下手機上的紅色按鈕！</p>
+                
+                <!-- 取消/重新鎖定小按鈕 -->
+                <button onclick="teacherResetRound()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-6 py-3 rounded-2xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> 取消並鎖定
+                </button>
+            </div>
+
+            <!-- 狀態 3: 確認搶答成功 -> 中間呈現姓名 + 下方重新開始按鍵 -->
+            <div id="stage-winner" class="hidden flex-col items-center justify-center w-full py-2">
+                <div class="inline-flex items-center gap-2 bg-amber-400 text-slate-900 font-black px-5 py-2 rounded-full text-base sm:text-lg shadow-md mb-4 animate-bounce">
+                    <i class="fa-solid fa-crown text-xl"></i> 搶答成功！請回答
+                </div>
+                
+                <!-- 贏家超大姓名展示框 -->
+                <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-amber-400 rounded-3xl px-8 py-6 sm:px-14 sm:py-8 mb-4 shadow-inner animate-pop-in max-w-full">
+                    <div id="winner-name" class="text-5xl sm:text-7xl md:text-8xl font-black text-slate-800 break-words tracking-tight">
+                        王小明
+                    </div>
+                </div>
+
+                <div id="winner-time" class="text-amber-700 font-black text-base sm:text-lg bg-amber-200/60 px-4 py-1.5 rounded-full mb-8">
+                    <i class="fa-solid fa-stopwatch mr-1"></i> 反應時間: 0.00 秒
+                </div>
+
+                <!-- 下方重新開始按鍵 -->
+                <button onclick="teacherResetRound()" 
+                    class="bg-sky-500 hover:bg-sky-400 active:translate-y-1 text-white font-black text-xl sm:text-2xl px-10 py-5 rounded-3xl shadow-[0_8px_0_#0284c7] transition flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i> 重新開始 (下一題)
+                </button>
+            </div>
+        </div>
+
+        <!-- 底部手速排行榜 (精簡可愛版) -->
+        <div class="w-full max-w-2xl mt-5 bg-white/80 backdrop-blur-sm rounded-3xl p-4 border-2 border-slate-200 shadow-sm">
+            <h3 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-medal text-amber-500"></i> 本回合手速排行
+            </h3>
+            <div id="buzz-history-list" class="flex flex-wrap justify-center gap-2">
+                <span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 學生端介面 (極簡手機單鍵模式 - 無切換按鈕) ==================== -->
+    <main id="student-view" class="flex-1 flex flex-col items-center justify-between p-5 max-w-md mx-auto w-full relative z-10 hidden">
+        
+        <!-- 學生身分輸入卡片 (第一步：打名字直接進入搶答) -->
+        <div id="student-login-card" class="w-full my-auto bg-white/95 backdrop-blur-md rounded-[2rem] p-8 border-4 border-amber-300 shadow-2xl text-center">
+            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner transform rotate-3">
+                <i class="fa-solid fa-face-smile-wink"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-800 mb-2">哈囉！請輸入姓名</h2>
+            <p class="text-slate-500 font-bold text-sm mb-6">搶答成功時，黑板會秀出你的名字喔！</p>
+            
+            <form onsubmit="handleStudentJoin(event)" class="space-y-4">
+                <input type="text" id="student-name-input" maxlength="12" required placeholder="例如：5號 陳小美" 
+                    class="w-full bg-sky-50 border-4 border-sky-200 focus:border-amber-400 rounded-2xl px-4 py-4 text-center text-2xl font-black text-slate-800 outline-none transition placeholder:text-slate-300">
+                <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 active:translate-y-1 text-slate-900 font-black text-xl py-4 rounded-2xl shadow-[0_6px_0_#D97706] transition">
+                    準備搶答！ <i class="fa-solid fa-rocket ml-1"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- 學生搶答主畫面 (第二步：極簡單鍵畫面) -->
+        <div id="student-buzzer-area" class="w-full flex-1 flex flex-col items-center justify-between hidden py-2">
+            
+            <!-- 頂部學生名牌 -->
+            <div class="w-full bg-white/90 rounded-2xl px-4 py-3 border-2 border-sky-200 shadow-sm flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span id="student-live-dot" class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-slate-500 font-bold text-xs">參賽選手：</span>
+                    <span id="display-student-name" class="font-black text-slate-800 text-lg">學生</span>
+                </div>
+                <button onclick="editStudentName()" class="text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1.5 rounded-xl hover:bg-sky-100">
+                    改名字
+                </button>
+            </div>
+
+            <!-- 中央狀態提示氣泡 -->
+            <div class="text-center my-3">
+                <div id="student-status-badge" class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-white text-slate-500 border-2 border-slate-200 shadow-sm mb-2">
+                    <i class="fa-solid fa-lock"></i> 等待老師開始
+                </div>
+                <p id="student-status-desc" class="text-slate-600 font-bold text-sm">看大螢幕！老師按開始後按鈕才會變色</p>
+            </div>
+
+            <!-- 核心單一按鍵：超大糖果搶答按鈕 -->
+            <div class="my-auto flex items-center justify-center w-full py-2">
+                <button id="main-buzzer-btn" disabled onclick="studentTriggerBuzz()" 
+                    class="candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed relative overflow-hidden">
+                    <i id="buzzer-icon" class="fa-solid fa-lock text-6xl mb-3"></i>
+                    <span id="buzzer-label" class="text-3xl font-black tracking-widest">等待中</span>
+                </button>
+            </div>
+
+            <!-- 底部小叮嚀 -->
+            <div class="bg-white/70 px-4 py-1.5 rounded-full text-xs font-bold text-slate-500">
+                <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> 按鈕變成紅色時，用力按下去！
+            </div>
+        </div>
+    </main>
+
+    <!-- Firebase SDK 與應用程式邏輯 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, getDocFromServer, onSnapshot, collection, addDoc, getDocs, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 全域狀態變數
+        let app, db, auth, currentUser;
+        let roomId = '';
+        let role = 'teacher'; // 'teacher' 或 'student'
+        let isLockedStudentMode = false;
+        let studentName = '';
+        let currentRoundStatus = 'waiting'; // 'waiting' | 'active' | 'won'
+        let latestRoomData = null;
+        let lastAppliedUpdate = 0;
+        let roundStartTime = 0;
+        let hasBuzzedThisRound = false;
+        let isQrOpen = true;
+        let unsubscribeRoom = null;
+        let unsubscribeBuzzes = null;
+        let heartbeatTimer = null;
+        let authRetryCount = 0;
+
+        // Firebase 設定
+        const appId = 'classroom-buzzer-50b44';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBEa8PTvy8wtAQ2BdKB3AodrYS1P31RtA0",
+            authDomain: "class-buzzer-50b44.firebaseapp.com",
+            projectId: "class-buzzer-50b44",
+            storageBucket: "class-buzzer-50b44.firebasestorage.app",
+            messagingSenderId: "143611940418",
+            appId: "1:143611940418:web:33a0059edf38495540a7db"
+        };
+
+        // 初始化音效合成器 (Tone.js)
+        let synth = null;
+        window.playBeep = function(type) {
+            try {
+                if (!synth) {
+                    synth = new Tone.Synth().toDestination();
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'start') {
+                    synth.triggerAttackRelease("C5", "16n", Tone.now());
+                    synth.triggerAttackRelease("E5", "16n", Tone.now() + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", Tone.now() + 0.16);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", Tone.now());
+                    synth.triggerAttackRelease("E5", "16n", Tone.now() + 0.07);
+                    synth.triggerAttackRelease("G5", "16n", Tone.now() + 0.14);
+                    synth.triggerAttackRelease("C6", "4n", Tone.now() + 0.21);
+                } else if (type === 'buzz') {
+                    synth.triggerAttackRelease("G5", "8n");
+                }
+            } catch (e) {
+                console.warn("音效播放略過:", e);
+            }
+        };
+
+        // 顯示自訂提示訊息
+        window.showToast = function(msg, duration = 3500) {
+            const toast = document.getElementById('toast-msg');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, duration);
+        };
+
+        // 更新頂部連線狀態燈號
+        function updateConnectionBadge(state, text) {
+            const badge = document.getElementById('connection-status');
+            const studentDot = document.getElementById('student-live-dot');
+            if (!badge) return;
+            badge.classList.remove('hidden');
+            if (state === 'ok') {
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 cursor-pointer active:scale-95 transition";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${text || '已連線'}`;
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-emerald-400 animate-ping";
+            } else if (state === 'error') {
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 cursor-pointer active:scale-95 transition";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> ${text || '點我重連'}`;
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-rose-500";
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 cursor-pointer active:scale-95 transition";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> ${text || '連線中...'}`;
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-amber-400 animate-pulse";
+            }
+        }
+
+        // 手動重新連線
+        window.manualReconnect = async function() {
+            showToast("正在重新連線與同步狀態...");
+            updateConnectionBadge('loading', '重連中...');
+            if (!currentUser) {
+                await authenticateUser();
+            } else {
+                setupRoomListener();
+                await forceSyncRoomState(true);
+            }
+        };
+
+        // 帶自動重試機制的登入函式
+        async function authenticateUser() {
+            if (!auth) return;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                authRetryCount = 0;
+                updateConnectionBadge('ok', '雲端已連線');
+                setupRoomListener();
+                await forceSyncRoomState(false);
+            } catch (err) {
+                console.error("Firebase 驗證失敗:", err);
+                updateConnectionBadge('error', '連線不穩(重試中)');
+                
+                if (err.code === 'auth/configuration-not-found' || err.code === 'auth/operation-not-allowed') {
+                    showToast("⚠️ 請至 Firebase 後台開啟「匿名登入 (Anonymous Auth)」功能！", 8000);
+                    return;
+                }
+
+                if (authRetryCount < 5) {
+                    authRetryCount++;
+                    const delay = authRetryCount * 1500;
+                    setTimeout(() => {
+                        authenticateUser();
+                    }, delay);
+                } else {
+                    showToast("網路連線失敗，請確認平板 Wi-Fi 是否連上網路，並點擊右上角「點我重連」", 6000);
+                }
+            }
+        }
+
+        // 主動從雲端伺服器抓取最新狀態 (強制跳過手機本機舊快取)
+        window.forceSyncRoomState = async function(showFeedback = false) {
+            if (!currentUser || !db || !roomId) return;
+            try {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'buzzer_rooms', roomId);
+                let snap;
+                try {
+                    snap = await getDocFromServer(roomDocRef);
+                } catch (serverErr) {
+                    snap = await getDoc(roomDocRef);
+                }
+                
+                updateConnectionBadge('ok', '已同步');
+                if (snap.exists()) {
+                    handleRoomSnapshotData(snap.data());
+                } else {
+                    updateUIState('waiting', null);
+                }
+                if (showFeedback) {
+                    showToast("已同步最新搶答狀態！");
+                }
+            } catch (e) {
+                console.warn("主動同步狀態失敗:", e);
+                updateConnectionBadge('error', '連線中斷(點我重連)');
+            }
+        };
+
+        // 開啟 / 收合 QR Code 面板
+        window.toggleQrPanel = function() {
+            isQrOpen = !isQrOpen;
+            const panel = document.getElementById('qr-collapsible-panel');
+            const toggleText = document.getElementById('qr-toggle-text');
+            
+            if (isQrOpen) {
+                panel.classList.remove('hidden');
+                toggleText.textContent = '收合掃描碼';
+            } else {
+                panel.classList.add('hidden');
+                toggleText.textContent = '展開掃描碼';
+            }
+        };
+
+        // 初始化應用程式
+        async function initApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlRoom = urlParams.get('room');
+            const urlRole = urlParams.get('role');
+
+            if (urlRoom) {
+                roomId = urlRoom;
+            } else {
+                roomId = Math.floor(1000 + Math.random() * 9000).toString();
+                updateUrlParams(roomId, 'teacher');
+            }
+
+            if (urlRole === 'student') {
+                role = 'student';
+                isLockedStudentMode = true;
+            } else {
+                role = 'teacher';
+                isLockedStudentMode = false;
+            }
+
+            document.getElementById('room-badge').textContent = `房號: ${roomId}`;
+
+            if (window.location.protocol === 'file:') {
+                updateConnectionBadge('error', '本機檔案限制');
+                showToast("⚠️ 偵測到直接開啟 HTML 檔案，請上傳至網頁空間（如 Netlify / GitHub Pages）才能跨裝置連線喔！", 8000);
+            }
+
+            // 先切換好畫面，不等網路連線完成才顯示 UI
+            switchRole(role, false);
+
+            if (firebaseConfig) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentUser = user;
+                            updateConnectionBadge('ok', '雲端已連線');
+                        }
+                    });
+
+                    await authenticateUser();
+                } catch (err) {
+                    console.error("Firebase 初始化失敗:", err);
+                    updateConnectionBadge('error', '初始化失敗');
+                }
+            }
+
+            // 監聽平板螢幕喚醒 / 切換回分頁事件
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    if (!currentUser) {
+                        authenticateUser();
+                    } else {
+                        setupRoomListener();
+                        forceSyncRoomState(false);
+                    }
+                }
+            });
+
+            // 監聽網路恢復連線事件
+            window.addEventListener('online', () => {
+                showToast("網路已恢復，正在同步...");
+                manualReconnect();
+            });
+
+            // 學生端每 1.5 秒進行一次強制伺服器同步檢查，確保不漏接任何開始或重新開始指令
+            heartbeatTimer = setInterval(() => {
+                if (role === 'student' && document.visibilityState === 'visible' && currentUser && db) {
+                    forceSyncRoomState(false);
+                }
+            }, 1500);
+        }
+
+        function updateUrlParams(rId, rRole) {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('room', rId);
+                url.searchParams.set('role', rRole);
+                window.history.replaceState({}, '', url);
+            } catch (e) {
+                console.warn("無法更新網址歷史紀錄:", e);
+            }
+        }
+
+        // 切換老師端 / 學生端介面
+        window.switchRole = function(newRole, updateUrl = true) {
+            if (isLockedStudentMode && newRole === 'teacher') {
+                return;
+            }
+
+            role = newRole;
+            if (updateUrl && !isLockedStudentMode) {
+                updateUrlParams(roomId, role);
+            }
+
+            const teacherView = document.getElementById('teacher-view');
+            const studentView = document.getElementById('student-view');
+            const switcherBox = document.getElementById('role-switcher-box');
+            const btnTeacher = document.getElementById('btn-mode-teacher');
+            const btnStudent = document.getElementById('btn-mode-student');
+            const btnToggleQr = document.getElementById('btn-toggle-qr');
+
+            if (isLockedStudentMode) {
+                switcherBox.classList.add('hidden');
+                switcherBox.classList.remove('flex');
+            } else {
+                switcherBox.classList.remove('hidden');
+                switcherBox.classList.add('flex');
+            }
+
+            if (role === 'teacher') {
+                teacherView.classList.remove('hidden');
+                studentView.classList.add('hidden');
+                btnToggleQr.classList.remove('hidden');
+                document.getElementById('qr-toggle-text').textContent = isQrOpen ? '收合掃描碼' : '展開掃描碼';
+                
+                btnTeacher.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-sky-500 text-white shadow-sm";
+                btnStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800";
+                generateQRCode();
+            } else {
+                teacherView.classList.add('hidden');
+                studentView.classList.remove('hidden');
+                btnToggleQr.classList.add('hidden');
+                
+                btnStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-400 text-slate-900 shadow-sm";
+                btnTeacher.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800";
+                
+                if (studentName) {
+                    document.getElementById('student-login-card').classList.add('hidden');
+                    document.getElementById('student-buzzer-area').classList.remove('hidden');
+                } else {
+                    document.getElementById('student-login-card').classList.remove('hidden');
+                    document.getElementById('student-buzzer-area').classList.add('hidden');
+                }
+            }
+        };
+
+        // 產生讓學生掃描的 QR Code
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            if (!qrContainer) return;
+            qrContainer.innerHTML = '';
+
+            const baseUrl = window.location.href.split('?')[0];
+            const studentUrl = `${baseUrl}?room=${roomId}&role=student`;
+            
+            document.getElementById('share-url-input').value = studentUrl;
+
+            new QRCode(qrContainer, {
+                text: studentUrl,
+                width: 170,
+                height: 170,
+                colorDark: "#1e293b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        window.copyShareUrl = function() {
+            const input = document.getElementById('share-url-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast("已複製學生搶答連結！");
+        };
+
+        window.createNewRoom = function() {
+            roomId = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('room-badge').textContent = `房號: ${roomId}`;
+            updateUrlParams(roomId, 'teacher');
+            generateQRCode();
+            lastAppliedUpdate = 0;
+            setupRoomListener();
+            showToast(`已建立新房間：${roomId}`);
+        };
+
+        // 統一處理房間狀態變更的邏輯（防止舊快取覆蓋新狀態）
+        function handleRoomSnapshotData(data) {
+            if (!data) return;
+            const incomingUpdate = data.updatedAt || 0;
+            
+            // 如果收到的資料時間戳比目前畫面上的還舊，直接忽略，避免手機讀到舊快取跳回上一題
+            if (incomingUpdate > 0 && incomingUpdate < lastAppliedUpdate) {
+                return;
+            }
+            if (incomingUpdate > 0) {
+                lastAppliedUpdate = incomingUpdate;
+            }
+
+            latestRoomData = data;
+            const prevStatus = currentRoundStatus;
+            const newStatus = data.status || 'waiting';
+            const newStartTime = data.startTime || 0;
+
+            // 當狀態重置為 waiting 或開始新回合 active 時，解除本回合已按過鎖定
+            if (newStatus === 'waiting') {
+                hasBuzzedThisRound = false;
+            } else if (newStatus === 'active' && (prevStatus !== 'active' || newStartTime !== roundStartTime)) {
+                hasBuzzedThisRound = false;
+                if (role === 'student' && navigator.vibrate) {
+                    navigator.vibrate(200);
+                }
+            }
+
+            currentRoundStatus = newStatus;
+            roundStartTime = newStartTime;
+
+            if (prevStatus === 'active' && currentRoundStatus === 'won' && role === 'teacher') {
+                playBeep('win');
+            }
+
+            updateUIState(currentRoundStatus, data);
+        }
+
+        // 監聽 Firestore 房間狀態與搶答紀錄
+        function setupRoomListener() {
+            if (!currentUser || !db) return;
+
+            if (unsubscribeRoom) unsubscribeRoom();
+            if (unsubscribeBuzzes) unsubscribeBuzzes();
+
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'buzzer_rooms', roomId);
+            const buzzesColRef = collection(db, 'artifacts', appId, 'public', 'data', `buzzes_${roomId}`);
+
+            unsubscribeRoom = onSnapshot(roomDocRef, (snapshot) => {
+                updateConnectionBadge('ok', '即時同步中');
+                if (!snapshot.exists()) {
+                    if (role === 'teacher') {
+                        setDoc(roomDocRef, {
+                            status: 'waiting',
+                            startTime: 0,
+                            winnerName: '',
+                            winnerTime: 0,
+                            updatedAt: Date.now()
+                        }).catch(e => {
+                            console.error("初始化房間失敗:", e);
+                            if (e.code === 'permission-denied') {
+                                showToast("⚠️ Firestore 權限不足！請將資料庫規則設為允許讀寫。", 8000);
+                            }
+                        });
+                    }
+                    latestRoomData = null;
+                    updateUIState('waiting', null);
+                    return;
+                }
+
+                handleRoomSnapshotData(snapshot.data());
+            }, (error) => {
+                console.error("監聽房間狀態錯誤:", error);
+                updateConnectionBadge('error', '連線中斷(點我重連)');
+                if (error.code === 'permission-denied') {
+                    showToast("⚠️ Firestore 存取被拒絕！請檢查 Firebase 資料庫安全規則 (Rules)。", 8000);
+                }
+            });
+
+            unsubscribeBuzzes = onSnapshot(buzzesColRef, (snapshot) => {
+                const records = [];
+                snapshot.forEach(doc => {
+                    records.push({ id: doc.id, ...doc.data() });
+                });
+                records.sort((a, b) => a.timestamp - b.timestamp);
+                renderBuzzHistory(records);
+            }, (error) => {
+                console.error("監聽搶答紀錄錯誤:", error);
+            });
+        }
+
+        // 更新老師端與學生端畫面
+        function updateUIState(status, data) {
+            const stageWaiting = document.getElementById('stage-waiting');
+            const stageActive = document.getElementById('stage-active');
+            const stageWinner = document.getElementById('stage-winner');
+            const teacherStage = document.getElementById('teacher-stage');
+
+            stageWaiting.classList.add('hidden');
+            stageActive.classList.add('hidden');
+            stageWinner.classList.add('hidden');
+            teacherStage.classList.remove('border-rose-400', 'border-amber-400', 'bg-rose-50/95', 'bg-amber-50/95');
+            teacherStage.classList.add('border-sky-300', 'bg-white/95');
+
+            if (status === 'waiting') {
+                stageWaiting.classList.remove('hidden');
+                stageWaiting.classList.add('flex');
+            } else if (status === 'active') {
+                stageActive.classList.remove('hidden');
+                stageActive.classList.add('flex');
+                teacherStage.classList.remove('border-sky-300', 'bg-white/95');
+                teacherStage.classList.add('border-rose-400', 'bg-rose-50/95');
+            } else if (status === 'won' && data) {
+                stageWinner.classList.remove('hidden');
+                stageWinner.classList.add('flex');
+                teacherStage.classList.remove('border-sky-300', 'bg-white/95');
+                teacherStage.classList.add('border-amber-400', 'bg-amber-50/95');
+                document.getElementById('winner-name').textContent = data.winnerName || '未知選手';
+                const reactionSec = data.winnerTime ? (data.winnerTime / 1000).toFixed(2) : '0.00';
+                document.getElementById('winner-time').innerHTML = `<i class="fa-solid fa-stopwatch mr-1"></i> 反應時間: ${reactionSec} 秒`;
+            }
+
+            // --- 更新學生端畫面 ---
+            const mainBtn = document.getElementById('main-buzzer-btn');
+            const buzzerIcon = document.getElementById('buzzer-icon');
+            const buzzerLabel = document.getElementById('buzzer-label');
+            const statusBadge = document.getElementById('student-status-badge');
+            const statusDesc = document.getElementById('student-status-desc');
+
+            if (status === 'active' && !hasBuzzedThisRound) {
+                mainBtn.disabled = false;
+                mainBtn.className = "candy-btn-red w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-rose-400 to-red-500 text-white flex flex-col items-center justify-center border-8 border-rose-200 cursor-pointer animate-pulse-ring";
+                buzzerIcon.className = "fa-solid fa-bolt text-7xl mb-2 animate-bounce";
+                buzzerLabel.textContent = "搶答！";
+                
+                statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-rose-500 text-white shadow-md mb-2";
+                statusBadge.innerHTML = '<i class="fa-solid fa-fire"></i> 搶答開始！快按！';
+                statusDesc.textContent = "快點擊下方紅色大按鈕！";
+            } else {
+                mainBtn.disabled = true;
+                
+                if (status === 'won' && data) {
+                    const isMe = (data.winnerUid === currentUser?.uid);
+                    if (isMe) {
+                        mainBtn.className = "w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 flex flex-col items-center justify-center border-8 border-white shadow-xl cursor-not-allowed";
+                        buzzerIcon.className = "fa-solid fa-crown text-7xl mb-2 text-white drop-shadow";
+                        buzzerLabel.textContent = "搶到了！";
+                        statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-emerald-500 text-white shadow-sm mb-2";
+                        statusBadge.innerHTML = '<i class="fa-solid fa-star"></i> 太棒了！你搶到了！';
+                        statusDesc.textContent = "請舉手準備回答問題喔！";
+                    } else {
+                        mainBtn.className = "candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed";
+                        buzzerIcon.className = "fa-solid fa-face-meh text-6xl mb-3";
+                        buzzerLabel.textContent = "慢了一步";
+                        statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-amber-100 text-amber-800 border-2 border-amber-300 mb-2";
+                        statusBadge.innerHTML = `<i class="fa-solid fa-trophy text-amber-500"></i> 被 ${data.winnerName} 搶走了`;
+                        statusDesc.textContent = "等待老師按下重新開始下一題";
+                    }
+                } else {
+                    mainBtn.className = "candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed";
+                    buzzerIcon.className = "fa-solid fa-lock text-6xl mb-3";
+                    buzzerLabel.textContent = "等待中";
+                    statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-white text-slate-500 border-2 border-slate-200 shadow-sm mb-2";
+                    statusBadge.innerHTML = '<i class="fa-solid fa-lock"></i> 等待老師開始';
+                    statusDesc.textContent = "看大螢幕！老師按開始後按鈕才會變色";
+                }
+            }
+        }
+
+        // 背景清理舊排行紀錄 (不阻塞按鈕即時狀態更新)
+        function clearBuzzHistoryInBackground() {
+            if (!db || !roomId) return;
+            const buzzesColRef = collection(db, 'artifacts', appId, 'public', 'data', `buzzes_${roomId}`);
+            getDocs(buzzesColRef).then(oldDocs => {
+                oldDocs.forEach(d => deleteDoc(d.ref).catch(() => {}));
+            }).catch(() => {});
+        }
+
+        // 老師操作：按下「開始搶答」(零延遲直接寫入新狀態)
+        window.teacherStartRound = async function() {
+            if (!currentUser || !db) {
+                showToast("尚未連線至雲端資料庫，請檢查網路或 Firebase 設定");
+                return;
+            }
+            playBeep('start');
+
+            if (isQrOpen) {
+                toggleQrPanel();
+            }
+
+            const now = Date.now();
+            try {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'buzzer_rooms', roomId);
+                await setDoc(roomDocRef, {
+                    status: 'active',
+                    startTime: now,
+                    winnerName: '',
+                    winnerUid: '',
+                    winnerTime: 0,
+                    updatedAt: now
+                });
+                clearBuzzHistoryInBackground();
+            } catch (e) {
+                console.error("開始搶答失敗:", e);
+                showToast(`操作失敗 (${e.code || '網路錯誤'})，請確認 Firebase Firestore 規則已開啟`);
+            }
+        };
+
+        // 老師操作：按下「重新開始」(零延遲直接重置為等待中)
+        window.teacherResetRound = async function() {
+            if (!currentUser || !db) return;
+            const now = Date.now();
+            try {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'buzzer_rooms', roomId);
+                await setDoc(roomDocRef, {
+                    status: 'waiting',
+                    startTime: 0,
+                    winnerName: '',
+                    winnerUid: '',
+                    winnerTime: 0,
+                    updatedAt: now
+                });
+                clearBuzzHistoryInBackground();
+            } catch (e) {
+                console.error("重置失敗:", e);
+                showToast("重置失敗，請檢查網路連線");
+            }
+        };
+
+        // 學生操作：提交姓名進入搶答畫面
+        window.handleStudentJoin = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('student-name-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            studentName = name;
+            document.getElementById('display-student-name').textContent = studentName;
+            document.getElementById('student-login-card').classList.add('hidden');
+            document.getElementById('student-buzzer-area').classList.remove('hidden');
+            
+            playBeep('buzz');
+
+            updateUIState(currentRoundStatus, latestRoomData);
+            if (!currentUser) {
+                await authenticateUser();
+            } else {
+                await forceSyncRoomState(false);
+            }
+        };
+
+        window.editStudentName = function() {
+            document.getElementById('student-buzzer-area').classList.add('hidden');
+            document.getElementById('student-login-card').classList.remove('hidden');
+        };
+
+        // 學生操作：按下搶答大按鈕 (改用 Transaction 確保第一名不被覆蓋)
+        window.studentTriggerBuzz = async function() {
+            if (currentRoundStatus !== 'active' || hasBuzzedThisRound) {
+                return;
+            }
+            if (!currentUser || !db) {
+                showToast("網路尚未連上，正在為您重新連線...");
+                await authenticateUser();
+                return;
+            }
+
+            hasBuzzedThisRound = true;
+            playBeep('buzz');
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+            const mainBtn = document.getElementById('main-buzzer-btn');
+            mainBtn.disabled = true;
+
+            const now = Date.now();
+            const reactionMs = Math.max(0, now - roundStartTime);
+
+            try {
+                // 1. 寫入手速排行榜紀錄
+                const buzzesColRef = collection(db, 'artifacts', appId, 'public', 'data', `buzzes_${roomId}`);
+                addDoc(buzzesColRef, {
+                    name: studentName,
+                    uid: currentUser.uid,
+                    timestamp: now,
+                    reactionMs: reactionMs
+                }).catch(e => console.warn("紀錄排行略過:", e));
+
+                // 2. 使用 Transaction 原子寫入第一名，確保只有真正第一個寫入的學生會成為贏家
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'buzzer_rooms', roomId);
+                await runTransaction(db, async (transaction) => {
+                    const roomDoc = await transaction.get(roomDocRef);
+                    if (!roomDoc.exists()) return;
+                    const data = roomDoc.data();
+                    if (data.status === 'active') {
+                        transaction.update(roomDocRef, {
+                            status: 'won',
+                            winnerName: studentName,
+                            winnerUid: currentUser.uid,
+                            winnerTime: reactionMs,
+                            updatedAt: now
+                        });
+                    }
+                });
+            } catch (e) {
+                console.error("搶答傳送失敗:", e);
+                hasBuzzedThisRound = false;
+                mainBtn.disabled = false;
+                showToast("網路延遲，請再按一次搶答！");
+            }
+        };
+
+        // 渲染老師端下方的搶答順位小標籤
+        function renderBuzzHistory(records) {
+            const listEl = document.getElementById('buzz-history-list');
+            if (records.length === 0) {
+                listEl.innerHTML = '<span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>';
+                return;
+            }
+
+            listEl.innerHTML = records.map((rec, index) => {
+                const isFirst = index === 0;
+                const badgeClass = isFirst 
+                    ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm' 
+                    : 'bg-white text-slate-600 border-slate-200';
+                const sec = (rec.reactionMs / 1000).toFixed(2);
+                return `
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border-2 ${badgeClass} text-xs font-black">
+                        <span>#${index + 1}</span>
+                        <span>${rec.name}</span>
+                        <span class="opacity-70 font-mono">(${sec}s)</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
