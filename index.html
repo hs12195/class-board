@@ -2081,7 +2081,7 @@ function renderLeft(){
       const drew = b.date === b.today && b.lotteryToday && b.lotteryToday[s.seat];
       const eligible = canDraw(s.seat);
 
-      // 取得該學生的「寵物小圖示」與「榮譽稱號」
+      // 只取得該學生的「寵物小圖示」（不顯示稱號，避免擠壓姓名）
       const pRec = (b.pets && b.pets[s.seat]) || {};
       const pSlots = Array.isArray(pRec.slots) ? pRec.slots.filter(Boolean) : (pRec.slots ? Object.values(pRec.slots).filter(Boolean) : []);
       const mainPet = pSlots[0];
@@ -2090,18 +2090,14 @@ function renderLeft(){
             ? '<span title="'+esc(mainPet.speciesName)+' (互動 '+(mainPet.careCount||1)+' 次)" style="font-size:1.05em;flex:none">'+mainPet.icon+'</span>'
             : '<span title="神祕蛋孵化中 ('+(mainPet.growth||0)+'/5)" style="font-size:.95em;flex:none">'+(mainPet.eggIcon||'🥚')+'</span>')
         : '';
-      const eqTitle = (pRec.bag && pRec.bag.equippedTitle) ? String(pRec.bag.equippedTitle) : '';
-      const titleTag = eqTitle
-        ? '<span title="'+esc(eqTitle)+'" style="flex:none;padding:1px 6px;border:1.5px solid var(--ink);border-radius:999px;background:#FFF3C4;font-size:.54em;font-weight:700;color:var(--navy);line-height:1.2">'+esc(eqTitle)+'</span>'
-        : '';
 
       if (eligible) {
-        h += '<button class="nm nm-btn'+odd+'" data-draw="'+s.seat+'" aria-label="'+s.seat+'號 '+esc(s.name)+' 點擊抽星星獎勵"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+titleTag+'<svg class="star-ic" aria-hidden="true"><use href="#i-star"/></svg></button>';
+        h += '<button class="nm nm-btn'+odd+'" data-draw="'+s.seat+'" aria-label="'+s.seat+'號 '+esc(s.name)+' 點擊抽星星獎勵"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'<svg class="star-ic" aria-hidden="true"><use href="#i-star"/></svg></button>';
       } else if (drew) {
         const tot = (b.scoreTotal && b.scoreTotal[s.seat] != null) ? b.scoreTotal[s.seat] : drew;
-        h += '<div class="nm'+odd+'" title="今日已抽 +'+drew+' 分（總積分 '+tot+' 分）"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+titleTag+'<span class="star-done">⭐+'+drew+'</span></div>';
+        h += '<div class="nm'+odd+'" title="今日已抽 +'+drew+' 分（總積分 '+tot+' 分）"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'<span class="star-done">⭐+'+drew+'</span></div>';
       } else {
-        h += '<div class="nm'+odd+'"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+titleTag+'</div>';
+        h += '<div class="nm'+odd+'"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'</div>';
       }
       items.forEach(it=>{
         const stt = b.status[skey(it,s.seat)] || '';
