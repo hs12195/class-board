@@ -350,6 +350,8 @@ svg{display:block}
 .pet-rarity{position:absolute;top:8px;right:10px;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:var(--coral);font-size:12px;font-weight:700}
 .pet-avatar{font-size:66px;line-height:1.1;margin:18px 0 6px;animation:float 3.5s ease-in-out infinite;user-select:none}
 .pet-avatar.egg{animation:twinkle 1.8s ease-in-out infinite}
+.egg-svg{display:inline-block;width:1em;height:1em;vertical-align:-.18em;overflow:visible}
+.pet-avatar.egg .egg-svg{filter:drop-shadow(3px 3px 0 rgba(62,58,57,.18))}
 .pet-name{font-size:20px;font-weight:700;margin-bottom:2px}
 .pet-sub{font-size:14px;opacity:.85;margin-bottom:6px}
 .pet-prog-wrap{width:100%;height:15px;border:2px solid var(--ink);border-radius:999px;background:#FFF;overflow:hidden;margin-bottom:8px}
@@ -642,6 +644,56 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
         <path d="M44 80 L44 90 M56 80 L56 90" fill="none"/>
       </g>
     </symbol>
+    <!-- ===== 神祕蛋圖示（取代 emoji） ===== -->
+    <symbol id="egg-plain" viewBox="0 0 100 100">
+      <g stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M50 7 C71 7 85 40 85 62 C85 80 70 93 50 93 C30 93 15 80 15 62 C15 40 29 7 50 7Z" fill="#FFF3D1"/>
+        <circle cx="38" cy="62" r="5.5" fill="#F2A497"/>
+        <circle cx="62" cy="50" r="4.5" fill="#A8D3E6"/>
+        <circle cx="56" cy="76" r="4" fill="#B9DAA5"/>
+        <circle cx="44" cy="35" r="3.5" fill="#F6D27A"/>
+        <path d="M32 40 Q35 26 44 20" fill="none" stroke="#fff" stroke-width="4.5"/>
+      </g>
+    </symbol>
+    <symbol id="egg-nest" viewBox="0 0 100 100">
+      <g stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="34" cy="52" rx="16" ry="21" fill="#FFF3D1"/>
+        <ellipse cx="66" cy="50" rx="16" ry="21" fill="#A8D3E6"/>
+        <ellipse cx="50" cy="44" rx="15" ry="20" fill="#FBE7B0"/>
+        <circle cx="46" cy="42" r="3" fill="#F2A497"/>
+        <circle cx="56" cy="50" r="2.5" fill="#F2A497"/>
+        <circle cx="63" cy="46" r="2.5" fill="#fff"/>
+        <path d="M6 58 C10 88 28 95 50 95 C72 95 90 88 94 58 C76 70 24 70 6 58Z" fill="#D9A66B"/>
+        <path d="M16 72 Q50 84 84 72 M22 82 Q50 91 78 82 M30 64 L24 78 M50 70 L50 90 M70 64 L76 78" fill="none" stroke-width="2.5"/>
+      </g>
+    </symbol>
+    <symbol id="egg-crystal" viewBox="0 0 100 100">
+      <g stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M24 82 L76 82 L68 94 L32 94Z" fill="#F6D27A"/>
+        <circle cx="50" cy="46" r="36" fill="#A8D3E6"/>
+        <path d="M50 24 L55 40 L72 42 L59 52 L63 68 L50 59 L37 68 L41 52 L28 42 L45 40Z" fill="#FFF3D1" stroke-width="2.5"/>
+        <path d="M26 34 Q30 22 42 16" fill="none" stroke="#fff" stroke-width="5"/>
+        <circle cx="76" cy="62" r="3" fill="#fff" stroke-width="2"/>
+      </g>
+    </symbol>
+    <symbol id="egg-star" viewBox="0 0 100 100">
+      <g stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M50 7 C71 7 85 40 85 62 C85 80 70 93 50 93 C30 93 15 80 15 62 C15 40 29 7 50 7Z" fill="#F6D27A"/>
+        <polygon points="50.0,43.0 54.4,53.9 66.2,54.7 57.1,62.3 60.0,73.8 50.0,67.5 40.0,73.8 42.9,62.3 33.8,54.7 45.6,53.9" fill="#FFFCF6" stroke-width="2.5"/>
+        <path d="M32 40 Q35 26 44 20" fill="none" stroke="#fff" stroke-width="4.5"/>
+        <polygon points="78.0,16.0 80.1,21.2 85.6,21.5 81.3,25.1 82.7,30.5 78.0,27.5 73.3,30.5 74.7,25.1 70.4,21.5 75.9,21.2" fill="#F2A497" stroke-width="2"/>
+      </g>
+    </symbol>
+    <!-- 孵化裂痕（依成長值疊加） -->
+    <symbol id="egg-crack-1" viewBox="0 0 100 100">
+      <path d="M58 12 L52 24 L60 30" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="egg-crack-2" viewBox="0 0 100 100">
+      <path d="M58 12 L52 24 L62 32 L54 42 L64 50 M20 58 L30 62 L26 70" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="egg-crack-3" viewBox="0 0 100 100">
+      <path d="M58 12 L52 24 L62 32 L54 42 L64 50 L52 58 L62 68 M16 56 L28 60 L24 70 L36 74 M84 60 L72 64 L76 76" fill="none" stroke="#3E3A39" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
@@ -874,6 +926,15 @@ const FIREBASE_DB_URL = 'https://class-board-8762b-default-rtdb.asia-southeast1.
 
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* 神祕蛋圖示：舊資料裡存的是 emoji，這裡轉成對應 SVG；未知值一律退回普通蛋 */
+const EGG_MAP = { '🥚':'egg-plain', '🪺':'egg-nest', '🔮':'egg-crystal', '🌟':'egg-star' };
+function eggSvg(icon, growth){
+  const id = EGG_MAP[icon] || 'egg-plain';
+  const g = Number(growth) || 0;
+  const lv = g >= 4 ? 3 : g >= 3 ? 2 : g >= 2 ? 1 : 0;
+  const crack = (id !== 'egg-nest' && lv) ? '<use href="#egg-crack-' + lv + '"/>' : '';
+  return '<svg class="egg-svg" viewBox="0 0 100 100" role="img" aria-label="神祕蛋"><use href="#' + id + '"/>' + crack + '</svg>';
+}
 const WD = ['日','一','二','三','四','五','六'];
 const LABEL = { unsubmitted:'未交', done:'已完成', correction:'待訂正', corrected:'訂正完成' };
 const NEXT  = { '':'done', done:'unsubmitted', unsubmitted:'correction', correction:'corrected', corrected:'' };
@@ -2166,7 +2227,7 @@ function renderLeft(){
       const petTag = mainPet
         ? (mainPet.stage === 'pet'
             ? '<span title="'+esc(mainPet.speciesName)+' (互動 '+(mainPet.careCount||1)+' 次)" style="font-size:1.05em;flex:none">'+mainPet.icon+'</span>'
-            : '<span title="神祕蛋孵化中 ('+(mainPet.growth||0)+'/5)" style="font-size:.95em;flex:none">'+(mainPet.eggIcon||'🥚')+'</span>')
+            : '<span title="神祕蛋孵化中 ('+(mainPet.growth||0)+'/5)" style="font-size:.95em;flex:none">'+eggSvg(mainPet.eggIcon, mainPet.growth)+'</span>')
         : '';
 
       if (eligible) {
@@ -3115,7 +3176,7 @@ function renderPetPark(){
       if (!p) {
         h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div><div class="street-ic">🏠</div><div class="street-pet">尚未領養神祕蛋</div></div>';
       } else if (p.stage === 'egg') {
-        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div><div class="street-ic">'+(p.eggIcon||'🥚')+'</div><div class="street-pet">孵化中 ('+(p.growth||0)+'/5)</div></div>';
+        h += '<div class="street-item egg-only"><div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div><div class="street-ic">'+eggSvg(p.eggIcon, p.growth)+'</div><div class="street-pet">孵化中 ('+(p.growth||0)+'/5)</div></div>';
       } else {
         const mem = (p.memories && p.memories[actor]) ? p.memories[actor].total : 0;
         const dis = (!myHasHatched || myPts < 1) ? ' disabled' : '';
@@ -3370,7 +3431,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
     const dis = myPts < 1 ? ' disabled' : '';
     return '<div class="pet-card">'+
       '<span class="pet-stage-tag">孵化中 · 全班唯一</span>'+
-      renderPetRoom(null, ownerSeat, slotIdx, '<div class="pet-avatar-wrap"><div class="pet-avatar egg">'+(pet.eggIcon||'🥚')+'</div></div>', carnivalActive)+
+      renderPetRoom(null, ownerSeat, slotIdx, '<div class="pet-avatar-wrap"><div class="pet-avatar egg">'+eggSvg(pet.eggIcon, pet.growth)+'</div></div>', carnivalActive)+
       '<div class="pet-name">專屬神祕蛋（'+g+' / '+maxG+'）</div>'+
       '<div class="pet-prog-wrap"><div class="pet-prog-bar" style="width:'+pct+'%"></div></div>'+
       '<div class="pet-speech">'+esc(pet.lastSpeech || '用星星照顧我，我就會破殼出生喔！')+'</div>'+
@@ -3546,7 +3607,8 @@ $('#petOv').addEventListener('click', async ev=>{
     return;
   }
 
-
+  
+  if (!btn || PetUI.busy || !S.board) return;
 const relBtn = ev.target.closest('[data-openrelease]');
   if (relBtn) {
     if (PetUI.busy) return;
@@ -3554,7 +3616,7 @@ const relBtn = ev.target.closest('[data-openrelease]');
     return;
   }
 
-
+  if (!btn || PetUI.busy || !S.board) return;
   const act = btn.dataset.pact;
   const ownerSeat = Number(btn.dataset.owner);
   const slotIdx = Number(btn.dataset.slot);
