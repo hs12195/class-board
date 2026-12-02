@@ -3360,7 +3360,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
       '<div class="pet-name">領養你的專屬神祕蛋</div>'+
       '<div class="pet-sub">累積滿 <b>10 顆星星</b> 即可領養，保證孵化出<b>全班完全不重複</b>的專屬夥伴！</div>'+
       '<button type="button" class="btn green" data-pact="adopt" data-owner="'+ownerSeat+'" data-slot="0"'+(ok?'':' disabled')+'>'+
-      (ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button>+ gradHtml +'</div>';
+(ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button>' + gradHtml + '</div>';
   }
 
   if (pet.stage === 'egg') {
@@ -3554,8 +3554,7 @@ const relBtn = ev.target.closest('[data-openrelease]');
     return;
   }
 
-  const btn = ev.target.closest('[data-pact]');
-  if (!btn || PetUI.busy || !S.board) return;
+
   const act = btn.dataset.pact;
   const ownerSeat = Number(btn.dataset.owner);
   const slotIdx = Number(btn.dataset.slot);
