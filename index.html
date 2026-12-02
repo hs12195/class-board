@@ -566,6 +566,11 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .street-room{position:relative;width:100%;height:78px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin:4px 0}
 .street-av{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-size:40px;line-height:1.1;z-index:2}
 .street-acc-wear.pos-back{left:50%;right:auto;transform:translateX(-50%);top:2px;width:190%;font-size:0;z-index:-1}
+  /* ---------- 🕊️ 放生確認 & 🍬 實體糖果券 ---------- */
+.oath-card{padding:16px 18px;border:var(--bd);border-radius:18px;background:linear-gradient(145deg,#EBF6FC,#FFFDF5);box-shadow:3px 3px 0 var(--ink);margin:10px 0 14px;text-align:center}
+.candy-voucher-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px;padding:7px 10px;border:2.5px dashed var(--red);border-radius:12px;background:#FFF4D6}
+.candy-voucher-txt{font-size:14px;font-weight:700;color:var(--red)}
+.release-btn{margin-top:6px;width:100%;min-height:38px;border:2.5px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#FFE066,#B9DAA5);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -786,7 +791,25 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     </div>
   </div>
 </div>
-
+<!-- ============ 🕊️ 寵物滿等長大・放生確認視窗 ============ -->
+<div class="overlay" id="releaseOv" role="dialog" aria-modal="true" aria-labelledby="releaseTtl">
+ <div class="modal lotto-box">
+ <h2 id="releaseTtl">🕊️ 寵物已到達最終階段並照顧滿 10 次！</h2>
+ <div class="oath-card">
+ <div id="releasePetIc" style="font-size:56px">🐉</div>
+ <div id="releasePetName" style="font-size:22px;font-weight:700;margin:4px 0"></div>
+ <div style="font-size:16px;line-height:1.55;margin-top:6px">
+ 牠已經達到最終階段並接受了滿滿的照顧，準備好展開大冒險囉！<br>
+ <b>放生後會收錄進「成長日記畢業相簿」，<br>並空出小窩讓你領養下一顆全新的神祕蛋！</b><br>
+ 請選擇你的決定：
+ </div>
+ </div>
+ <div class="row2">
+ <button type="button" class="btn plain grow" id="releaseDisagree">❌ 不同意（繼續留在我身邊）</button>
+ <button type="button" class="btn green grow" id="releaseAgree">✅ 同意（放生去冒險！）</button>
+ </div>
+ </div>
+</div>
 <!-- ============ ⏱️ 大字體視覺倒數計時器視窗 ============ -->
 <div class="overlay" id="timerOv" role="dialog" aria-modal="true" aria-labelledby="timerTtl">
   <div class="modal timer-modal" id="timerModalBox">
@@ -986,32 +1009,36 @@ const ACH_DEFS = [
 ];
 
 function emptyBag(){
-  return {
-    gems: { ruby:0, sapphire:0, emerald:0, prism:0 },
-    snacks: { fish:0, carrot:0, honey:0 },
-    bottles: 0,
-    bottleNotes: [],
-    stats: { visits:0, treasures:0, dailyGoodMorningDate:'' },
-    unlockedAch: {},
-    equippedTitle: ''
-  };
+ return {
+ gems: { ruby:0, sapphire:0, emerald:0, prism:0 },
+ snacks: { fish:0, carrot:0, honey:0 },
+ bottles: 0,
+ bottleNotes: [],
+ candyVouchers: 0,
+ graduatedPets: [],
+ stats: { visits:0, treasures:0, dailyGoodMorningDate:'' },
+ unlockedAch: {},
+ equippedTitle: ''
+ };
 }
 
 function normBag(raw){
-  const b = emptyBag();
-  if (!raw || typeof raw !== 'object') return b;
-  if (raw.gems) Object.keys(b.gems).forEach(k => b.gems[k] = Number(raw.gems[k] || 0));
-  if (raw.snacks) Object.keys(b.snacks).forEach(k => b.snacks[k] = Number(raw.snacks[k] || 0));
-  b.bottles = Number(raw.bottles || 0);
-  b.bottleNotes = Array.isArray(raw.bottleNotes) ? raw.bottleNotes.slice(0, 10) : [];
-  if (raw.stats) {
-    b.stats.visits = Number(raw.stats.visits || 0);
-    b.stats.treasures = Number(raw.stats.treasures || 0);
-    b.stats.dailyGoodMorningDate = String(raw.stats.dailyGoodMorningDate || '');
-  }
-  b.unlockedAch = (raw.unlockedAch && typeof raw.unlockedAch === 'object') ? Object.assign({}, raw.unlockedAch) : {};
-  b.equippedTitle = String(raw.equippedTitle || '');
-  return b;
+ const b = emptyBag();
+ if (!raw || typeof raw !== 'object') return b;
+ if (raw.gems) Object.keys(b.gems).forEach(k => b.gems[k] = Number(raw.gems[k] || 0));
+ if (raw.snacks) Object.keys(b.snacks).forEach(k => b.snacks[k] = Number(raw.snacks[k] || 0));
+ b.bottles = Number(raw.bottles || 0);
+ b.bottleNotes = Array.isArray(raw.bottleNotes) ? raw.bottleNotes.slice(0, 10) : [];
+ b.candyVouchers = Number(raw.candyVouchers || 0);
+ b.graduatedPets = Array.isArray(raw.graduatedPets) ? raw.graduatedPets.slice(0, 30) : [];
+ if (raw.stats) {
+ b.stats.visits = Number(raw.stats.visits || 0);
+ b.stats.treasures = Number(raw.stats.treasures || 0);
+ b.stats.dailyGoodMorningDate = String(raw.stats.dailyGoodMorningDate || '');
+ }
+ b.unlockedAch = (raw.unlockedAch && typeof raw.unlockedAch === 'object') ? Object.assign({}, raw.unlockedAch) : {};
+ b.equippedTitle = String(raw.equippedTitle || '');
+ return b;
 }
 
 function evalAchievements(bag, slots){
@@ -1383,7 +1410,56 @@ async function gsCore(fn){
     const actorSlots = Array.isArray(actorRec.slots) ? actorRec.slots : (actorRec.slots ? Object.values(actorRec.slots) : []);
     const actorBag = normBag(actorRec.bag);
     const actorHasHatched = actorSlots.some(p => p && p.stage === 'pet');
+/* 🕊️ 滿等放生去冒險（到達最終階段 25 次後，並照顧 10 次以上 => 累計 >= 35 次） */
+ if (action === 'release_pet') {
+ if (actorSeat !== ownerSeat) throw new Error('只能放生自己的寵物喔！');
+ const targetPet = actorSlots[slotIdx];
+ if (!targetPet || targetPet.stage !== 'pet') throw new Error('目前沒有可放生的已孵化寵物');
+ if (Number(targetPet.careCount || 1) < 35) {
+ throw new Error('需要到達最終階段（傳說守護神）並照顧 10 次以上（累計滿 35 次）才會出現「放生」按鍵喔！');
+ }
+ const txRel = await fbTxn('pets/' + actorSeat, cur => {
+ const rec = cur || { slots: [] };
+ const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+ const bag = normBag(rec.bag);
+ const p = slots[slotIdx];
+ if (!p || p.stage !== 'pet' || Number(p.careCount || 1) < 35) return undefined;
+ bag.graduatedPets.unshift({
+ speciesId: p.speciesId,
+ speciesName: p.speciesName,
+ icon: p.icon,
+ rarity: p.rarity || '可愛',
+ careCount: Number(p.careCount || 35),
+ bornDate: p.bornDate || getTodayTaipei(),
+ graduatedDate: getTodayTaipei()
+ });
+ bag.graduatedPets = bag.graduatedPets.slice(0, 30);
+ slots.splice(slotIdx, 1);
+ return { slots, bag };
+ });
+ if (!txRel.committed) throw new Error('放生未完成，請再試一次');
+ return {
+ ok: true,
+ newScore: curScore,
+ slots: txRel.value.slots,
+ bag: txRel.value.bag,
+ releasedPet: targetPet
+ };
+ }
 
+ /* 🍬 老師核銷實體糖果兌換券 */
+ if (action === 'redeem_candy') {
+ const txCandy = await fbTxn('pets/' + ownerSeat, cur => {
+ const rec = cur || { slots: [] };
+ const slots = Array.isArray(rec.slots) ? rec.slots.slice() : (rec.slots ? Object.values(rec.slots) : []);
+ const bag = normBag(rec.bag);
+ if (bag.candyVouchers < 1) return undefined;
+ bag.candyVouchers -= 1;
+ return { slots, bag };
+ });
+ if (!txCandy.committed) throw new Error('目前沒有可兌換的糖果券');
+ return { ok: true, newScore: curScore, slots: txCandy.value.slots, bag: txCandy.value.bag };
+ }
     /* 🏅 切換配戴榮譽稱號 */
     if (action === 'equip_title') {
       const titleStr = String(extraArg || '');
@@ -1711,8 +1787,13 @@ async function gsCore(fn){
     }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
 
     if (!tx.committed) { if (cost > 0) await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
-
+/* 🍬 實體糖果券機率掉落（平均 15 次中 1 次 => 1/15） */
+ let candyWon = false;
+ if (action !== 'adopt' && Math.random() < (1 / 15)) {
+ candyWon = true;
+ }
     /* 💎 尋寶系統（純物質掉落：寶石碎片、免費零食、漂流瓶） */
+    let candyWon = (action !== 'adopt' && Math.random() < (1 / 15));
     const todayStr = getTodayTaipei();
     const isGoodMorningFirst = (action !== 'adopt' && actorBag.stats.dailyGoodMorningDate !== todayStr);
     const baseChance = (isAdvancedPet || action === 'trick') ? 0.55 : 0.45;
@@ -1779,6 +1860,7 @@ async function gsCore(fn){
       if (actorSeat !== ownerSeat && action !== 'adopt') {
         bag.stats.visits += 1;
       }
+      if (candyWon) { bag.candyVouchers = Number(bag.candyVouchers || 0) + 1; }
       if (treasureDrop) {
         bag.stats.treasures += 1;
         if (treasureDrop.kind === 'gem') {
@@ -1846,6 +1928,7 @@ async function gsCore(fn){
       speech,
       hatchedNow,
       evolvedNow,
+      candyWon,
       treasureDrop,
       isGoodMorningFirst,
       favSnackTriggered,
@@ -2877,6 +2960,12 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
 
 function getPetStageInfo(cares){
   const c = Number(cares || 1);
+  if (c >= 35) {
+ return { lvClass: 'lv-master', badge: '👑 傳說守護神・滿等圓滿', talent: '🕊️ 最終階段已照顧滿 10 次！已解鎖「放生」按鍵' };
+ }
+ if (c >= 25) {
+ return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 最終階段！再照顧 '+(35-c)+' 次解鎖「放生」按鍵' };
+ }
   if (c >= 25) {
     return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 終極技能：雙倍尋寶光環' };
   }
@@ -3270,6 +3359,8 @@ function openPetDiary(ownerSeat, slotIdx){
 $('#diaryClose').addEventListener('click', ()=>$('#diaryOv').classList.remove('show'));
 
 function renderSlotCard(ownerSeat, slotIdx, pet, myPts, bag, carnivalActive){
+  const candyHtml = (bag && bag.candyVouchers > 0) ? '<div class="candy-voucher-box"><span class="candy-voucher-txt">🍬 實體糖果兌換券 ×'+bag.candyVouchers+' 張（可找老師換糖果！）</span><button type="button" class="btn sm coral" data-pact="redeem_candy" data-owner="'+ownerSeat+'" data-slot="0">老師已發放核銷</button></div>' : '';
+const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<div style="margin-top:6px;font-size:13px;font-weight:700;color:var(--navy)">🎓 已畢業冒險夥伴：'+bag.graduatedPets.map(g => g.icon + esc(g.speciesName)).join('、')+'</div>' : '';
   if (!pet) {
     const ok = myPts >= 10;
     return '<div class="pet-card locked">'+
@@ -3329,6 +3420,7 @@ function renderSlotCard(ownerSeat, slotIdx, pet, myPts, bag, carnivalActive){
     '<div class="pet-speech">'+esc(pet.lastSpeech || '今天也要一起加油喔！')+'</div>'+
     '<div class="pet-acts">'+actionButtonsHtml+'</div>'+
     (bagBtns ? '<div class="bag-feed-row">'+bagBtns+'</div>' : '')+
+    candyHtml + (cares >= 35 ? '<button type="button" class="release-btn" data-openrelease="'+ownerSeat+'" data-slot="'+slotIdx+'">🕊️ 放生</button>' : '') +
     '<button type="button" class="diary-btn" data-diaryowner="'+ownerSeat+'" data-diaryslot="'+slotIdx+'">📖 查看 '+esc(pet.speciesName)+' 的成長日記</button>'+
   '</div>';
 }
@@ -3351,7 +3443,36 @@ document.querySelectorAll('.pet-nav-btn').forEach(btn => {
     renderPetPark();
   });
 });
-
+let releaseTarget = null;
+function openReleaseModal(ownerSeat, slotIdx){
+ const pet = getPetSlots(ownerSeat)[slotIdx];
+ if (!pet || pet.stage !== 'pet') return;
+ releaseTarget = { ownerSeat, slotIdx };
+ $('#releasePetIc').textContent = pet.icon;
+ $('#releasePetName').textContent = pet.speciesName + '（累計互動 ' + (pet.careCount || 35) + ' 次）';
+ $('#releaseOv').classList.add('show');
+}
+$('#releaseDisagree').addEventListener('click', ()=>{ $('#releaseOv').classList.remove('show'); releaseTarget = null; toast('💖 你選擇了「不同意」，小寵物會繼續留在小屋陪伴你喔！'); });
+$('#releaseAgree').addEventListener('click', async ()=>{
+ if (!releaseTarget || PetUI.busy) return;
+ const { ownerSeat, slotIdx } = releaseTarget;
+ $('#releaseOv').classList.remove('show');
+ PetUI.busy = true;
+ try {
+  const res = await gs('petAction', ownerSeat, ownerSeat, slotIdx, 'release_pet');
+  if (res && res.ok) {
+   S.board.pets[ownerSeat].slots = res.slots;
+   S.board.pets[ownerSeat].bag = res.bag;
+   S.lastJson = ''; saveLocalSnap(JSON.stringify(S.board)); renderLeft(); renderPetPark();
+   $('#petEventBox').innerHTML = '<div class="event-banner" style="background:#EBF6FC"><h4>🕊️ 祝福「'+esc(res.releasedPet.speciesName)+' '+res.releasedPet.icon+'」展開大冒險！</h4><p>已收錄進畢業相簿，現在可用 10 顆星星領養下一顆新蛋囉！</p></div>';
+  }
+ } catch(e) { handleErr(e); }
+ releaseTarget = null; PetUI.busy = false;
+});
+document.addEventListener('click', ev=>{
+ const relBtn = ev.target.closest('[data-openrelease]');
+ if (relBtn) openReleaseModal(Number(relBtn.dataset.openrelease), Number(relBtn.dataset.slot));
+});
 $('#petOv').addEventListener('click', async ev=>{
   if (ev.target.closest('#toggleBagDrawer')) {
     PetUI.bagOpen = !PetUI.bagOpen;
@@ -3489,6 +3610,7 @@ $('#petOv').addEventListener('click', async ev=>{
       if (res.shopPurchased) {
         banners += '<div class="event-banner"><h4>🛍️ 購買成功！</h4><p>已為小寵物添購「<b>'+accIc(res.shopPurchased.icon,'inl')+' '+esc(res.shopPurchased.name)+'</b>」！</p></div>';
       }
+      if (res.candyWon) { banners += '<div class="event-banner" style="background:linear-gradient(135deg,#FFE066,#F2A497)"><h4>🍬 超幸運驚喜！獲得「實體糖果兌換券」！</h4><p>快請老師確認並兌換一顆糖果吧！</p></div>'; }
       if (res.treasureDrop) {
         banners += '<div class="event-banner"><h4>'+esc(res.treasureDrop.title)+'</h4><p>'+esc(res.treasureDrop.desc)+'</p><span class="event-reward-pill">已自動存入隨身背包 🎒</span></div>';
       }
