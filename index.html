@@ -3360,7 +3360,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
       '<div class="pet-name">領養你的專屬神祕蛋</div>'+
       '<div class="pet-sub">累積滿 <b>10 顆星星</b> 即可領養，保證孵化出<b>全班完全不重複</b>的專屬夥伴！</div>'+
       '<button type="button" class="btn green" data-pact="adopt" data-owner="'+ownerSeat+'" data-slot="0"'+(ok?'':' disabled')+'>'+
-      (ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button>+ gradHtml +</div>';
+      (ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button>+ gradHtml +'</div>';
   }
 
   if (pet.stage === 'egg') {
@@ -3455,7 +3455,7 @@ $('#releaseAgree').addEventListener('click', async ()=>{
   if (res && res.ok) {
    S.board.pets[ownerSeat].slots = res.slots;
    S.board.pets[ownerSeat].bag = res.bag;
-    PetUI.mySlotIdx = 0
+    PetUI.mySlotIdx = 0;
    S.lastJson = ''; saveLocalSnap(JSON.stringify(S.board)); renderLeft(); renderPetPark();
    $('#petEventBox').innerHTML = '<div class="event-banner" style="background:#EBF6FC"><h4>🕊️ 祝福「'+esc(res.releasedPet.speciesName)+' '+res.releasedPet.icon+'」展開大冒險！</h4><p>已收錄進畢業相簿，現在可用 10 顆星星領養下一顆新蛋囉！</p></div>';
   }
@@ -3546,8 +3546,7 @@ $('#petOv').addEventListener('click', async ev=>{
     return;
   }
 
-  const btn = ev.target.closest('[data-pact]');
-  if (!btn || PetUI.busy || !S.board) return;
+
 const relBtn = ev.target.closest('[data-openrelease]');
   if (relBtn) {
     if (PetUI.busy) return;
