@@ -1788,11 +1788,6 @@ async function gsCore(fn){
 
     if (!tx.committed) { if (cost > 0) await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
 /* 🍬 實體糖果券機率掉落（平均 15 次中 1 次 => 1/15） */
- let candyWon = false;
- if (action !== 'adopt' && Math.random() < (1 / 15)) {
- candyWon = true;
- }
-    /* 💎 尋寶系統（純物質掉落：寶石碎片、免費零食、漂流瓶） */
     let candyWon = (action !== 'adopt' && Math.random() < (1 / 15));
     const todayStr = getTodayTaipei();
     const isGoodMorningFirst = (action !== 'adopt' && actorBag.stats.dailyGoodMorningDate !== todayStr);
@@ -2318,7 +2313,7 @@ function openRank(){
       '<span class="rank-medal">'+(idx<3 && pts>0 ? medals[idx] : (idx+1))+'</span>'+
       '<span class="rank-name"><span>'+s.seat+' 號 '+esc(s.name)+'</span>'+titleHtml+'</span>'+
       '<span class="rank-sc">'+pts+' 分</span></div>';
-  }).join('') + '</div>';
+  }).join('') +  '</div>';
   $('#rankBody').innerHTML = h;
   $('#rankOv').classList.add('show');
 }
@@ -2966,9 +2961,6 @@ function getPetStageInfo(cares){
  if (c >= 25) {
  return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 最終階段！再照顧 '+(35-c)+' 次解鎖「放生」按鍵' };
  }
-  if (c >= 25) {
-    return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 終極技能：雙倍尋寶光環' };
-  }
   if (c >= 12) {
     return { lvClass: 'lv-teen', badge: '🌟 進階覺醒期', talent: '🍀 覺醒技能：高機率帶回寶石與零食' };
   }
@@ -3368,7 +3360,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
       '<div class="pet-name">領養你的專屬神祕蛋</div>'+
       '<div class="pet-sub">累積滿 <b>10 顆星星</b> 即可領養，保證孵化出<b>全班完全不重複</b>的專屬夥伴！</div>'+
       '<button type="button" class="btn green" data-pact="adopt" data-owner="'+ownerSeat+'" data-slot="0"'+(ok?'':' disabled')+'>'+
-      (ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button></div>';
+      (ok ? '✨ 花 10 顆星星領養蛋' : '還差 '+(10-myPts)+' 顆星星')+'</button>+ gradHtml +</div>';
   }
 
   if (pet.stage === 'egg') {
@@ -3420,7 +3412,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
     '<div class="pet-speech">'+esc(pet.lastSpeech || '今天也要一起加油喔！')+'</div>'+
     '<div class="pet-acts">'+actionButtonsHtml+'</div>'+
     (bagBtns ? '<div class="bag-feed-row">'+bagBtns+'</div>' : '')+
-    candyHtml + (cares >= 35 ? '<button type="button" class="release-btn" data-openrelease="'+ownerSeat+'" data-slot="'+slotIdx+'">🕊️ 放生</button>' : '') +
+    candyHtml + gradHtml + (cares >= 35 ? '<button type="button" class="release-btn" data-openrelease="'+ownerSeat+'" data-slot="'+slotIdx+'">🕊️ 放生</button>' : '') +
     '<button type="button" class="diary-btn" data-diaryowner="'+ownerSeat+'" data-diaryslot="'+slotIdx+'">📖 查看 '+esc(pet.speciesName)+' 的成長日記</button>'+
   '</div>';
 }
@@ -3463,16 +3455,14 @@ $('#releaseAgree').addEventListener('click', async ()=>{
   if (res && res.ok) {
    S.board.pets[ownerSeat].slots = res.slots;
    S.board.pets[ownerSeat].bag = res.bag;
+    PetUI.mySlotIdx = 0
    S.lastJson = ''; saveLocalSnap(JSON.stringify(S.board)); renderLeft(); renderPetPark();
    $('#petEventBox').innerHTML = '<div class="event-banner" style="background:#EBF6FC"><h4>🕊️ 祝福「'+esc(res.releasedPet.speciesName)+' '+res.releasedPet.icon+'」展開大冒險！</h4><p>已收錄進畢業相簿，現在可用 10 顆星星領養下一顆新蛋囉！</p></div>';
   }
  } catch(e) { handleErr(e); }
  releaseTarget = null; PetUI.busy = false;
 });
-document.addEventListener('click', ev=>{
- const relBtn = ev.target.closest('[data-openrelease]');
- if (relBtn) openReleaseModal(Number(relBtn.dataset.openrelease), Number(relBtn.dataset.slot));
-});
+
 $('#petOv').addEventListener('click', async ev=>{
   if (ev.target.closest('#toggleBagDrawer')) {
     PetUI.bagOpen = !PetUI.bagOpen;
@@ -3558,7 +3548,15 @@ $('#petOv').addEventListener('click', async ev=>{
 
   const btn = ev.target.closest('[data-pact]');
   if (!btn || PetUI.busy || !S.board) return;
+const relBtn = ev.target.closest('[data-openrelease]');
+  if (relBtn) {
+    if (PetUI.busy) return;
+    openReleaseModal(Number(relBtn.dataset.openrelease), Number(relBtn.dataset.slot));
+    return;
+  }
 
+  const btn = ev.target.closest('[data-pact]');
+  if (!btn || PetUI.busy || !S.board) return;
   const act = btn.dataset.pact;
   const ownerSeat = Number(btn.dataset.owner);
   const slotIdx = Number(btn.dataset.slot);
@@ -3578,10 +3576,13 @@ $('#petOv').addEventListener('click', async ev=>{
         if (!S.board.pets[PetUI.actorSeat]) S.board.pets[PetUI.actorSeat] = {};
         S.board.pets[PetUI.actorSeat].bag = res.actorBag;
       }
-      if (res.bag) {
-        if (!S.board.pets[PetUI.actorSeat]) S.board.pets[PetUI.actorSeat] = {};
-        S.board.pets[PetUI.actorSeat].bag = res.bag;
-      }
+    if (res.bag) {
+  if (!S.board.pets[ownerSeat]) S.board.pets[ownerSeat] = {};
+  S.board.pets[ownerSeat].bag = res.bag;
+}
+if (act === 'redeem_candy') {
+  toast('✅ 已核銷 1 張實體糖果券！');
+}
 
       if (res.carnivalJustUnlocked && !S.sandbox) {
         await loadPets();
