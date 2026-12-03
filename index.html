@@ -2920,6 +2920,7 @@ const PetUI = {
   streetPage: 0,
   achPage: 0,
   bagOpen: false,
+  carnivalBg: true, // 🎪 達成 50 顆星後預設開啟嘉年華背景，可隨時切回動物自己的家
   busy: false
 };
 
@@ -3010,7 +3011,8 @@ function habitatOf(pet, carnivalActive){
 
 function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
   const hatched = pet && pet.stage === 'pet';
-  const hab = habitatOf(pet, carnivalActive);
+  const showCarnival = carnivalActive && PetUI.carnivalBg;
+  const hab = habitatOf(pet, showCarnival);
   let items = '', snacks = '';
   if (hatched) {
     const owned = Array.isArray(pet.accessories) ? pet.accessories : [];
@@ -3021,8 +3023,11 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
     const sn = pet.snacks || {};
     snacks = [['snack_cake','🍰'],['snack_star','🍭']].filter(x => Number(sn[x[0]]) > 0).map(x => '<span class="room-snack">'+x[1]+'×'+Number(sn[x[0]])+'</span>').join('');
   }
+  const toggleBgBtn = carnivalActive
+    ? '<button type="button" id="toggleCarnivalBg" style="position:absolute;right:8px;top:'+(snacks?'34px':'6px')+';z-index:4;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:'+(showCarnival?'#FFF3C4':'#182C4E')+';color:'+(showCarnival?'var(--ink)':'#FFE066')+';font-size:12px;font-weight:700;box-shadow:1px 1px 0 var(--ink)" title="切換嘉年華慶典背景或動物原生環境">'+(showCarnival?'🏡 切回動物的家':'🎪 切回嘉年華')+'</button>'
+    : '';
   return '<div class="pet-room">'+hab.svg+'<span class="room-tag">'+hab.label+'</span>'+
-    (snacks ? '<div class="room-snacks">'+snacks+'</div>' : '')+avatarHtml+
+    (snacks ? '<div class="room-snacks">'+snacks+'</div>' : '')+toggleBgBtn+avatarHtml+
     (hatched ? '<div class="room-items">'+items+'</div>' : '')+'</div>';
 }
 
@@ -3196,7 +3201,7 @@ function renderPetPark(){
         const anyBagSnack = Object.keys(BAG_SNACKS_DEF).find(k => (bag.snacks[k] || 0) > 0);
         h += '<div class="street-item">'+
           '<div class="street-who">'+s.seat+' 號 '+esc(s.name)+titleBadge+'</div>'+
-          '<div class="street-room">'+habitatOf(p, cv.active).svg+'<div class="street-av">'+p.icon+wearHtml+'</div></div>'+
+          '<div class="street-room">'+habitatOf(p, cv.active && PetUI.carnivalBg).svg+'<div class="street-av">'+p.icon+wearHtml+'</div></div>'+
           '<div class="street-pet">'+esc(p.speciesName)+(mem?' · 友好 '+mem:'')+'</div>'+
           '<div class="street-btns">'+
             '<button type="button" data-pact="feed" data-owner="'+s.seat+'" data-slot="0"'+dis+'>🍎餵</button>'+
@@ -3537,9 +3542,10 @@ $('#releaseAgree').addEventListener('click', async ()=>{
 });
 
 $('#petOv').addEventListener('click', async ev=>{
-  if (ev.target.closest('#toggleBagDrawer')) {
-    PetUI.bagOpen = !PetUI.bagOpen;
+  if (ev.target.closest('#toggleCarnivalBg')) {
+    PetUI.carnivalBg = !PetUI.carnivalBg;
     renderPetPark();
+    toast(PetUI.carnivalBg ? '🎪 已切換為「全班寵物嘉年華」背景！' : '🏡 已切回「動物專屬原生環境」！');
     return;
   }
 
