@@ -2488,34 +2488,38 @@ function openLotto(seat, isReroll){
   const stu = b.students.find(s => s.seat === seat); if (!stu) return;
 
   const extraPlugins = Array.isArray(window.LOTTO_PLUGINS) ? window.LOTTO_PLUGINS : [];
-  const totalModes = 10 + extraPlugins.length;
+  const totalModes = 10 + extraPlugins.length; // 10款內建 + 全部外掛
 
   const prevModeKey = (b.date + '|' + seat);
   if (!S._lottoLastMode) S._lottoLastMode = {};
+  if (!S._lottoSeenSet) S._lottoSeenSet = {};
+  if (!S._lottoSeenSet[prevModeKey]) S._lottoSeenSet[prevModeKey] = new Set();
+
   const hasOpenedBefore = (S._lottoLastMode[prevModeKey] !== undefined);
+  const seen = S._lottoSeenSet[prevModeKey];
+
+  // 從「還沒看過的玩法（含內建 0~9 與外掛 10~）」中隨機挑一款
+  function pickUnseenMode() {
+    if (seen.size >= totalModes) seen.clear(); // 全部玩過一輪後重置
+    const pool = [];
+    for (let i = 0; i < totalModes; i++) {
+      if (!seen.has(i)) pool.push(i);
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    seen.add(chosen);
+    return chosen;
+  }
 
   if (isReroll || hasOpenedBefore) {
     if (getLottoRerollLeft(seat) > 0) {
       consumeLottoReroll(seat);
-      let nextPick;
-      if (S.sandbox && extraPlugins.length > 0) {
-        const curPluginIdx = S._lottoLastMode[prevModeKey] >= 10 ? (S._lottoLastMode[prevModeKey] - 10) : -1;
-        nextPick = 10 + ((curPluginIdx + 1) % extraPlugins.length);
-      } else {
-        nextPick = Math.floor(Math.random() * totalModes);
-        if (totalModes > 1 && nextPick === S._lottoLastMode[prevModeKey]) {
-          nextPick = (nextPick + 1) % totalModes;
-        }
-      }
-      S._lottoLastMode[prevModeKey] = nextPick;
+      S._lottoLastMode[prevModeKey] = pickUnseenMode();
     } else if (isReroll) {
       toast('今天已經換過 5 次玩法囉，請直接玩這局抽獎吧！');
       return;
     }
   } else {
-    S._lottoLastMode[prevModeKey] = (S.sandbox && extraPlugins.length > 0)
-      ? 10
-      : Math.floor(Math.random() * totalModes);
+    S._lottoLastMode[prevModeKey] = pickUnseenMode();
   }
 
   S.lottoSeat = seat;
