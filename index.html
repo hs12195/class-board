@@ -2669,7 +2669,8 @@ function finishLottoState(seat, res){
 }
 
 $('#tblWrap').addEventListener('click', ev=>{
-
+  const btn = ev.target.closest('[data-draw]');
+  if (!btn) return;
   const seat = +btn.dataset.draw;
   if (canDraw(seat)) openLotto(seat, false);
 });
@@ -3607,7 +3608,6 @@ $('#petOv').addEventListener('click', async ev=>{
   }
 
   
-  if (!btn || PetUI.busy || !S.board) return;
 const relBtn = ev.target.closest('[data-openrelease]');
   if (relBtn) {
     if (PetUI.busy) return;
@@ -3615,6 +3615,7 @@ const relBtn = ev.target.closest('[data-openrelease]');
     return;
   }
 
+  const btn = ev.target.closest('[data-pact]');
   if (!btn || PetUI.busy || !S.board) return;
   const act = btn.dataset.pact;
   const ownerSeat = Number(btn.dataset.owner);
