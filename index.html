@@ -2497,9 +2497,15 @@ function openLotto(seat, isReroll){
   if (isReroll || hasOpenedBefore) {
     if (getLottoRerollLeft(seat) > 0) {
       consumeLottoReroll(seat);
-      let nextPick = Math.floor(Math.random() * totalModes);
-      if (totalModes > 1 && nextPick === S._lottoLastMode[prevModeKey]) {
-        nextPick = (nextPick + 1) % totalModes;
+      let nextPick;
+      if (S.sandbox && extraPlugins.length > 0) {
+        const curPluginIdx = S._lottoLastMode[prevModeKey] >= 10 ? (S._lottoLastMode[prevModeKey] - 10) : -1;
+        nextPick = 10 + ((curPluginIdx + 1) % extraPlugins.length);
+      } else {
+        nextPick = Math.floor(Math.random() * totalModes);
+        if (totalModes > 1 && nextPick === S._lottoLastMode[prevModeKey]) {
+          nextPick = (nextPick + 1) % totalModes;
+        }
       }
       S._lottoLastMode[prevModeKey] = nextPick;
     } else if (isReroll) {
@@ -2507,7 +2513,9 @@ function openLotto(seat, isReroll){
       return;
     }
   } else {
-    S._lottoLastMode[prevModeKey] = Math.floor(Math.random() * totalModes);
+    S._lottoLastMode[prevModeKey] = (S.sandbox && extraPlugins.length > 0)
+      ? 10
+      : Math.floor(Math.random() * totalModes);
   }
 
   S.lottoSeat = seat;
