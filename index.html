@@ -2669,8 +2669,7 @@ function finishLottoState(seat, res){
 }
 
 $('#tblWrap').addEventListener('click', ev=>{
-  const btn = ev.target.closest('[data-draw]');
-  if (!btn || !S.board) return;
+
   const seat = +btn.dataset.draw;
   if (canDraw(seat)) openLotto(seat, false);
 });
