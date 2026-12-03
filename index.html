@@ -899,9 +899,9 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 <!-- ============ 老師後台 ============ -->
 <div id="admin">
   <div class="ad-wrap">
-   <header class="ad-head">
+  <header class="ad-head">
       <h2><svg aria-hidden="true"><use href="#i-board"/></svg>老師後台</h2>
-      <button class="btn" id="adPetLock" style="background:var(--card)">🔓 寵物樂園：開放中</button>
+      <button class="btn" id="adPetLock" style="background:var(--card);font-size:20px" title="點一下切換鎖定學生端寵物樂園">🔓</button>
       <button class="btn" id="adSandbox" style="background:#FFE066">🧪 模擬學生測試</button>
       <button class="btn" id="adExport" style="background:#FFE066">💾 匯出備份</button>
       <button class="btn sky" id="adSync">手動立即同步</button>
@@ -1270,13 +1270,15 @@ async function fbGetBoardData(date){
   const r = await Promise.all([
     fbGet('students'), fbGet('notice'), fbGet('scores'), fbGet('pointLogs'), fbGet('carry'), fbGet('pets'),
     fbGet('sourceOverrides/' + d), fbGet('homework/' + d), fbGet('tempItems/' + d),
-    fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d), fbGet('lotteryRevoke/' + d)
+    fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d), fbGet('lotteryRevoke/' + d),
+    fbGet('petLocked')
   ]);
   const srcOv = r[6], hwDate = r[7];
   const src = srcOv || stepSchool(d, -1);
   const hwSrc = (src === d) ? hwDate : await fbGet('homework/' + src);
   const raw = {
     students: r[0], notice: r[1], scores: r[2], pointLogs: r[3], carry: r[4], pets: r[5],
+    petLocked: !!r[13],
     sourceOverrides: {}, homework: {}, tempItems: {}, status: {}, lottery: {}, lotteryQuota: {}, lotteryRevoke: {}
   };
   if (srcOv) raw.sourceOverrides[d] = srcOv;
@@ -1425,6 +1427,7 @@ function buildBoardFromDb(rawDb, targetDate){
     students, lines, items, status, carry,
     lotteryToday, lotteryUsedCount, lotteryExtraQuota, lotteryRevoked,
     scoreTotal,
+    petLocked: !!(rawDb && rawDb.petLocked),
     pets: (rawDb && rawDb.pets) || {},
     pointLogs: pointLogsArr.slice(0, 20)
   };
@@ -2286,7 +2289,7 @@ function fitVertical(){
 window.addEventListener('resize', ()=>{ fitVertical(); });
 
 function renderAll(){
-  renderDate(); renderLeft(); renderRight();
+  renderDate(); renderLeft(); renderRight(); updatePetLockUI();
   if (S.adminOpen) adminRefresh();
 }
 
@@ -4197,23 +4200,37 @@ function closeAdmin(){
   S.lastJson = '';
   fetchBoard(true);
 }
-  function updatePetLockUI(){
+function updatePetLockUI(){
+  const locked = !!(S.board && S.board.petLocked);
   const adBtn = $('#adPetLock');
   const frontBtn = $('#petBtn');
   if (adBtn) {
-    adBtn.textContent = S.petLocked ? '🔒 寵物樂園：已鎖定' : '🔓 寵物樂園：開放中';
-    adBtn.style.background = S.petLocked ? 'var(--coral)' : 'var(--card)';
+    adBtn.textContent = locked ? '🔒' : '🔓';
+    adBtn.style.background = locked ? 'var(--coral)' : 'var(--card)';
   }
   if (frontBtn) {
-    frontBtn.textContent = S.petLocked ? '🔒 寵物樂園' : '🐾 寵物樂園';
-    frontBtn.style.background = S.petLocked ? '#EAE4D7' : 'var(--green)';
+    frontBtn.textContent = locked ? '🔒 寵物樂園' : '🐾 寵物樂園';
+    frontBtn.style.background = locked ? '#EAE4D7' : 'var(--green)';
   }
 }
 
-$('#adPetLock').addEventListener('click', ()=>{
-  S.petLocked = !S.petLocked;
+$('#petBtn').addEventListener('click', ()=>{
+  if (S.board && S.board.petLocked) {
+    toast('🔒 上課鎖定中，下課時間才能點喔！');
+    return;
+  }
+  openPetPark();
+});
+  $('#adPetLock').addEventListener('click', async ()=>{
+  if (!S.board) return;
+  const next = !S.board.petLocked;
+  S.board.petLocked = next;
   updatePetLockUI();
-  toast(S.petLocked ? '🔒 已鎖定「寵物樂園」，學生上課無法點開' : '🔓 已解鎖「寵物樂園」，下課時間開放互動');
+  try {
+    await fbPut('petLocked', next);
+    S.lastJson = '';
+    toast(next ? '🔒 已鎖定寵物樂園！學生端已同步上鎖' : '🔓 已解鎖寵物樂園！下課開放使用');
+  } catch(e) { handleErr(e); }
 });
 $('#adSandbox').addEventListener('click', enterSandboxMode);
 $('#adBack').addEventListener('click', closeAdmin);
