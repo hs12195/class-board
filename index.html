@@ -763,7 +763,6 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     <span class="sync"><i class="dot" id="dot"></i><span id="syncTxt">同步中…</span></span>
 <div class="fbar-acts">
       <button class="tbtn" id="timerBtn" style="background:var(--sky);font-weight:700">⏱️ 計時器</button>
-      <button class="tbtn" id="petLockBtn" style="background:var(--card);font-weight:700;font-size:18px;padding:6px 10px" title="點一下切換鎖定寵物樂園">🔓</button>
       <button class="tbtn" id="petBtn" style="background:var(--green);font-weight:700">🐾 寵物樂園</button>
       <button class="tbtn" style="background:var(--yellow);font-weight:700" title="開啟無線即時搶答系統" onclick="window.open('./buzzer.html','_blank','noopener')">🙋 舉手搶答</button>
       <button class="tbtn" id="fsBtn">⛶ 全螢幕</button>
@@ -3501,23 +3500,7 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
   '</div>';
 }
 
-$('#petLockBtn').addEventListener('click', ()=>{
-  S.petLocked = !S.petLocked;
-  const lockBtn = $('#petLockBtn');
-  const petBtn = $('#petBtn');
-  lockBtn.textContent = S.petLocked ? '🔒' : '🔓';
-  lockBtn.style.background = S.petLocked ? 'var(--coral)' : 'var(--card)';
-  petBtn.style.opacity = S.petLocked ? '0.65' : '1';
-  toast(S.petLocked ? '🔒 已鎖定寵物樂園' : '🔓 已解鎖寵物樂園');
-});
 
-$('#petBtn').addEventListener('click', ()=>{
-  if (S.petLocked) {
-    toast('🔒 上課鎖定中，下課時間才能點喔！');
-    return;
-  }
-  openPetPark();
-});
 $('#petClose').addEventListener('click', ()=>$('#petOv').classList.remove('show'));
 $('#petActorSel').addEventListener('change', e=>{
   PetUI.actorSeat = Number(e.target.value);
