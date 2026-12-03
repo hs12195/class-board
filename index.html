@@ -898,8 +898,9 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 <!-- ============ 老師後台 ============ -->
 <div id="admin">
   <div class="ad-wrap">
-    <header class="ad-head">
+   <header class="ad-head">
       <h2><svg aria-hidden="true"><use href="#i-board"/></svg>老師後台</h2>
+      <button class="btn" id="adPetLock" style="background:var(--card)">🔓 寵物樂園：開放中</button>
       <button class="btn" id="adSandbox" style="background:#FFE066">🧪 模擬學生測試</button>
       <button class="btn" id="adExport" style="background:#FFE066">💾 匯出備份</button>
       <button class="btn sky" id="adSync">手動立即同步</button>
@@ -1161,7 +1162,8 @@ const S = {
   week:null, draft:{}, dirty:{},
   sel:null, mode:'done', tempOpen:false, delArm:false, resetArm:false,
   lottoSeat:null, lottoBusy:false, lottoMode:0, lottoRerolls:{},
-  ptSeats:new Set(), ptReason:'發表踴躍',
+ ptSeats:new Set(), ptReason:'發表踴躍',
+  petLocked:false,
   sandbox:false, sandboxBoard:null, sandboxBackup:null,
   pending:0, writeSeq:0, lastWrite:0, queue:Promise.resolve(), fetching:false, online:true,
   batchBuffer:{}, batchTimer:null
@@ -3495,7 +3497,13 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
   '</div>';
 }
 
-$('#petBtn').addEventListener('click', ()=>openPetPark());
+$('#petBtn').addEventListener('click', ()=>{
+  if (S.petLocked) {
+    toast('🔒 上課鎖定中，下課時間才能點喔！');
+    return;
+  }
+  openPetPark();
+});
 $('#petClose').addEventListener('click', ()=>$('#petOv').classList.remove('show'));
 $('#petActorSel').addEventListener('change', e=>{
   PetUI.actorSeat = Number(e.target.value);
@@ -4178,6 +4186,24 @@ function closeAdmin(){
   S.lastJson = '';
   fetchBoard(true);
 }
+  function updatePetLockUI(){
+  const adBtn = $('#adPetLock');
+  const frontBtn = $('#petBtn');
+  if (adBtn) {
+    adBtn.textContent = S.petLocked ? '🔒 寵物樂園：已鎖定' : '🔓 寵物樂園：開放中';
+    adBtn.style.background = S.petLocked ? 'var(--coral)' : 'var(--card)';
+  }
+  if (frontBtn) {
+    frontBtn.textContent = S.petLocked ? '🔒 寵物樂園' : '🐾 寵物樂園';
+    frontBtn.style.background = S.petLocked ? '#EAE4D7' : 'var(--green)';
+  }
+}
+
+$('#adPetLock').addEventListener('click', ()=>{
+  S.petLocked = !S.petLocked;
+  updatePetLockUI();
+  toast(S.petLocked ? '🔒 已鎖定「寵物樂園」，學生上課無法點開' : '🔓 已解鎖「寵物樂園」，下課時間開放互動');
+});
 $('#adSandbox').addEventListener('click', enterSandboxMode);
 $('#adBack').addEventListener('click', closeAdmin);
 $('#adSync').addEventListener('click', ()=>{ S.lastJson=''; fetchBoard(true); toast('正在與 Firebase 同步…'); });
