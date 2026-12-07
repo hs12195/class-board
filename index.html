@@ -1162,7 +1162,7 @@ const S = {
   week:null, draft:{}, dirty:{},
   sel:null, mode:'done', tempOpen:false, delArm:false, resetArm:false,
   lottoSeat:null, lottoBusy:false, lottoMode:0, lottoRerolls:{},
- ptSeats:new Set(), ptReason:'發表踴躍',
+ ptSeats:new Set(), ptReason:'發表踴躍', petPtSeats:new Set(), petPtReason:'寵物表現獎勵',
   petLocked:false,
   sandbox:false, sandboxBoard:null, sandboxBackup:null,
   pending:0, writeSeq:0, lastWrite:0, queue:Promise.resolve(), fetching:false, online:true,
@@ -1187,7 +1187,7 @@ function sbEnsure(){
   SB.src = b;
   SB.db = {
     students: JSON.parse(JSON.stringify(b.students || [])),
-    scores: Object.assign({}, b.scoreTotal || {}),
+    scores: Object.assign({}, b.scoreTotal || {}), petStars: Object.assign({}, b.petStarTotal || {}),
     pets: JSON.parse(JSON.stringify(b.pets || {})),
     pointLogs: [], notice: b.notice || '', lotteryQuota: {}, lotteryRevoke: {}
   };
@@ -1213,7 +1213,7 @@ function sbSet(path, val){
 function sbSync(){
   const sb = S.sandboxBoard; if (!sb || !SB.db) return;
   const sc = SB.db.scores || {};
-  (sb.students || []).forEach(s => { sb.scoreTotal[s.seat] = Number(sc[s.seat] || 0); });
+  const ps = SB.db.petStars || {}; (sb.students || []).forEach(s => { sb.scoreTotal[s.seat] = Number(sc[s.seat] || 0); sb.petStarTotal[s.seat] = Number(ps[s.seat] || 0); });
   sb.pets = SB.db.pets || {};
   sb.lotteryExtraQuota = Object.assign({}, (SB.db.lotteryQuota && SB.db.lotteryQuota[getTodayTaipei()]) || {});
   sb.lotteryRevoked = Object.assign({}, (SB.db.lotteryRevoke && SB.db.lotteryRevoke[getTodayTaipei()]) || {});
@@ -1223,10 +1223,10 @@ function sbSync(){
 
 async function spendStars(seat, cost){
   if (cost <= 0) return;
-  const tx = await fbTxn('scores/' + seat, cur => { const n = Number(cur) || 0; return n >= cost ? n - cost : undefined; });
-  if (!tx.committed) throw new Error('星星積分不足 ' + cost + ' 分，快去完成作業抽獎集點吧！');
+  const tx = await fbTxn('petStars/' + seat, cur => { const n = Number(cur) || 0; return n >= cost ? n - cost : undefined; });
+  if (!tx.committed) throw new Error('寵物星星不足 ' + cost + ' 顆，快去完成作業抽獎集星吧！');
 }
-async function refundStars(seat, cost){ if (cost > 0) { try { await fbPut('scores/' + seat, SV_INC(cost)); } catch(e){} } }
+async function refundStars(seat, cost){ if (cost > 0) { try { await fbPut('petStars/' + seat, SV_INC(cost)); } catch(e){} } }
 
 async function fbGetAll(){
   const res = await fetch(dbBaseUrl() + '/boardData.json');
@@ -1270,14 +1270,14 @@ async function fbGetBoardData(date){
     fbGet('students'), fbGet('notice'), fbGet('scores'), fbGet('pointLogs'), fbGet('carry'), fbGet('pets'),
     fbGet('sourceOverrides/' + d), fbGet('homework/' + d), fbGet('tempItems/' + d),
     fbGet('status/' + d), fbGet('lottery/' + d), fbGet('lotteryQuota/' + d), fbGet('lotteryRevoke/' + d),
-    fbGet('petLocked')
+    fbGet('petLocked'), fbGet('petStars')
   ]);
   const srcOv = r[6], hwDate = r[7];
   const src = srcOv || stepSchool(d, -1);
   const hwSrc = (src === d) ? hwDate : await fbGet('homework/' + src);
   const raw = {
     students: r[0], notice: r[1], scores: r[2], pointLogs: r[3], carry: r[4], pets: r[5],
-    petLocked: !!r[13],
+    petLocked: !!r[13], petStars: r[14],
     sourceOverrides: {}, homework: {}, tempItems: {}, status: {}, lottery: {}, lotteryQuota: {}, lotteryRevoke: {}
   };
   if (srcOv) raw.sourceOverrides[d] = srcOv;
@@ -1347,6 +1347,7 @@ function buildBoardFromDb(rawDb, targetDate){
   const lotteryMap = (rawDb && rawDb.lottery) || {};
   const lotteryQuotaMap = (rawDb && rawDb.lotteryQuota) || {};
   const scoresMap = (rawDb && rawDb.scores) || {};
+  const petStarsMap = (rawDb && rawDb.petStars) || {};
   const pointLogsArr = Array.isArray(rawDb && rawDb.pointLogs) ? rawDb.pointLogs : [];
 
   const dayLinesRaw = Array.isArray(homeworkMap[date]) ? homeworkMap[date] : [];
@@ -1416,8 +1417,10 @@ function buildBoardFromDb(rawDb, targetDate){
   Object.keys(todayRevoke).forEach(seat => { lotteryRevoked[seat] = Number(todayRevoke[seat] || 0); });
 
   const scoreTotal = {};
+  const petStarTotal = {};
   students.forEach(s => {
     scoreTotal[s.seat] = Number(scoresMap[s.seat] || 0);
+    petStarTotal[s.seat] = Number(petStarsMap[s.seat] || 0);
   });
 
   return {
@@ -1425,7 +1428,7 @@ function buildBoardFromDb(rawDb, targetDate){
     notice: String((rawDb && rawDb.notice) || ''),
     students, lines, items, status, carry,
     lotteryToday, lotteryUsedCount, lotteryExtraQuota, lotteryRevoked,
-    scoreTotal,
+    scoreTotal, petStarTotal,
     petLocked: !!(rawDb && rawDb.petLocked),
     pets: (rawDb && rawDb.pets) || {},
     pointLogs: pointLogsArr.slice(0, 20)
@@ -1450,9 +1453,10 @@ async function gsCore(fn){
       const pts = Math.floor(Math.random() * 3) + 1;
       sb.lotteryToday[seat] = (sb.lotteryToday[seat] || 0) + pts;
       sb.lotteryUsedCount[seat] = (sb.lotteryUsedCount[seat] || 0) + 1;
-      sb.scoreTotal[seat] = (sb.scoreTotal[seat] || 0) + pts;
-      sbEnsure(); sbSet('scores/' + seat, sb.scoreTotal[seat]);
-      return { ok: true, points: pts, todayTotal: sb.lotteryToday[seat], usedCount: sb.lotteryUsedCount[seat], total: sb.scoreTotal[seat] };
+      if (!sb.petStarTotal) sb.petStarTotal = {};
+      sb.petStarTotal[seat] = (sb.petStarTotal[seat] || 0) + pts;
+      sbEnsure(); sbSet('petStars/' + seat, sb.petStarTotal[seat]);
+      return { ok: true, points: pts, todayTotal: sb.lotteryToday[seat], usedCount: sb.lotteryUsedCount[seat], total: sb.petStarTotal[seat] };
     }
   }
 
@@ -1468,7 +1472,7 @@ async function gsCore(fn){
     const owner = stus.find(s => s.seat === ownerSeat);
     if (!actor || !owner) throw new Error('找不到學生資料');
 
-    const curScore = Number(await fbGet('scores/' + actorSeat)) || 0;
+    const curScore = Number(await fbGet('petStars/' + actorSeat)) || 0;
     const allPets = (await fbGet('pets')) || {};
     const prevCarnival = computeCarnivalProgress(allPets);
 
@@ -1655,7 +1659,7 @@ async function gsCore(fn){
         ts: Date.now()
       }].concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
 
-      const newScore = Number(await fbGet('scores/' + actorSeat)) || 0;
+      const newScore = Number(await fbGet('petStars/' + actorSeat)) || 0;
       return {
         ok: true,
         newScore,
@@ -1977,7 +1981,7 @@ async function gsCore(fn){
       await fbTxn('pointLogs', old => [{ seat: actorSeat, name: actor.name, delta: -cost, reason: reasonTxt, ts: Date.now() }].concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
     }
 
-    const newScore = Number(await fbGet('scores/' + actorSeat)) || 0;
+    const newScore = Number(await fbGet('petStars/' + actorSeat)) || 0;
     const latestOwnerRec = S.sandbox ? sbGet('pets/' + ownerSeat) : await fbGet('pets/' + ownerSeat);
     const latestOwnerSlots = latestOwnerRec && latestOwnerRec.slots ? (Array.isArray(latestOwnerRec.slots) ? latestOwnerRec.slots : Object.values(latestOwnerRec.slots)) : tx.value.slots;
 
@@ -2054,8 +2058,8 @@ async function gsCore(fn){
       return { points: Number((rec && rec.points) || 0) + pts, count: used + 1 };
     });
     if (!tx.committed) throw new Error('今天的抽獎機會已經用完囉！');
-    await fbPut('scores/' + seat, SV_INC(pts));
-    const total = Number(await fbGet('scores/' + seat)) || 0;
+    await fbPut('petStars/' + seat, SV_INC(pts));
+    const total = Number(await fbGet('petStars/' + seat)) || 0;
     return { ok: true, points: pts, todayTotal: tx.value.points, usedCount: tx.value.count, total: total };
   }
 
@@ -2096,15 +2100,28 @@ async function gsCore(fn){
     const newLogs = [];
     seats.forEach(seat => {
       const stu = stus.find(x => x.seat === seat);
-      newLogs.push({ seat: Number(seat), name: stu ? stu.name : '', delta, reason, ts: Date.now() });
+      newLogs.push({ seat: Number(seat), name: stu ? stu.name : '', delta, reason: '🏅[黑板] ' + reason, ts: Date.now() });
     });
     await Promise.all(seats.map(seat => fbTxn('scores/' + seat, cur => (Number(cur) || 0) + delta)));
     await fbTxn('pointLogs', old => newLogs.concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
     return { ok: true };
   }
 
+  if (fn === 'addPetStars') {
+    const seats = args[0] || [], delta = Number(args[1] || 0), reason = String(args[2] || '');
+    const stus = getStudentsList({ students: await fbGet('students') });
+    const newLogs = [];
+    seats.forEach(seat => {
+      const stu = stus.find(x => x.seat === seat);
+      newLogs.push({ seat: Number(seat), name: stu ? stu.name : '', delta, reason: '⭐[寵物星] ' + reason, ts: Date.now() });
+    });
+    await Promise.all(seats.map(seat => fbTxn('petStars/' + seat, cur => (Number(cur) || 0) + delta)));
+    await fbTxn('pointLogs', old => newLogs.concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
+    return { ok: true };
+  }
+
   if (fn === 'resetAllScores') {
-    await Promise.all([fbPut('scores', null), fbPut('lottery', null), fbPut('lotteryQuota', null), fbPut('lotteryRevoke', null), fbPut('pointLogs', null)]);
+    await Promise.all([fbPut('scores', null), fbPut('petStars', null), fbPut('lottery', null), fbPut('lotteryQuota', null), fbPut('lotteryRevoke', null), fbPut('pointLogs', null)]);
     return { ok: true };
   }
 
@@ -2238,8 +2255,8 @@ function renderLeft(){
       if (eligible) {
         h += '<button class="nm nm-btn'+odd+'" data-draw="'+s.seat+'" aria-label="'+s.seat+'號 '+esc(s.name)+' 點擊抽星星獎勵"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'<svg class="star-ic" aria-hidden="true"><use href="#i-star"/></svg></button>';
       } else if (drew) {
-        const tot = (b.scoreTotal && b.scoreTotal[s.seat] != null) ? b.scoreTotal[s.seat] : drew;
-        h += '<div class="nm'+odd+'" title="今日已抽 +'+drew+' 分（總積分 '+tot+' 分）"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'<span class="star-done">⭐+'+drew+'</span></div>';
+        const tot = (b.petStarTotal && b.petStarTotal[s.seat] != null) ? b.petStarTotal[s.seat] : drew;
+        h += '<div class="nm'+odd+'" title="今日已抽 +'+drew+' 顆寵物星（寵物星餘額 '+tot+' 顆）"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'<span class="star-done">⭐+'+drew+'</span></div>';
       } else {
         h += '<div class="nm'+odd+'"><b class="no">'+s.seat+'</b><span class="sname">'+esc(s.name)+'</span>'+petTag+'</div>';
       }
@@ -2679,8 +2696,8 @@ function finishLottoState(seat, res){
   saveLocalSnap(JSON.stringify(S.board));
   renderLeft();
   updateRerollBtn(seat, true);
-  $('#lottoMsg').innerHTML = (res.already ? '今天的抽獎機會已經用完囉！' : '🎉 恭喜獲得 <b>+'+res.points+' 分</b>！') +
-    '<br>目前總積分：<b>'+res.total+' 分</b>';
+  $('#lottoMsg').innerHTML = (res.already ? '今天的抽獎機會已經用完囉！' : '🎉 恭喜獲得 <b>+'+res.points+' 顆寵物星星</b>！') +
+    '<br>目前可用寵物星星：<b>'+res.total+' 顆</b>';
   $('#lottoClose').style.display = '';
   $('#lottoClose').textContent = '太棒了！';
 }
@@ -3129,7 +3146,7 @@ function renderCornerBadges(bag, cv){
 function renderPetPark(){
   const b = S.board; if (!b) return;
   const actor = PetUI.actorSeat;
-  const myPts = (b.scoreTotal && Number(b.scoreTotal[actor])) || 0;
+  const myPts = (b.petStarTotal && Number(b.petStarTotal[actor])) || 0;
   const bag = getActorBag(actor);
   const cv = computeCarnivalProgress(b.pets);
 
@@ -3648,8 +3665,8 @@ const relBtn = ev.target.closest('[data-openrelease]');
   try {
     const res = await gs('petAction', PetUI.actorSeat, ownerSeat, slotIdx, act);
     if (res && res.ok) {
-      if (!S.board.scoreTotal) S.board.scoreTotal = {};
-      S.board.scoreTotal[PetUI.actorSeat] = res.newScore;
+      if (!S.board.petStarTotal) S.board.petStarTotal = {};
+      S.board.petStarTotal[PetUI.actorSeat] = res.newScore;
       if (!S.board.pets) S.board.pets = {};
       if (!S.board.pets[ownerSeat]) S.board.pets[ownerSeat] = {};
       S.board.pets[ownerSeat].slots = res.slots;
@@ -4033,7 +4050,11 @@ function createSampleSandboxBoard(){
   status[skey(items[1], s2)] = 'correction';
 
   const scoreTotal = {};
-  stus.forEach((s, idx) => { scoreTotal[s.seat] = idx === 0 ? 15 : (idx === 1 ? 8 : 5); });
+  const petStarTotal = {};
+  stus.forEach((s, idx) => {
+    scoreTotal[s.seat] = idx === 0 ? 15 : (idx === 1 ? 8 : 5);
+    petStarTotal[s.seat] = idx === 0 ? 12 : (idx === 1 ? 6 : 4);
+  });
 
   const sampleBag1 = emptyBag();
   sampleBag1.gems = { ruby: 2, sapphire: 2, emerald: 1, prism: 1 };
@@ -4052,7 +4073,7 @@ function createSampleSandboxBoard(){
     ],
     items, status, carry: [],
     lotteryToday: {}, lotteryUsedCount: {}, lotteryExtraQuota: {},
-    scoreTotal,
+    scoreTotal, petStarTotal,
     pets: {
       [s1]: {
         slots: [
@@ -4127,6 +4148,8 @@ $('#sbGivePts').addEventListener('click', ()=>{
   if (!S.sandbox || !S.board) return;
   S.board.students.forEach(s => {
     S.board.scoreTotal[s.seat] = (S.board.scoreTotal[s.seat] || 0) + 30;
+    if (!S.board.petStarTotal) S.board.petStarTotal = {};
+    S.board.petStarTotal[s.seat] = (S.board.petStarTotal[s.seat] || 0) + 30;
     if (!S.board.pets[s.seat]) S.board.pets[s.seat] = { slots: [], bag: emptyBag() };
     const bag = normBag(S.board.pets[s.seat].bag);
     bag.gems.ruby += 3;
@@ -4538,10 +4561,11 @@ function renderPointsTab(){
   const b = S.board;
   if (!b) { $('#adBody').innerHTML = '<div class="card">資料載入中…</div>'; return; }
   const sc = b.scoreTotal || {};
+  const psc = b.petStarTotal || {};
   const petsMap = b.pets || {};
 
-  let h = '<div class="card"><h3>⭐ 補發／給予今日抽獎機會</h3>'+
-    '<p class="note">若學生原本沒達成全交條件，但後來補齊或表現優良，可點名字給他 1 次今日星星抽獎（前台名字旁會立刻亮起星星）。</p>'+
+  let h = '<div class="card"><h3>🎰 單獨加扣「今日抽獎機會」</h3>'+
+    '<p class="note">抽獎獲得的獎勵會直接入帳到「寵物星星」（不影響黑板期末禮物分數）。可針對個別學生單獨 <b>＋1 次</b> 或 <b>－1 次</b>（剩餘次數為 0 時前台星星自動熄滅）。</p>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">'+
       '<button type="button" class="btn green" id="grantAllLotto">🎁 全班每人＋1 次今日抽獎</button>'+
       '<button type="button" class="btn plain" id="revokeOneAll">收回全班各 1 次未抽</button>'+
@@ -4552,15 +4576,44 @@ function renderPointsTab(){
     const used = (b.lotteryUsedCount && Number(b.lotteryUsedCount[s.seat])) || 0;
     const allowed = drawAllowance(b, s.seat);
     const remain = Math.max(0, allowed - used);
-    h += '<button type="button" class="seatbtn" data-grant="'+s.seat+'">'+
-      '<span class="ic" style="font-size:28px">'+(remain>0?'⭐':'➕')+'</span>'+
-      '<span><b class="nmn">'+s.seat+' '+esc(s.name)+'</b>'+
-      '<span class="lbl">已抽 '+used+' 次 · 剩 '+remain+' 次</span></span></button>';
+    h += '<div class="seatbtn" style="flex-direction:column;align-items:stretch;gap:6px;cursor:default">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span style="font-size:24px">'+(remain>0?'⭐':'🎰')+'</span>'+
+        '<span><b class="nmn">'+s.seat+' '+esc(s.name)+'</b><span class="lbl">已抽 '+used+' 次 · <b>剩 '+remain+' 次</b></span></span>'+
+      '</div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button type="button" class="btn sm green grow" data-grant="'+s.seat+'">＋1 次</button>'+
+        '<button type="button" class="btn sm coral grow" data-revoke-one="'+s.seat+'"'+(remain<=0?' disabled':'')+'>－1 次</button>'+
+      '</div>'+
+    '</div>';
   });
   h += '</div></div>';
 
-  h += '<div class="card"><h3>🏅 平常表現直接加分／扣分</h3>'+
-    '<p class="note">1. 點選學生（可複選） → 2. 填寫理由 → 3. 按下分數按鈕即可即時加減分。</p>'+
+  h += '<div class="card" style="background:#F7FCF4"><h3>🐾 單獨加扣「寵物樂園星星」（領養蛋、互動、買配件專用）</h3>'+
+    '<p class="note">此區只調整學生在「寵物樂園」裡可用的星星數量，<b>完全不會更動黑板期末禮物分數</b>。1. 點選學生（可複選） → 2. 按下增減星星按鈕。</p>'+
+    '<div class="seats" style="margin-bottom:12px">';
+  b.students.forEach(s=>{
+    const picked = S.petPtSeats.has(s.seat);
+    const stars = psc[s.seat] || 0;
+    const stColor = stars < 0 ? 'var(--red)' : '#2B6E1F';
+    h += '<button type="button" class="seatbtn'+(picked?' picked':'')+'" data-petptseat="'+s.seat+'">'+
+      '<span class="ic" style="font-size:21px;font-weight:700;color:'+stColor+'">⭐'+stars+'</span>'+
+      '<span><b class="nmn">'+s.seat+' '+esc(s.name)+'</b><span class="lbl">'+(picked?'✓ 已選取':'點擊選取')+'</span></span></button>';
+  });
+  h += '</div>'+
+    '<div class="row2" style="flex-wrap:wrap">'+
+      '<input class="in grow" id="petPtReasonIn" placeholder="寵物星星調整事由（例如：表現優良獎勵、亂按扣星）" value="'+esc(S.petPtReason)+'">'+
+      '<button type="button" class="btn green" data-petdelta="1">＋1 星</button>'+
+      '<button type="button" class="btn green" data-petdelta="3">＋3 星</button>'+
+      '<button type="button" class="btn green" data-petdelta="10">＋10 星</button>'+
+      '<button type="button" class="btn coral" data-petdelta="-1">－1 星</button>'+
+      '<button type="button" class="btn coral" data-petdelta="-3">－3 星</button>'+
+    '</div>'+
+    '<div class="row2"><button type="button" class="btn plain sm" id="petPtClearSel">取消全選</button></div>'+
+  '</div>';
+
+  h += '<div class="card"><h3>🏅 黑板期末禮物分數（平常表現直接加分／扣分）</h3>'+
+    '<p class="note">專供實體黑板兌換期末禮物使用，與寵物星星完全分開。1. 點選學生（可複選） → 2. 填寫理由 → 3. 按下分數按鈕。</p>'+
     '<div class="seats" style="margin-bottom:12px">';
   b.students.forEach(s=>{
     const picked = S.ptSeats.has(s.seat);
@@ -4583,14 +4636,14 @@ function renderPointsTab(){
   '</div>';
 
   const logs = b.pointLogs || [];
-  h += '<div class="card"><h3>📜 最近加扣分紀錄</h3>';
-  if (!logs.length) h += '<p class="sub">目前尚無加扣分紀錄</p>';
-  else h += logs.slice(0, 12).map(l =>
+  h += '<div class="card"><h3>📜 最近加減紀錄（黑板分數＆寵物星星）</h3>';
+  if (!logs.length) h += '<p class="sub">目前尚無加扣紀錄</p>';
+  else h += logs.slice(0, 15).map(l =>
     '<div style="padding:6px 0;border-bottom:1px dashed rgba(var(--inkrgb),.25);font-size:16px">'+
-    '<b>'+l.seat+'號 '+esc(l.name)+'</b> '+(l.delta>0?'<span style="color:var(--tickgreen);font-weight:700">+'+l.delta+'</span>':'<span style="color:var(--red);font-weight:700">'+l.delta+'</span>')+' 分（'+esc(l.reason)+'）</div>'
+    '<b>'+l.seat+'號 '+esc(l.name)+'</b> '+(l.delta>0?'<span style="color:var(--tickgreen);font-weight:700">+'+l.delta+'</span>':'<span style="color:var(--red);font-weight:700">'+l.delta+'</span>')+'（'+esc(l.reason)+'）</div>'
   ).join('');
   h += '<div class="row2" style="margin-top:14px"><button type="button" class="btn coral" id="resetScoresBtn">'+
-    (S.resetArm ? '⚠️ 再按一次確認「歸零全班總積分」' : '學期重置：歸零全班積分')+'</button></div></div>';
+    (S.resetArm ? '⚠️ 再按一次確認「歸零全班黑板分數與寵物星星」' : '學期重置：歸零全班分數與星星')+'</button></div></div>';
 
   const cv = computeCarnivalProgress(petsMap);
   h += '<div class="card" style="background:#FFFDF5"><h3>🐾 班級寵物樂園總覽（全班物種不重複）</h3>'+
@@ -4613,6 +4666,7 @@ function renderPointsTab(){
 
 $('#adBody').addEventListener('input', e=>{
   if (e.target.id === 'ptReasonIn') S.ptReason = e.target.value;
+  if (e.target.id === 'petPtReasonIn') S.petPtReason = e.target.value;
 });
 
 $('#adBody').addEventListener('click', async e=>{
@@ -4662,9 +4716,56 @@ $('#adBody').addEventListener('click', async e=>{
         S.board.lotteryExtraQuota[seat] = (S.board.lotteryExtraQuota[seat] || 0) + 1;
         S.lastJson = '';
         renderAll();
-        toast('已給予 ' + seat + '號 ' + res.name + ' 1 次抽獎機會！');
+        toast('已給予 ' + seat + '號 ' + res.name + ' ＋1 次抽獎機會！');
       }
     } catch(err) { handleErr(err); }
+    return;
+  }
+
+  const rOneBtn = e.target.closest('[data-revoke-one]');
+  if (rOneBtn) {
+    const seat = +rOneBtn.dataset.revokeOne;
+    rOneBtn.disabled = true;
+    try {
+      const res = await gs('revokeLottery', seat, 'one');
+      if (res && res.ok) {
+        if (!S.board.lotteryRevoked) S.board.lotteryRevoked = {};
+        S.board.lotteryRevoked[seat] = (S.board.lotteryRevoked[seat] || 0) + (res.total || 0);
+        S.lastJson = '';
+        renderAll();
+        toast('已收回 ' + seat + '號 1 次未抽機會！');
+      }
+    } catch(err) { handleErr(err); }
+    return;
+  }
+
+  const ppBtn = e.target.closest('[data-petptseat]');
+  if (ppBtn) {
+    const seat = +ppBtn.dataset.petptseat;
+    if (S.petPtSeats.has(seat)) S.petPtSeats.delete(seat); else S.petPtSeats.add(seat);
+    renderPointsTab();
+    return;
+  }
+
+  if (e.target.id === 'petPtClearSel') { S.petPtSeats.clear(); renderPointsTab(); return; }
+
+  const pdBtn = e.target.closest('[data-petdelta]');
+  if (pdBtn) {
+    const seats = [...S.petPtSeats];
+    if (!seats.length) { toast('請先在「寵物樂園星星」區點選至少一位學生！'); return; }
+    const delta = +pdBtn.dataset.petdelta;
+    const reason = (S.petPtReason || '').trim() || (delta > 0 ? '寵物表現獎勵' : '寵物星星調整');
+    pdBtn.disabled = true;
+    try {
+      await gs('addPetStars', seats, delta, reason);
+      if (!S.board.petStarTotal) S.board.petStarTotal = {};
+      seats.forEach(s => { S.board.petStarTotal[s] = (S.board.petStarTotal[s] || 0) + delta; });
+      S.petPtSeats.clear();
+      S.lastJson = '';
+      renderAll();
+      toast('已完成 ' + seats.length + ' 位學生的寵物星星調整（' + (delta>0?'+':'') + delta + ' 星）');
+    } catch(err) { handleErr(err); }
+    pdBtn.disabled = false;
     return;
   }
 
@@ -4703,7 +4804,7 @@ $('#adBody').addEventListener('click', async e=>{
     S.resetArm = false;
     try {
       await gs('resetAllScores');
-      S.board.scoreTotal = {}; S.board.lotteryToday = {}; S.board.lotteryUsedCount = {}; S.board.lotteryExtraQuota = {}; S.board.lotteryRevoked = {}; S.board.pointLogs = [];
+      S.board.scoreTotal = {}; S.board.petStarTotal = {}; S.board.lotteryToday = {}; S.board.lotteryUsedCount = {}; S.board.lotteryExtraQuota = {}; S.board.lotteryRevoked = {}; S.board.pointLogs = [];
       S.lastJson = '';
       renderAll();
       toast('已歸零全班積分');
