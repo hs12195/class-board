@@ -2098,7 +2098,7 @@ async function gsCore(fn){
       const stu = stus.find(x => x.seat === seat);
       newLogs.push({ seat: Number(seat), name: stu ? stu.name : '', delta, reason, ts: Date.now() });
     });
-    await Promise.all(seats.map(seat => fbTxn('scores/' + seat, cur => Math.max(0, (Number(cur) || 0) + delta))));
+    await Promise.all(seats.map(seat => fbTxn('scores/' + seat, cur => (Number(cur) || 0) + delta)));
     await fbTxn('pointLogs', old => newLogs.concat(Array.isArray(old) ? old.filter(Boolean) : []).slice(0, 30));
     return { ok: true };
   }
@@ -3500,7 +3500,6 @@ const gradHtml = (bag && bag.graduatedPets && bag.graduatedPets.length > 0) ? '<
   '</div>';
 }
 
-
 $('#petClose').addEventListener('click', ()=>$('#petOv').classList.remove('show'));
 $('#petActorSel').addEventListener('change', e=>{
   PetUI.actorSeat = Number(e.target.value);
@@ -3928,7 +3927,6 @@ function showPickWinner(stu){
     '</div>';
   $('#pickMsg').innerHTML = '🎉 恭喜 <b>'+stu.seat+' 號 '+esc(stu.name)+'</b> 中選！（剩餘 '+Pick.pool.length+' 人未抽）';
   $('#pickActions').innerHTML =
-    '<button type="button" class="btn" id="pickBonusStar" style="background:var(--yellow)">⭐ 加 1 分鼓勵</button>'+
     '<button type="button" class="btn green grow" id="pickNextOne">繼續抽下一位 ➔</button>'+
     '<button type="button" class="btn plain" id="pickClose">關閉</button>';
 }
@@ -3958,18 +3956,6 @@ $('#pickOv').addEventListener('click', async ev=>{
   }
   if (ev.target.closest('#pickSwitchMode') || ev.target.closest('#pickNextOne')) {
     renderPickModal();
-    return;
-  }
-  if (ev.target.closest('#pickBonusStar') && Pick.lastWinner) {
-    const stu = Pick.lastWinner;
-    const btn = $('#pickBonusStar');
-    btn.disabled = true;
-    btn.textContent = '⭐ 已加 1 分！';
-    if (S.board && S.board.scoreTotal) {
-      S.board.scoreTotal[stu.seat] = (S.board.scoreTotal[stu.seat] || 0) + 1;
-    }
-    await enqueue('addPoints', [[stu.seat], 1, '🎲 課堂抽籤回答表現優良']);
-    toast('已幫 ' + stu.seat + ' 號 ' + stu.name + ' 加 1 分！');
     return;
   }
 
@@ -4579,8 +4565,9 @@ function renderPointsTab(){
   b.students.forEach(s=>{
     const picked = S.ptSeats.has(s.seat);
     const pts = sc[s.seat] || 0;
+    const ptColor = pts < 0 ? 'var(--red)' : 'var(--navy)';
     h += '<button type="button" class="seatbtn'+(picked?' picked':'')+'" data-ptseat="'+s.seat+'">'+
-      '<span class="ic" style="font-size:22px;font-weight:700;color:var(--navy)">'+pts+'分</span>'+
+      '<span class="ic" style="font-size:22px;font-weight:700;color:'+ptColor+'">'+pts+'分</span>'+
       '<span><b class="nmn">'+s.seat+' '+esc(s.name)+'</b><span class="lbl">'+(picked?'✓ 已選取':'點擊選取')+'</span></span></button>';
   });
   h += '</div>'+
@@ -4590,6 +4577,7 @@ function renderPointsTab(){
       '<button type="button" class="btn green" data-delta="2">＋2 分</button>'+
       '<button type="button" class="btn green" data-delta="5">＋5 分</button>'+
       '<button type="button" class="btn coral" data-delta="-1">－1 分</button>'+
+      '<button type="button" class="btn coral" data-delta="-2">－2 分</button>'+
     '</div>'+
     '<div class="row2"><button type="button" class="btn plain sm" id="ptClearSel">取消全選</button></div>'+
   '</div>';
@@ -4700,7 +4688,7 @@ $('#adBody').addEventListener('click', async e=>{
     try {
       await gs('addPoints', seats, delta, reason);
       if (!S.board.scoreTotal) S.board.scoreTotal = {};
-      seats.forEach(s => { S.board.scoreTotal[s] = Math.max(0, (S.board.scoreTotal[s] || 0) + delta); });
+      seats.forEach(s => { S.board.scoreTotal[s] = (S.board.scoreTotal[s] || 0) + delta; });
       S.ptSeats.clear();
       S.lastJson = '';
       renderAll();
