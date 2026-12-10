@@ -1859,14 +1859,17 @@ async function gsCore(fn){
     }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
 
     if (!tx.committed) { if (cost > 0) await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
-/* 🍬 實體糖果券：每人每天最多 1 張 + 1% 極低機率 */
+/* 🍬 實體糖果券：「全班」一天總共只能出 1 張（1% 機率觸發） */
     const todayStr = getTodayTaipei();
-const todayCandyKey = 'candy_' + getTodayTaipei();
-const alreadyWonToday = (actorBag.stats[todayCandyKey] === 1);
-let candyWon = (!alreadyWonToday && action !== 'adopt' && Math.random() < (1 / 100));
-if (candyWon) {
-  actorBag.stats[todayCandyKey] = 1;
-}
+    let candyWon = false;
+    if (action !== 'adopt' && Math.random() < (1 / 100)) {
+      const txClassCandy = await fbTxn('dailyCandy/' + todayStr, cur => {
+        if (cur) return undefined; // 全班今天已經出過 1 張，直接擋下
+        return { seat: actorSeat, name: actor.name, ts: Date.now() };
+      });
+      if (txClassCandy.committed) {
+        candyWon = true;
+      }
     const isGoodMorningFirst = (action !== 'adopt' && actorBag.stats.dailyGoodMorningDate !== todayStr);
     const baseChance = (isAdvancedPet || action === 'trick') ? 0.55 : 0.45;
     const willDropTreasure = (action !== 'adopt') && (isGoodMorningFirst || Math.random() < baseChance);
