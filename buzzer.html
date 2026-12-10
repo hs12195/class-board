@@ -256,15 +256,7 @@
                 </div>
             </div>
 
-            <!-- 底部手速排行榜 -->
-            <div class="w-full max-w-2xl mt-5 bg-white/80 backdrop-blur-sm rounded-3xl p-4 border-2 border-slate-200 shadow-sm">
-                <h3 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-medal text-amber-500"></i> 本回合手速排行
-                </h3>
-                <div id="buzz-history-list" class="flex flex-wrap justify-center gap-2">
-                    <span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>
-                </div>
-            </div>
+
         </div>
 
         <!-- ==================== 老師端區塊 B：全班回答問題舞台 ==================== -->
@@ -461,7 +453,7 @@
     <!-- Firebase SDK 與應用程式邏輯 (升級為 Realtime Database 極速 WebSocket 版) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, get, onValue, push, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, set, get, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // 全域狀態變數
         let app, db;
@@ -483,7 +475,6 @@
         let hasBuzzedThisRound = false;
         let isQrOpen = true;
         let unsubscribeRoom = null;
-        let unsubscribeBuzzes = null;
         let unsubscribeQaAnswers = null;
         let wakeLock = null;
 
@@ -897,11 +888,9 @@
             if (!db || !roomId) return;
 
             if (unsubscribeRoom) unsubscribeRoom();
-            if (unsubscribeBuzzes) unsubscribeBuzzes();
             if (unsubscribeQaAnswers) unsubscribeQaAnswers();
 
             const roomRef = ref(db, `buzzer_rooms/${roomId}/state`);
-            const buzzesRef = ref(db, `buzzer_rooms/${roomId}/buzzes`);
             const qaAnswersRef = ref(db, `buzzer_rooms/${roomId}/qa_answers`);
 
             unsubscribeRoom = onValue(roomRef, (snapshot) => {
@@ -934,17 +923,6 @@
                 console.error("WebSocket 監聽錯誤:", error);
                 updateConnectionBadge('error', '權限或網路錯誤');
                 showToast("⚠️ 無法連線資料庫，請確認 Firebase Realtime Database 已建立且規則允許讀寫！", 8000);
-            });
-
-            unsubscribeBuzzes = onValue(buzzesRef, (snapshot) => {
-                const val = snapshot.val();
-                if (!val) {
-                    renderBuzzHistory([]);
-                    return;
-                }
-                const records = Object.values(val);
-                records.sort((a, b) => a.timestamp - b.timestamp);
-                renderBuzzHistory(records);
             });
 
             // 監聽全班文字問答回答列表
@@ -1402,14 +1380,6 @@
             const reactionMs = Math.max(0, now - roundStartTime);
 
             try {
-                // 2. 極速寫入手速排行榜
-                push(ref(db, `buzzer_rooms/${roomId}/buzzes`), {
-                    name: studentName,
-                    uid: myClientId,
-                    timestamp: now,
-                    reactionMs: reactionMs
-                }).catch(() => {});
-
                 // 3. 極速搶奪第一名鎖定權 (毫秒級 Transaction，支援本地快取 null 狀態初始化)
                 const stateRef = ref(db, `buzzer_rooms/${roomId}/state`);
                 const txResult = await runTransaction(stateRef, (currentData) => {
@@ -1451,30 +1421,6 @@
                 showToast("網路延遲，請再按一次搶答！");
             }
         };
-
-        // 渲染老師端下方的搶答順位小標籤
-        function renderBuzzHistory(records) {
-            const listEl = document.getElementById('buzz-history-list');
-            if (records.length === 0) {
-                listEl.innerHTML = '<span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>';
-                return;
-            }
-
-            listEl.innerHTML = records.map((rec, index) => {
-                const isFirst = index === 0;
-                const badgeClass = isFirst 
-                    ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm' 
-                    : 'bg-white text-slate-600 border-slate-200';
-                const sec = (rec.reactionMs / 1000).toFixed(2);
-                return `
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border-2 ${badgeClass} text-xs font-black">
-                        <span>#${index + 1}</span>
-                        <span>${escapeHtml(rec.name)}</span>
-                        <span class="opacity-70 font-mono">(${sec}s)</span>
-                    </div>
-                `;
-            }).join('');
-        }
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
