@@ -962,38 +962,101 @@ function fbUnkey(k){ try { return decodeURIComponent(String(k)); } catch(e) { re
  * 🐾 32 種全班完全不重複寵物圖鑑（涵蓋 30 人以上班級絕不撞寵）
  * ===================================================================== */
 const SPECIES_POOL = [
-  { id:'shiba',    name:'暖陽柴犬',     icon:'🐶', rarity:'可愛', hab:'meadow', snack:'carrot' },
-  { id:'cat',      name:'橘貓團子',     icon:'🐱', rarity:'可愛', hab:'city',   snack:'fish' },
-  { id:'rabbit',   name:'垂耳兔寶',     icon:'🐰', rarity:'可愛', hab:'garden', snack:'carrot' },
-  { id:'penguin',  name:'圍巾企鵝',     icon:'🐧', rarity:'可愛', hab:'snow',   snack:'fish' },
-  { id:'hamster',  name:'倉鼠球球',     icon:'🐹', rarity:'可愛', hab:'room',   snack:'carrot' },
-  { id:'fox',      name:'九尾小狐',     icon:'🦊', rarity:'稀有', hab:'forest', snack:'honey' },
-  { id:'owl',      name:'星星貓頭鷹',   icon:'🦉', rarity:'稀有', hab:'night',  snack:'fish' },
-  { id:'turtle',   name:'寶石小海龜',   icon:'🐢', rarity:'稀有', hab:'beach',  snack:'fish' },
-  { id:'dragon',   name:'水晶小飛龍',   icon:'🐉', rarity:'傳說', hab:'cloud',  snack:'honey' },
-  { id:'unicorn',  name:'彩虹獨角獸',   icon:'🦄', rarity:'傳說', hab:'cloud',  snack:'honey' },
-  { id:'panda',    name:'竹林小熊貓',   icon:'🐼', rarity:'稀有', hab:'forest', snack:'carrot' },
-  { id:'koala',    name:'尤加利無尾熊', icon:'🐨', rarity:'可愛', hab:'forest', snack:'carrot' },
-  { id:'bear',     name:'蜂蜜棕小熊',   icon:'🐻', rarity:'可愛', hab:'forest', snack:'honey' },
-  { id:'polar',    name:'極光小白熊',   icon:'🐻‍❄️', rarity:'稀有', hab:'snow', snack:'fish' },
-  { id:'tiger',    name:'萌虎小將軍',   icon:'🐯', rarity:'稀有', hab:'forest', snack:'fish' },
-  { id:'lion',     name:'太陽小獅子',   icon:'🦁', rarity:'稀有', hab:'meadow', snack:'honey' },
-  { id:'frog',     name:'荷葉小青蛙',   icon:'🐸', rarity:'可愛', hab:'garden', snack:'fish' },
-  { id:'duck',     name:'泡泡小黃鴨',   icon:'🐤', rarity:'可愛', hab:'beach',  snack:'carrot' },
-  { id:'hedgehog', name:'栗子小刺蝟',   icon:'🦔', rarity:'可愛', hab:'forest', snack:'honey' },
-  { id:'raccoon',  name:'棉花糖浣熊',   icon:'🦝', rarity:'稀有', hab:'forest', snack:'honey' },
-  { id:'otter',    name:'牽手小海獺',   icon:'🦦', rarity:'稀有', hab:'beach',  snack:'fish' },
-  { id:'seal',     name:'雪球小海豹',   icon:'🦭', rarity:'可愛', hab:'snow',   snack:'fish' },
-  { id:'dolphin',  name:'浪花小海豚',   icon:'🐬', rarity:'稀有', hab:'beach',  snack:'fish' },
-  { id:'whale',    name:'星海小藍鯨',   icon:'🐳', rarity:'傳說', hab:'beach',  snack:'fish' },
-  { id:'flamingo', name:'粉紅紅鶴舞者', icon:'🦩', rarity:'稀有', hab:'beach',  snack:'fish' },
-  { id:'deer',     name:'森林梅花鹿',   icon:'🦌', rarity:'稀有', hab:'forest', snack:'carrot' },
-  { id:'alpaca',   name:'雲朵小羊駝',   icon:'🦙', rarity:'可愛', hab:'meadow', snack:'carrot' },
-  { id:'squirrel', name:'松果小松鼠',   icon:'🐿️', rarity:'可愛', hab:'forest', snack:'honey' },
-  { id:'bee',      name:'花蜜小蜜蜂',   icon:'🐝', rarity:'可愛', hab:'garden', snack:'honey' },
-  { id:'butterfly',name:'彩翼小蝴蝶',   icon:'🦋', rarity:'稀有', hab:'garden', snack:'honey' },
-  { id:'trex',     name:'迷你小暴龍',   icon:'🦖', rarity:'傳說', hab:'meadow', snack:'fish' },
-  { id:'phoenix',  name:'烈焰小火鳥',   icon:'🐦‍🔥', rarity:'傳說', hab:'cloud', snack:'honey' }
+  // 1~30 經典與陸地可愛動物
+  { id:'shiba',      name:'暖陽柴犬',       icon:'🐶', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'cat',        name:'橘貓團子',       icon:'🐱', rarity:'可愛', hab:'city',   snack:'fish' },
+  { id:'rabbit',     name:'垂耳兔寶',       icon:'🐰', rarity:'可愛', hab:'garden', snack:'carrot' },
+  { id:'hamster',    name:'倉鼠球球',       icon:'🐹', rarity:'可愛', hab:'room',   snack:'carrot' },
+  { id:'fox',        name:'九尾小狐',       icon:'🦊', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'panda',      name:'竹林小熊貓',     icon:'🐼', rarity:'稀有', hab:'forest', snack:'carrot' },
+  { id:'koala',      name:'尤加利無尾熊',   icon:'🐨', rarity:'可愛', hab:'forest', snack:'carrot' },
+  { id:'bear',       name:'蜂蜜棕小熊',     icon:'🐻', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'polar',      name:'極光小白熊',     icon:'🐻‍❄️', rarity:'稀有', hab:'snow',   snack:'fish' },
+  { id:'tiger',      name:'萌虎小將軍',     icon:'🐯', rarity:'稀有', hab:'forest', snack:'fish' },
+  { id:'lion',       name:'太陽小獅子',     icon:'🦁', rarity:'稀有', hab:'meadow', snack:'honey' },
+  { id:'hedgehog',   name:'栗子小刺蝟',     icon:'🦔', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'raccoon',    name:'棉花糖浣熊',     icon:'🦝', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'deer',       name:'森林梅花鹿',     icon:'🦌', rarity:'稀有', hab:'forest', snack:'carrot' },
+  { id:'alpaca',     name:'雲朵小羊駝',     icon:'🦙', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'squirrel',   name:'松果小松鼠',     icon:'🐿️', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'poodle',     name:'捲毛貴賓犬',     icon:'🐩', rarity:'可愛', hab:'city',   snack:'honey' },
+  { id:'blackcat',   name:'星夜小黑貓',     icon:'🐈‍⬛', rarity:'稀有', hab:'night',  snack:'fish' },
+  { id:'wolf',       name:'銀月小雪狼',     icon:'🐺', rarity:'稀有', hab:'snow',   snack:'fish' },
+  { id:'monkey',     name:'香蕉小猴子',     icon:'🐵', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'piggy',      name:'粉紅小豬豬',     icon:'🐷', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'cow',        name:'乳牛小斑斑',     icon:'🐮', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'sheep',      name:'軟綿小綿羊',     icon:'🐑', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'horse',      name:'追風小駿馬',     icon:'🐴', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'zebra',      name:'條紋小斑馬',     icon:'🦓', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'giraffe',    name:'長頸小鹿鹿',     icon:'🦒', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'elephant',   name:'噴水小象寶',     icon:'🐘', rarity:'稀有', hab:'meadow', snack:'honey' },
+  { id:'hippo',      name:'泡泡小河馬',     icon:'🦛', rarity:'可愛', hab:'beach',  snack:'carrot' },
+  { id:'rhino',      name:'鐵甲小犀牛',     icon:'🦏', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'kangaroo',   name:'跳跳小袋鼠',     icon:'🦘', rarity:'稀有', hab:'meadow', snack:'carrot' },
+
+  // 31~60 更多萌獸、鳥類與兩棲爬蟲
+  { id:'sloth',      name:'悠哉小樹懶',     icon:'🦥', rarity:'可愛', hab:'forest', snack:'carrot' },
+  { id:'badger',     name:'條紋小蜜獾',     icon:'🦡', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'skunk',      name:'香草小臭鼬',     icon:'🦨', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'beaver',     name:'木匠小河狸',     icon:'🦫', rarity:'可愛', hab:'forest', snack:'carrot' },
+  { id:'mouse',      name:'起司小白鼠',     icon:'🐭', rarity:'可愛', hab:'room',   snack:'carrot' },
+  { id:'chipmunk',   name:'雙頰花栗鼠',     icon:'🐀', rarity:'可愛', hab:'forest', snack:'honey' },
+  { id:'camel',      name:'沙漠小駱駝',     icon:'🐪', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'bison',      name:'草原小水牛',     icon:'🦬', rarity:'稀有', hab:'meadow', snack:'carrot' },
+  { id:'goat',       name:'山谷小白羊',     icon:'🐐', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'leopard',    name:'閃電小花豹',     icon:'🐆', rarity:'稀有', hab:'forest', snack:'fish' },
+  { id:'penguin',    name:'圍巾企鵝',       icon:'🐧', rarity:'可愛', hab:'snow',   snack:'fish' },
+  { id:'owl',        name:'星星貓頭鷹',     icon:'🦉', rarity:'稀有', hab:'night',  snack:'fish' },
+  { id:'duck',       name:'泡泡小黃鴨',     icon:'🐤', rarity:'可愛', hab:'beach',  snack:'carrot' },
+  { id:'flamingo',   name:'粉紅紅鶴舞者',   icon:'🦩', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'chick',      name:'破殼小萌雞',     icon:'🐣', rarity:'可愛', hab:'room',   snack:'carrot' },
+  { id:'swan',       name:'湖畔白天鵝',     icon:'🦢', rarity:'稀有', hab:'garden', snack:'fish' },
+  { id:'peacock',    name:'開屏小孔雀',     icon:'🦚', rarity:'稀有', hab:'garden', snack:'honey' },
+  { id:'parrot',     name:'彩虹學舌鸚鵡',   icon:'🦜', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'dove',       name:'和平小白鴿',     icon:'🕊️', rarity:'可愛', hab:'cloud',  snack:'carrot' },
+  { id:'eagle',      name:'翱翔小金雕',     icon:'🦅', rarity:'稀有', hab:'cloud',  snack:'fish' },
+  { id:'mallard',    name:'綠頭小水鴨',     icon:'🦆', rarity:'可愛', hab:'beach',  snack:'fish' },
+  { id:'dodo',       name:'呆萌小渡渡鳥',   icon:'🦤', rarity:'傳說', hab:'beach',  snack:'honey' },
+  { id:'goose',      name:'白羽小大鵝',     icon:'🪿', rarity:'可愛', hab:'meadow', snack:'carrot' },
+  { id:'turtle',     name:'寶石小海龜',     icon:'🐢', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'frog',       name:'荷葉小青蛙',     icon:'🐸', rarity:'可愛', hab:'garden', snack:'fish' },
+  { id:'lizard',     name:'翠綠小變色龍',   icon:'🦎', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'croc',       name:'微笑小鱷魚',     icon:'🐊', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'snake',      name:'翡翠小青蛇',     icon:'🐍', rarity:'稀有', hab:'forest', snack:'fish' },
+  { id:'sauropod',   name:'長頸小腕龍',     icon:'🦕', rarity:'傳說', hab:'meadow', snack:'carrot' },
+  { id:'trex',       name:'迷你小暴龍',     icon:'🦖', rarity:'傳說', hab:'meadow', snack:'fish' },
+
+  // 61~90 海洋精靈、昆蟲花園與奇幻傳說生物
+  { id:'otter',      name:'牽手小海獺',     icon:'🦦', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'seal',       name:'雪球小海豹',     icon:'🦭', rarity:'可愛', hab:'snow',   snack:'fish' },
+  { id:'dolphin',    name:'浪花小海豚',     icon:'🐬', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'whale',      name:'星海小藍鯨',     icon:'🐳', rarity:'傳說', hab:'beach',  snack:'fish' },
+  { id:'spouting',   name:'噴泉小鯨魚',     icon:'🐋', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'tropical',   name:'珊瑚熱帶魚',     icon:'🐠', rarity:'可愛', hab:'beach',  snack:'honey' },
+  { id:'clownfish',  name:'條紋小尼莫',     icon:'🐟', rarity:'可愛', hab:'beach',  snack:'honey' },
+  { id:'puffer',     name:'氣鼓鼓小河豚',   icon:'🐡', rarity:'可愛', hab:'beach',  snack:'fish' },
+  { id:'shark',      name:'迷你小鯊鯊',     icon:'🦈', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'octopus',    name:'八爪小章魚',     icon:'🐙', rarity:'可愛', hab:'beach',  snack:'fish' },
+  { id:'squid',      name:'粉紅小魷魚',     icon:'🦑', rarity:'可愛', hab:'beach',  snack:'fish' },
+  { id:'crab',       name:'橫行小螃蟹',     icon:'🦀', rarity:'可愛', hab:'beach',  snack:'fish' },
+  { id:'lobster',    name:'紅甲小龍蝦',     icon:'🦞', rarity:'稀有', hab:'beach',  snack:'fish' },
+  { id:'shrimp',     name:'彈跳小甜蝦',     icon:'🦐', rarity:'可愛', hab:'beach',  snack:'honey' },
+  { id:'jellyfish',  name:'發光小水母',     icon:'🪼', rarity:'稀有', hab:'beach',  snack:'honey' },
+  { id:'coral',      name:'七彩小珊瑚精',   icon:'🪸', rarity:'稀有', hab:'beach',  snack:'honey' },
+  { id:'shell',      name:'珍珠小海螺',     icon:'🐚', rarity:'可愛', hab:'beach',  snack:'honey' },
+  { id:'bee',        name:'花蜜小蜜蜂',     icon:'🐝', rarity:'可愛', hab:'garden', snack:'honey' },
+  { id:'butterfly',  name:'彩翼小蝴蝶',     icon:'🦋', rarity:'稀有', hab:'garden', snack:'honey' },
+  { id:'ladybug',    name:'七星小瓢蟲',     icon:'🐞', rarity:'可愛', hab:'garden', snack:'honey' },
+  { id:'snail',      name:'彩虹殼小蝸牛',   icon:'🐌', rarity:'可愛', hab:'garden', snack:'carrot' },
+  { id:'caterpillar',name:'毛絨小毛蟲',     icon:'🐛', rarity:'可愛', hab:'garden', snack:'carrot' },
+  { id:'cricket',    name:'提琴小蟋蟀',     icon:'🦗', rarity:'可愛', hab:'garden', snack:'honey' },
+  { id:'beetle',     name:'大力士獨角仙',   icon:'🪲', rarity:'稀有', hab:'forest', snack:'honey' },
+  { id:'dragon',     name:'水晶小飛龍',     icon:'🐉', rarity:'傳說', hab:'cloud',  snack:'honey' },
+  { id:'dragonface', name:'東方祥瑞小龍',   icon:'🐲', rarity:'傳說', hab:'cloud',  snack:'honey' },
+  { id:'unicorn',    name:'彩虹獨角獸',     icon:'🦄', rarity:'傳說', hab:'cloud',  snack:'honey' },
+  { id:'phoenix',    name:'烈焰小火鳥',     icon:'🐦‍🔥', rarity:'傳說', hab:'cloud',  snack:'honey' },
+  { id:'pegasus',    name:'星翼小飛馬',     icon:'🪽', rarity:'傳說', hab:'cloud',  snack:'honey' },
+  { id:'spirit',     name:'雲朵軟綿精靈',   icon:'👾', rarity:'傳說', hab:'night',  snack:'honey' }
 ];
 
 const GEMS_DEF = {
@@ -1004,9 +1067,12 @@ const GEMS_DEF = {
 };
 
 const BAG_SNACKS_DEF = {
-  fish:   { id:'fish',   icon:'🐟', name:'香酥小魚乾' },
-  carrot: { id:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' },
-  honey:  { id:'honey',  icon:'🥞', name:'金黃蜂蜜鬆餅' }
+  fish:      { id:'fish',      icon:'🐟', name:'香酥小魚乾' },
+  carrot:    { id:'carrot',    icon:'🥕', name:'脆甜胡蘿蔔餅' },
+  honey:     { id:'honey',     icon:'🥞', name:'金黃蜂蜜鬆餅' },
+  strawberry:{ id:'strawberry',icon:'🍓', name:'鮮甜草莓大福' },
+  starfruit: { id:'starfruit', icon:'🍍', name:'黃金鳳梨果乾' },
+  milk:      { id:'milk',      icon:'🥛', name:'香濃牧場鮮奶' }
 };
 
 function getFavSnackBySpecies(spId){
@@ -1023,10 +1089,15 @@ const BOTTLE_MSGS = [
 ];
 
 const CRAFT_CATALOG = [
-  { id:'craft_wizard', icon:'🧙‍♂️', name:'魔法師尖帽',   recipe:{ sapphire:2, prism:1 }, desc:'蘊含星辰魔力的尖頂帽，戴上散發神祕學者氣息' },
-  { id:'craft_astro',  icon:'🪐', name:'太空人頭盔',   recipe:{ sapphire:2, emerald:2 }, desc:'探索宇宙的夢幻裝備，在寵物街回頭率 100%' },
-  { id:'craft_cape',   icon:'🦸', name:'金色王者披風', recipe:{ ruby:3, prism:1 },     desc:'只有頂尖尋寶獵人才能打造的傳說級披風' },
-  { id:'craft_halo',   icon:'🔮', name:'彩虹星辰光環', recipe:{ ruby:1, sapphire:1, emerald:1, prism:1 }, desc:'集結四大寶石精華的奇蹟聖物' }
+  { id:'craft_wizard',  icon:'🧙‍♂️', name:'魔法師尖帽',   recipe:{ sapphire:2, prism:1 }, desc:'蘊含星辰魔力的尖頂帽，戴上散發神祕學者氣息' },
+  { id:'craft_astro',   icon:'🪐',   name:'太空人頭盔',   recipe:{ sapphire:2, emerald:2 }, desc:'探索宇宙的夢幻裝備，在寵物街回頭率 100%' },
+  { id:'craft_cape',    icon:'🦸',   name:'金色王者披風', recipe:{ ruby:3, prism:1 },     desc:'只有頂尖尋寶獵人才能打造的傳說級披風' },
+  { id:'craft_halo',    icon:'🔮',   name:'彩虹星辰光環', recipe:{ ruby:1, sapphire:1, emerald:1, prism:1 }, desc:'集結四大寶石精華的奇蹟聖物' },
+  { id:'craft_trident', icon:'🔱',   name:'海神三叉戟',   recipe:{ sapphire:3, emerald:1 }, desc:'深海結晶鍛造的傳說神兵，在寵物旁閃閃發光' },
+  { id:'craft_fairy',   icon:'🧚',   name:'森林精靈羽飾', recipe:{ emerald:3, prism:1 },  desc:'散發自然微光的精靈祝福，戴上超夢幻' },
+  { id:'craft_dragon',  icon:'🔥',   name:'烈焰龍魂徽章', recipe:{ ruby:2, emerald:2 },   desc:'燃燒熱情與勇氣的稀有徽章，氣場全開' },
+  { id:'craft_compass', icon:'🧭',   name:'星海尋寶羅盤', recipe:{ ruby:2, sapphire:2 },  desc:'傳說能指引隱藏寶藏方向的神祕羅盤' },
+  { id:'craft_scepter', icon:'🪄',   name:'星光許願魔杖', recipe:{ ruby:1, sapphire:2, prism:2 }, desc:'揮動就能灑落星塵的頂級夢幻魔杖' }
 ];
 
 const CARNIVAL_GOAL = 50;
@@ -1600,6 +1671,54 @@ async function gsCore(fn){
       };
     }
 
+    const DIALOG_SCENES = {
+  feed: [
+    '「啊嗚～真好吃！」小寵物滿足地舔了舔嘴角，開心地轉了一圈！',
+    '吃飽飽精神百倍！牠把最喜歡的點心屑小心翼翼地收好，眼睛閃閃發亮 ✨',
+    '「謝謝主人的愛心點心！」牠一邊咀嚼一邊發出幸福的咕嚕聲～',
+    '美食下肚後，牠立刻挺起胸膛，準備好陪你迎接今天的每一項挑戰！',
+    '「這是世界上最美味的一餐！」牠開心地用小腦袋蹭了蹭你的手心。',
+    '吃完點心心情大好，牠偷偷在角落嗅到了寶藏的味道喔！'
+  ],
+  pet: [
+    '你溫柔地摸了摸牠的頭，牠舒服得瞇起眼睛，差點就要睡著啦 💤',
+    '「最喜歡主人摸摸頭了！」牠開心地搖晃身體，好感度悄悄上升！',
+    '感受到你的鼓勵，牠抬起頭對你露出一個大大的燦爛微笑 😊',
+    '輕輕拍拍牠的背，牠安心地靠在你身旁，感覺充滿了勇氣！',
+    '「主人的手好溫暖喔～」牠開心地原地蹦跳了兩下！',
+    '被你摸頭稱讚後，牠變得更有自信，決定待會要更努力尋寶！'
+  ],
+  play: [
+    '你們一起玩了追逐遊戲，牠跑得像一陣風，笑聲充滿整個小屋 🎈',
+    '丟出小彩球！牠帥氣地一個飛撲接住，得意地向你炫耀！',
+    '「再玩一次、再玩一次！」牠精力充沛地在草地上翻了個跟斗！',
+    '和主人一起玩捉迷藏太有趣了，牠躲在角落偷偷探出頭來看你 👀',
+    '玩得滿頭大汗卻超級開心，牠開心地拍拍手為自己歡呼！',
+    '在遊戲過程中，牠的反應變得越來越敏捷囉！'
+  ],
+  trick: [
+    '「{name}」使出華麗的空中翻滾並對主人敬禮！全場掌聲雷動 👏',
+    '「{name}」用鼻子頂起三顆閃亮寶石轉圈圈，展現絕佳平衡感！',
+    '「{name}」跳了一段節奏感十足的勝利搖擺舞，可愛度破表 🎶',
+    '「{name}」表演了超神準的接飛盤特技，帥氣指數 100 分！',
+    '「{name}」擺出超級英雄的招牌姿勢，眼神閃耀著自信的光芒 ✨',
+    '「{name}」完美完成高難度特技動作，還朝你眨了眨眼！'
+  ],
+  visit: [
+    '「哇！是 {actor} 第一次來找我玩，還幫我{act}，好開心！」',
+    '「{actor} 又來串門子啦！你已經照顧我 {count} 次了，最喜歡你！」',
+    '「歡迎 {actor} 光臨我的小屋！有好朋友一起玩真幸福～」',
+    '「謝謝 {actor} 專程來看我並幫我{act}，我會把這份友情記在日記裡！」',
+    '「太棒了！{actor} 每次來都這麼照顧我，我們已經是超級好朋友囉！」'
+  ],
+  awakened: [
+    '（進階覺醒狀態）謝謝主人的「{act}」！我現在充滿星辰能量，隨時準備幫主人尋寶！',
+    '（進階覺醒狀態）在主人的細心陪伴下，我感覺全身散發著溫暖的光芒 ✨',
+    '（進階覺醒狀態）享受完「{act}」後，我的尋寶雷達已經啟動，出發去探險吧！',
+    '（進階覺醒狀態）有主人這麼用心的照顧，我一定會成為全班最棒的守護夥伴！'
+  ]
+};
+    
     /* 🛍️ 星星商店購買一般配件與高級點心 */
     const SHOP_ITEMS = {
       acc_crown:  { id:'acc_crown',  type:'acc',   icon:'👑', name:'閃亮小皇冠',   cost:8,  desc:'戴在頭上超威風！寵物街也看得到' },
@@ -1642,7 +1761,8 @@ async function gsCore(fn){
           p.equippedAcc = item.icon;
           p.lastSpeech = '哇～謝謝主人送我「' + item.name + (item.icon === '🪽' ? '' : ' ' + item.icon) + '」！戴在身上是不是超帥氣？';
         } else {
-          const addCare = item.id === 'snack_cake' ? 3 : 2;
+          const careMap = { snack_bento: 4, snack_cake: 3, snack_star: 2, snack_pudding: 2 };
+          const addCare = careMap[item.id] || 2;
           p.careCount = Number(p.careCount || 1) + addCare;
           p.snacks = p.snacks || {};
           p.snacks[item.id] = Number(p.snacks[item.id] || 0) + 1;
@@ -1828,6 +1948,18 @@ async function gsCore(fn){
       m.name = actor.name;
       pet.memories[actorSeat] = m;
 
+ // 輔助小函式：從指定分類隨機抽取一句，並自動替換變數
+      const pickScene = (category) => {
+        const list = DIALOG_SCENES[category] || [];
+        if (list.length === 0) return '謝謝主人的「' + actNameMap[actKey] + '」！';
+        const raw = list[Math.floor(Math.random() * list.length)];
+        return raw
+          .replace(/\{name\}/g, pet.speciesName || '小寵物')
+          .replace(/\{actor\}/g, actorSeat + ' 號 ' + actor.name)
+          .replace(/\{act\}/g, actNameMap[actKey] || '照顧')
+          .replace(/\{count\}/g, m.total || 1);
+      };
+
       if (favSnackTriggered) {
         const snDef = BAG_SNACKS_DEF[bagSnackKey];
         speech = '💖【本命零食彩蛋！】這是我最愛吃的「' + snDef.icon + snDef.name + '」！成長互動值直接 +2 ✨';
@@ -1835,25 +1967,36 @@ async function gsCore(fn){
         const snDef = BAG_SNACKS_DEF[bagSnackKey];
         speech = '😋 哇～謝謝你請我吃背包裡的「' + snDef.icon + snDef.name + '」！完全不扣星星超開心！';
       } else if (actorSeat !== ownerSeat) {
-        speech = m.total === 1
-          ? '哇！是 ' + actorSeat + ' 號 ' + actor.name + ' 第一次來找我玩，還幫我' + actNameMap[actKey] + '，好開心！'
-          : actorSeat + ' 號 ' + actor.name + ' 又來串門子啦！你已經照顧我 ' + m.total + ' 次了，最喜歡你！';
+        // 訪客串門子：第一次固定用第 0 句，之後從第 1 句以後隨機抽取
+        if (m.total === 1) {
+          speech = DIALOG_SCENES.visit[0]
+            .replace(/\{actor\}/g, actorSeat + ' 號 ' + actor.name)
+            .replace(/\{act\}/g, actNameMap[actKey] || '照顧');
+        } else {
+          const repeatList = DIALOG_SCENES.visit.slice(1);
+          const raw = repeatList[Math.floor(Math.random() * repeatList.length)];
+          speech = raw
+            .replace(/\{actor\}/g, actorSeat + ' 號 ' + actor.name)
+            .replace(/\{act\}/g, actNameMap[actKey] || '照顧')
+            .replace(/\{count\}/g, m.total);
+        }
       } else if (evolvedNow) {
         speech = '哇啊啊——在主人的細心照顧下，我正式進化成「' + evolvedNow.title + '」啦！尋寶能力大幅提升 ✨';
       } else if (actKey === 'trick') {
-        const tricks = [
-          '一個華麗的空中翻滾並對主人敬禮！',
-          '用鼻子頂起三顆閃亮寶石轉圈圈！',
-          '跳了一段超可愛的勝利搖擺舞！'
-        ];
-        speech = '「' + pet.speciesName + '」使出了進階才藝——' + tricks[newCares % tricks.length];
+        speech = pickScene('trick');
       } else if (newCares >= 12) {
-        speech = '（進階覺醒狀態）謝謝主人的「' + actNameMap[actKey] + '」！我現在充滿能量，隨時準備幫主人叼回稀有寶物！';
+        speech = pickScene('awakened');
       } else {
-        speech = '謝謝主人的「' + actNameMap[actKey] + '」！還差 ' + Math.max(0, 12 - newCares) + ' 次互動就能覺醒新姿態 ✨';
+        // 一般互動（依 actKey 對應 feed / pet / play），並保留覺醒進度提示
+        const sceneText = DIALOG_SCENES[actKey] ? pickScene(actKey) : ('謝謝主人的「' + actNameMap[actKey] + '」！');
+        const remain = Math.max(0, 12 - newCares);
+        speech = sceneText + '（還差 ' + remain + ' 次互動就能覺醒新姿態 ✨）';
       }
 
       pet.lastSpeech = speech;
+      slots[slotIdx] = pet;
+      return { slots, bag };
+    }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
       slots[slotIdx] = pet;
       return { slots, bag };
     }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
@@ -2960,11 +3103,11 @@ const PetUI = {
 };
 
 function getAccPosClass(icon){
-  if (icon === '👑' || icon === '🎀' || icon === '🧙‍♂️') return 'pos-head';
-  if (icon === '🧣' || icon === '🦸') return 'pos-neck';
-  if (icon === '🕶️' || icon === '🪐') return 'pos-eyes';
-  if (icon === '🪽') return 'pos-back';
-  if (icon === '🔮' || icon === '🎈') return 'pos-float';
+  if (['👑', '🎀', '🧙‍♂️', '🎩', '🌸', '🧚'].includes(icon)) return 'pos-head';
+  if (['🧣', '🦸', '🏅'].includes(icon)) return 'pos-neck';
+  if (['🕶️', '🪐', '🎧'].includes(icon)) return 'pos-eyes';
+  if (['🪽', '🎒'].includes(icon)) return 'pos-back';
+  if (['🔮', '🎈', '🔱', '🔥', '🧭', '🪄'].includes(icon)) return 'pos-float';
   return 'pos-head';
 }
 
@@ -3056,8 +3199,9 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
       ? owned.map(ic => '<button type="button" class="room-item'+(ic===eq?' on':'')+'" title="'+(ic===eq?'點一下卸下':'點一下幫牠戴上')+'" data-pequip="'+ic+'" data-owner="'+ownerSeat+'" data-slot="'+slotIdx+'">'+accIc(ic,'inl')+(ic===eq?'<small>穿戴</small>':'')+'</button>').join('')
       : '<span class="room-hint">買到或合成的配件會擺在這裡</span>';
     const sn = pet.snacks || {};
-    snacks = [['snack_cake','🍰'],['snack_star','🍭']].filter(x => Number(sn[x[0]]) > 0).map(x => '<span class="room-snack">'+x[1]+'×'+Number(sn[x[0]])+'</span>').join('');
-  }
+    snacks = [['snack_bento','🍱'],['snack_cake','🍰'],['snack_star','🍭'],['snack_pudding','🍮']]
+  .filter(x => Number(sn[x[0]]) > 0)
+  .map(x => '<span class="room-snack">'+x[1]+'×'+Number(sn[x[0]])+'</span>').join('');
   const toggleBgBtn = carnivalActive
     ? '<button type="button" id="toggleCarnivalBg" style="position:absolute;right:8px;top:'+(snacks?'34px':'6px')+';z-index:4;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:'+(showCarnival?'#FFF3C4':'#182C4E')+';color:'+(showCarnival?'var(--ink)':'#FFE066')+';font-size:12px;font-weight:700;box-shadow:1px 1px 0 var(--ink)" title="切換嘉年華慶典背景或動物原生環境">'+(showCarnival?'🏡 切回動物的家':'🎪 切回嘉年華')+'</button>'
     : '';
@@ -3069,11 +3213,11 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
 function getPetStageInfo(cares){
   const c = Number(cares || 1);
   if (c >= 35) {
- return { lvClass: 'lv-master', badge: '👑 傳說守護神・滿等圓滿', talent: '🕊️ 最終階段已照顧滿 10 次！已解鎖「放生」按鍵' };
- }
- if (c >= 25) {
- return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 最終階段！再照顧 '+(35-c)+' 次解鎖「放生」按鍵' };
- }
+    return { lvClass: 'lv-master', badge: '👑 傳說守護神・滿等圓滿', talent: '🕊️ 已到達最高境界，可隨時陪伴或自由冒險' };
+  }
+  if (c >= 25) {
+    return { lvClass: 'lv-master', badge: '👑 傳說守護神', talent: '✨ 傳說級光環加持！持續互動可發掘更多驚喜' };
+  }
   if (c >= 12) {
     return { lvClass: 'lv-teen', badge: '🌟 進階覺醒期', talent: '🍀 覺醒技能：高機率帶回寶石與零食' };
   }
@@ -3271,14 +3415,21 @@ function renderPetShop(actor, mySlots, myPts, bag){
   const eqAcc = targetPet.equippedAcc || '';
 
   const STAR_CATALOG = [
-    { id:'acc_crown',   type:'acc',   icon:'👑', name:'閃亮小皇冠',     cost:8,  desc:'戴在頭上超威風！寵物街也看得到' },
-    { id:'acc_bow',     type:'acc',   icon:'🎀', name:'粉紅蝴蝶結',     cost:5,  desc:'可愛度破表的經典造型蝴蝶結' },
-    { id:'acc_scarf',   type:'acc',   icon:'🧣', name:'暖呼呼圍巾',     cost:6,  desc:'冬天保暖必備，氣質大加分' },
-    { id:'acc_glasses', type:'acc',   icon:'🕶️', name:'酷炫太陽眼鏡',   cost:7,  desc:'戴上秒變全班最潮的明星寵物' },
-    { id:'acc_wing',    type:'acc',   icon:'🪽', name:'天使小翅膀',     cost:10, desc:'夢幻系稀有配件，閃閃發光' },
-    { id:'snack_cake',  type:'snack', icon:'🍰', name:'草莓鮮奶油蛋糕', cost:3,  desc:'高級點心！互動次數直接 +3' },
-    { id:'snack_star',  type:'snack', icon:'🍭', name:'彩虹棒棒糖',     cost:2,  desc:'甜蜜點心！互動次數 +2 並提升好感' }
-  ];
+    { id:'acc_crown',     type:'acc',   icon:'👑', name:'閃亮小皇冠',     cost:8,  desc:'戴在頭上超威風！寵物街也看得到' },
+  { id:'acc_bow',       type:'acc',   icon:'🎀', name:'粉紅蝴蝶結',     cost:5,  desc:'可愛度破表的經典造型蝴蝶結' },
+  { id:'acc_scarf',     type:'acc',   icon:'🧣', name:'暖呼呼圍巾',     cost:6,  desc:'冬天保暖必備，氣質大加分' },
+  { id:'acc_glasses',   type:'acc',   icon:'🕶️', name:'酷炫太陽眼鏡',   cost:7,  desc:'戴上秒變全班最潮的明星寵物' },
+  { id:'acc_wing',      type:'acc',   icon:'🪽', name:'天使小翅膀',     cost:10, desc:'夢幻系稀有配件，閃閃發光' },
+  { id:'acc_tophat',    type:'acc',   icon:'🎩', name:'紳士魔術禮帽',   cost:7,  desc:'優雅滿分的黑色高禮帽，氣質瞬間升級' },
+  { id:'acc_headphones',type:'acc',   icon:'🎧', name:'潮流音樂耳機',   cost:6,  desc:'跟著節奏搖擺！全班最酷的音樂達人' },
+  { id:'acc_flower',    type:'acc',   icon:'🌸', name:'春櫻小花飾',     cost:4,  desc:'別在耳邊的粉嫩櫻花，清新又療癒' },
+  { id:'acc_medal',     type:'acc',   icon:'🏅', name:'榮譽金牌項鍊',   cost:9,  desc:'掛在胸前的閃亮金牌，努力的最高象徵' },
+  { id:'acc_backpack',  type:'acc',   icon:'🎒', name:'探險家小背包',   cost:8,  desc:'背上小書包出發尋寶去，可愛度加倍' },
+  { id:'snack_cake',    type:'snack', icon:'🍰', name:'草莓鮮奶油蛋糕', cost:3,  desc:'高級點心！互動次數直接 +3' },
+  { id:'snack_star',    type:'snack', icon:'🍭', name:'彩虹棒棒糖',     cost:2,  desc:'甜蜜點心！互動次數 +2 並提升好感' },
+  { id:'snack_bento',   type:'snack', icon:'🍱', name:'元氣豪華便當',   cost:4,  desc:'營養滿分大餐！互動次數直接 +4' },
+  { id:'snack_pudding', type:'snack', icon:'🍮', name:'焦糖布丁聖代',   cost:2,  desc:'滑嫩香甜的下午茶點心！互動次數 +2' }
+];
 
   const list = PetUI.shopCat === 'craft' ? CRAFT_CATALOG : STAR_CATALOG;
   const PAGE_SIZE = 3;
