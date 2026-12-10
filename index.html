@@ -3208,6 +3208,7 @@ function renderPetRoom(pet, ownerSeat, slotIdx, avatarHtml, carnivalActive){
     snacks = [['snack_bento','🍱'],['snack_cake','🍰'],['snack_star','🍭'],['snack_pudding','🍮']]
   .filter(x => Number(sn[x[0]]) > 0)
   .map(x => '<span class="room-snack">'+x[1]+'×'+Number(sn[x[0]])+'</span>').join('');
+    }
   const toggleBgBtn = carnivalActive
     ? '<button type="button" id="toggleCarnivalBg" style="position:absolute;right:8px;top:'+(snacks?'34px':'6px')+';z-index:4;padding:2px 9px;border:2px solid var(--ink);border-radius:999px;background:'+(showCarnival?'#FFF3C4':'#182C4E')+';color:'+(showCarnival?'var(--ink)':'#FFE066')+';font-size:12px;font-weight:700;box-shadow:1px 1px 0 var(--ink)" title="切換嘉年華慶典背景或動物原生環境">'+(showCarnival?'🏡 切回動物的家':'🎪 切回嘉年華')+'</button>'
     : '';
