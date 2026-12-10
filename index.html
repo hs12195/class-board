@@ -1935,10 +1935,9 @@ async function gsCore(fn){
       if (actorSeat !== ownerSeat && action !== 'adopt') {
         bag.stats.visits += 1;
       }
-     if (candyWon) {
-  bag.candyVouchers = Number(bag.candyVouchers || 0) + 1;
-  bag.stats['candy_' + getTodayTaipei()] = 1;
-}
+if (candyWon) {
+        bag.candyVouchers = Number(bag.candyVouchers || 0) + 1;
+      }
       if (treasureDrop) {
         bag.stats.treasures += 1;
         if (treasureDrop.kind === 'gem') {
