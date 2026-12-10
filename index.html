@@ -3403,14 +3403,15 @@ function openPetDiary(ownerSeat, slotIdx){
   const pet = slots[slotIdx];
   if (!pet || pet.stage !== 'pet') return;
 
-  const mems = Object.entries(pet.memories || {})
+const mems = Object.entries(pet.memories || {})
+    .filter(([, info]) => info && typeof info === 'object')
     .map(([seatStr, info]) => ({ seat: Number(seatStr), name: info.name || (seatStr + '號'), total: Number(info.total || 0) }))
     .filter(x => x.seat !== ownerSeat && x.total > 0)
     .sort((a, b) => b.total - a.total);
 
   const favKey = getFavSnackBySpecies(pet.speciesId);
   const favDef = BAG_SNACKS_DEF[favKey];
-  const tLogs = Array.isArray(pet.treasureLog) ? pet.treasureLog : [];
+  const tLogs = Array.isArray(pet.treasureLog) ? pet.treasureLog.filter(Boolean) : [];
   const bag = getActorBag(ownerSeat);
 
   $('#diaryTtl').textContent = '📖 ' + pet.speciesName + '的成長日記';
