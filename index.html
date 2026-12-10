@@ -1094,9 +1094,11 @@ function normBag(raw){
  b.candyVouchers = Number(raw.candyVouchers || 0);
  b.graduatedPets = Array.isArray(raw.graduatedPets) ? raw.graduatedPets.slice(0, 30) : [];
  if (raw.stats) {
- b.stats.visits = Number(raw.stats.visits || 0);
- b.stats.treasures = Number(raw.stats.treasures || 0);
- b.stats.dailyGoodMorningDate = String(raw.stats.dailyGoodMorningDate || '');
+   b.stats.visits = Number(raw.stats.visits || 0);
+   b.stats.treasures = Number(raw.stats.treasures || 0);
+   b.stats.dailyGoodMorningDate = String(raw.stats.dailyGoodMorningDate || '');
+   const ck = 'candy_' + getTodayTaipei();
+   if (raw.stats[ck]) b.stats[ck] = Number(raw.stats[ck]);
  }
  b.unlockedAch = (raw.unlockedAch && typeof raw.unlockedAch === 'object') ? Object.assign({}, raw.unlockedAch) : {};
  b.equippedTitle = String(raw.equippedTitle || '');
@@ -1857,9 +1859,14 @@ async function gsCore(fn){
     }).catch(async e => { if (cost > 0) await refundStars(actorSeat, cost); throw e; });
 
     if (!tx.committed) { if (cost > 0) await refundStars(actorSeat, cost); throw new Error('操作未完成，請再試一次'); }
-/* 🍬 實體糖果券機率掉落（平均 15 次中 1 次 => 1/15） */
-    let candyWon = (action !== 'adopt' && Math.random() < (1 / 15));
+/* 🍬 實體糖果券：每人每天最多 1 張 + 1% 極低機率 */
     const todayStr = getTodayTaipei();
+const todayCandyKey = 'candy_' + getTodayTaipei();
+const alreadyWonToday = (actorBag.stats[todayCandyKey] === 1);
+let candyWon = (!alreadyWonToday && action !== 'adopt' && Math.random() < (1 / 100));
+if (candyWon) {
+  actorBag.stats[todayCandyKey] = 1;
+}
     const isGoodMorningFirst = (action !== 'adopt' && actorBag.stats.dailyGoodMorningDate !== todayStr);
     const baseChance = (isAdvancedPet || action === 'trick') ? 0.55 : 0.45;
     const willDropTreasure = (action !== 'adopt') && (isGoodMorningFirst || Math.random() < baseChance);
@@ -1925,7 +1932,10 @@ async function gsCore(fn){
       if (actorSeat !== ownerSeat && action !== 'adopt') {
         bag.stats.visits += 1;
       }
-      if (candyWon) { bag.candyVouchers = Number(bag.candyVouchers || 0) + 1; }
+     if (candyWon) {
+  bag.candyVouchers = Number(bag.candyVouchers || 0) + 1;
+  bag.stats['candy_' + getTodayTaipei()] = 1;
+}
       if (treasureDrop) {
         bag.stats.treasures += 1;
         if (treasureDrop.kind === 'gem') {
