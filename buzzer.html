@@ -3,132 +3,167 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>課堂無線即時搶答系統</title>
+    <title>快樂課堂搶答與問答系統</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 QRCode.js 用於動態生成掃描條碼 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- 引入 Tone.js 用於生成搶答與倒數音效 (無需外部音檔) -->
+    <!-- 引入 Tone.js 用於生成搶答與音效 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- 引入 FontAwesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts Inter & Noto Sans TC -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     
     <style>
+        /* 教室聯絡簿：溫暖米白方格筆記紙背景 */
         body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            touch-action: manipulation; /* 防止雙擊縮放，優化手機點擊反應 */
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            touch-action: manipulation;
             user-select: none;
-            /* 明亮童趣的晴空奶油漸層背景 */
-            background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 50%, #FCE7F3 100%);
-            background-attachment: fixed;
+            background-color: #FAF8F2;
+            background-image: 
+                linear-gradient(#ECE7D9 1px, transparent 1px),
+                linear-gradient(90deg, #ECE7D9 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #292524;
         }
-        /* 童趣立體糖果按鈕效果 (紅色搶答鍵 / 綠色開始鍵) */
-        .candy-btn-red {
+
+        /* 聯絡簿經典卡片：2px 炭黑實心邊框 + 硬邊立體陰影 */
+        .nb-card {
+            background-color: #FFFFFF;
+            border: 2px solid #292524;
+            box-shadow: 4px 4px 0 #292524;
+        }
+
+        .nb-card-cream {
+            background-color: #FFFDF7;
+            border: 2px solid #292524;
+            box-shadow: 4px 4px 0 #292524;
+        }
+
+        /* 聯絡簿標題列：鼠尾草綠 & 暖琥珀黃 */
+        .nb-header-sage {
+            background-color: #D1E2C4;
+            border-bottom: 2px solid #292524;
+        }
+
+        .nb-header-amber {
+            background-color: #FDE68A;
+            border-bottom: 2px solid #292524;
+        }
+
+        /* 聯絡簿小型立體按鈕 */
+        .nb-btn {
+            border: 2px solid #292524;
+            box-shadow: 2px 2px 0 #292524;
+            transition: all 0.1s ease;
+        }
+        .nb-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 #292524;
+        }
+
+        /* 老師端超大「開始搶答」鼠尾草綠立體圓鈕 */
+        .nb-big-sage {
+            background-color: #529471;
+            border: 3px solid #292524;
+            box-shadow: 6px 6px 0 #292524;
             transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 12px 0 #DC2626, 0 20px 25px -5px rgba(239, 68, 68, 0.4);
         }
-        .candy-btn-red:active:not(:disabled) {
-            transform: translateY(10px);
-            box-shadow: 0 2px 0 #DC2626, 0 5px 10px -3px rgba(239, 68, 68, 0.4);
+        .nb-big-sage:hover {
+            background-color: #468362;
+            transform: translate(-1px, -1px);
+            box-shadow: 7px 7px 0 #292524;
         }
-        .candy-btn-green {
-            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 12px 0 #059669, 0 20px 30px -5px rgba(16, 185, 129, 0.4);
+        .nb-big-sage:active {
+            transform: translate(5px, 5px);
+            box-shadow: 1px 1px 0 #292524;
         }
-        .candy-btn-green:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 0 #059669, 0 24px 35px -5px rgba(16, 185, 129, 0.5);
+
+        /* 學生端超大「搶答！」磚紅色立體圓鈕 */
+        .nb-big-red {
+            background-color: #DC4C3E;
+            border: 3px solid #292524;
+            box-shadow: 6px 6px 0 #292524;
+            transition: all 0.1s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .candy-btn-green:active {
-            transform: translateY(10px);
-            box-shadow: 0 2px 0 #059669, 0 5px 10px -3px rgba(16, 185, 129, 0.4);
+        .nb-big-red:active {
+            transform: translate(5px, 5px);
+            box-shadow: 1px 1px 0 #292524;
         }
-        .candy-btn-disabled {
-            box-shadow: 0 8px 0 #CBD5E1;
-            transform: translateY(4px);
+
+        /* 學生端按下後的短暫確認態 */
+        .nb-big-sent {
+            background-color: #529471;
+            border: 3px solid #292524;
+            box-shadow: 2px 2px 0 #292524;
+            transform: translate(4px, 4px);
         }
-        /* 活潑呼吸光圈動畫 */
+
+        /* 呼吸光圈提示 */
         @keyframes pulse-ring {
-            0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
-            70% { transform: scale(1.02); box-shadow: 0 0 0 28px rgba(244, 63, 94, 0); }
-            100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+            0% { transform: scale(0.98); box-shadow: 6px 6px 0 #292524, 0 0 0 0 rgba(220, 76, 62, 0.45); }
+            70% { transform: scale(1.02); box-shadow: 6px 6px 0 #292524, 0 0 0 22px rgba(220, 76, 62, 0); }
+            100% { transform: scale(0.98); box-shadow: 6px 6px 0 #292524, 0 0 0 0 rgba(220, 76, 62, 0); }
         }
         .animate-pulse-ring {
-            animation: pulse-ring 1.4s infinite;
+            animation: pulse-ring 1.5s infinite;
         }
-        /* 漂浮雲朵裝飾動畫 */
-        @keyframes float-slow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        .animate-float {
-            animation: float-slow 4s ease-in-out infinite;
-        }
+
         /* 彈出登場動畫 */
         @keyframes pop-in {
-            0% { transform: scale(0.5); opacity: 0; }
-            80% { transform: scale(1.08); opacity: 1; }
+            0% { transform: scale(0.6); opacity: 0; }
+            80% { transform: scale(1.06); opacity: 1; }
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop-in {
-            animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col relative overflow-x-hidden">
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
 
-    <!-- 背景童趣裝飾元素 -->
-    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-60">
-        <i class="fa-solid fa-cloud text-white text-8xl absolute top-16 left-8 animate-float"></i>
-        <i class="fa-solid fa-star text-amber-300 text-5xl absolute top-28 right-12 animate-pulse"></i>
-        <i class="fa-solid fa-cloud text-white text-9xl absolute bottom-12 right-16 animate-float" style="animation-delay: 1.5s;"></i>
-        <i class="fa-solid fa-shapes text-pink-300 text-6xl absolute bottom-20 left-12 animate-bounce" style="animation-duration: 3s;"></i>
-    </div>
-
-    <!-- 頂部導覽列 -->
-    <header class="bg-white/90 backdrop-blur-md border-b-4 border-amber-300 px-4 py-3 flex flex-wrap justify-between items-center sticky top-0 z-40 shadow-sm gap-2">
+    <!-- 頂部聯絡簿風格導覽列 -->
+    <header class="bg-[#FFFDF7] border-b-2 border-[#292524] px-4 py-2.5 flex flex-wrap justify-between items-center sticky top-0 z-40 shadow-sm gap-2">
         <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-400 flex items-center justify-center text-white font-black text-xl shadow-md transform -rotate-3">
+            <div class="w-9 h-9 rounded-xl bg-[#FBBF24] border-2 border-[#292524] shadow-[2px_2px_0_#292524] flex items-center justify-center text-[#292524] font-black text-lg">
                 <i class="fa-solid fa-bell"></i>
             </div>
-            <div>
-                <h1 class="font-black text-lg sm:text-xl text-slate-800 tracking-wide">快樂課堂搶答王</h1>
-            </div>
-            <span id="room-badge" class="bg-sky-100 text-sky-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-sky-300">
-                房號: 載入中...
+            <h1 class="font-black text-lg sm:text-xl text-[#292524] tracking-wide">教室搶答問答本</h1>
+            <span id="room-badge" class="bg-[#E0F2FE] text-[#292524] text-xs sm:text-sm font-black px-3 py-1 rounded-full border-2 border-[#292524]">
+                房號: ----
             </span>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- 連線狀態燈號 (可點擊強制重連) -->
-            <button id="connection-status" onclick="manualReconnect()" title="點擊重新連線" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 cursor-pointer active:scale-95 transition">
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- 連線狀態燈號 -->
+            <button id="connection-status" onclick="manualReconnect()" title="點擊重新連線" class="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#292524] border-2 border-[#292524] cursor-pointer active:scale-95 transition">
                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> 連線中...
             </button>
 
             <!-- 老師端專用：活動模式切換 (即時搶答 vs 回答問題) -->
-            <div id="teacher-activity-switcher" class="flex bg-amber-100/90 p-1 rounded-2xl border-2 border-amber-300">
-                <button id="btn-act-buzzer" onclick="switchActivityMode('buzzer')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-400 text-slate-900 shadow-sm">
+            <div id="teacher-activity-switcher" class="flex bg-[#F5F2EB] p-1 rounded-2xl border-2 border-[#292524]">
+                <button id="btn-act-buzzer" onclick="switchActivityMode('buzzer')" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#FBBF24] text-[#292524] border-2 border-[#292524] cursor-pointer">
                     <i class="fa-solid fa-bolt mr-1"></i>即時搶答
                 </button>
-                <button id="btn-act-qa" onclick="switchActivityMode('qa')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900">
+                <button id="btn-act-qa" onclick="switchActivityMode('qa')" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer">
                     <i class="fa-solid fa-comment-dots mr-1"></i>回答問題
                 </button>
             </div>
 
             <!-- 老師端專用：QR Code 展開/收合控制鈕 -->
-            <button id="btn-toggle-qr" onclick="toggleQrPanel()" class="hidden bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 px-3.5 py-2 rounded-2xl text-sm font-black shadow-sm border-2 border-amber-500 transition flex items-center gap-1.5">
+            <button id="btn-toggle-qr" onclick="toggleQrPanel()" class="hidden nb-btn bg-[#FDE68A] hover:bg-[#FCD34D] text-[#292524] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-qrcode"></i>
-                <span id="qr-toggle-text">展開掃描碼</span>
+                <span id="qr-toggle-text">收合掃描碼</span>
             </button>
 
             <!-- 角色切換按鈕 (僅老師端顯示，學生端掃碼進入時自動隱藏) -->
-            <div id="role-switcher-box" class="flex bg-slate-100 p-1 rounded-2xl border-2 border-slate-200">
-                <button id="btn-mode-teacher" onclick="switchRole('teacher')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-sky-500 text-white shadow-sm">
+            <div id="role-switcher-box" class="flex bg-[#F5F2EB] p-1 rounded-2xl border-2 border-[#292524]">
+                <button id="btn-mode-teacher" onclick="switchRole('teacher')" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#529471] text-white border-2 border-[#292524] cursor-pointer">
                     <i class="fa-solid fa-chalkboard-user mr-1"></i>老師黑板
                 </button>
-                <button id="btn-mode-student" onclick="switchRole('student')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800">
+                <button id="btn-mode-student" onclick="switchRole('student')" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer">
                     <i class="fa-solid fa-mobile-screen mr-1"></i>模擬學生
                 </button>
             </div>
@@ -137,53 +172,52 @@
 
     <!-- 全域提示訊息框 -->
     <div id="toast-msg" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-md w-11/12">
-        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center justify-center gap-2.5 border-2 border-amber-400 text-center">
-            <i class="fa-solid fa-star text-amber-400 shrink-0"></i>
-            <span id="toast-text" class="text-sm font-bold">訊息內容</span>
+        <div class="nb-card-cream px-5 py-3 rounded-2xl flex items-center justify-center gap-2.5 text-center">
+            <i class="fa-solid fa-star text-[#FBBF24] text-lg shrink-0"></i>
+            <span id="toast-text" class="text-sm font-black text-[#292524]">訊息內容</span>
         </div>
     </div>
 
-    <!-- ==================== 老師端介面 (投影黑板模式) ==================== -->
+    <!-- ==================== 老師端介面 (教室聯絡簿投影模式) ==================== -->
     <main id="teacher-view" class="flex-1 container mx-auto p-4 md:p-6 flex flex-col items-center justify-center relative z-10 hidden max-w-5xl">
         
-        <!-- 可開合的 QR Code 掃描面板 -->
-        <div id="qr-collapsible-panel" class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-xl mb-6 transition-all duration-300">
-            <div class="flex justify-between items-center mb-3 pb-2 border-b-2 border-dashed border-amber-200">
+        <!-- 可開合的 QR Code 掃描面板 (聯絡簿鼠尾草綠頁首卡片) -->
+        <div id="qr-collapsible-panel" class="w-full max-w-2xl nb-card-cream rounded-3xl overflow-hidden mb-6 transition-all duration-300">
+            <div class="nb-header-sage px-5 py-3 flex justify-between items-center">
                 <div class="flex items-center gap-2">
-                    <span class="bg-amber-400 text-slate-900 text-xs font-black px-2.5 py-1 rounded-full">邀請加入</span>
-                    <h2 class="text-lg sm:text-xl font-black text-slate-800">請同學用手機掃描 QR Code</h2>
+                    <i class="fa-solid fa-book-open text-[#292524] text-lg"></i>
+                    <h2 class="text-base sm:text-lg font-black text-[#292524]">請同學用平板或手機掃描 QR Code 加入</h2>
                 </div>
-                <button onclick="toggleQrPanel()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-500 flex items-center justify-center transition" title="收合掃描面板">
-                    <i class="fa-solid fa-chevron-up"></i>
+                <button onclick="toggleQrPanel()" class="nb-btn w-8 h-8 rounded-full bg-white hover:bg-rose-100 text-[#292524] flex items-center justify-center cursor-pointer" title="收合掃描面板">
+                    <i class="fa-solid fa-chevron-up text-xs"></i>
                 </button>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center gap-6">
-                <!-- QR Code 白底卡片 -->
-                <div class="bg-white p-3 rounded-2xl border-4 border-sky-200 shadow-md shrink-0">
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+                <!-- QR Code 白底方框 -->
+                <div class="bg-white p-3 rounded-2xl border-2 border-[#292524] shadow-[3px_3px_0_#292524] shrink-0">
                     <div id="qrcode" class="flex items-center justify-center"></div>
                 </div>
 
                 <!-- 右側說明與連結備用區 -->
                 <div class="flex-1 text-center sm:text-left space-y-3 w-full">
-                    <p class="text-slate-600 font-bold text-sm sm:text-base">
-                        <i class="fa-solid fa-1 text-sky-500 mr-1"></i> 掃描條碼進入學生專屬搶答頁<br>
-                        <i class="fa-solid fa-2 text-amber-500 mr-1"></i> 輸入「座號或姓名」<br>
-                        <i class="fa-solid fa-3 text-emerald-500 mr-1"></i> 準備好後老師可點擊右上角收合此視窗
-                    </p>
+                    <div class="space-y-1.5 text-[#292524] font-bold text-sm sm:text-base">
+                        <p><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FBBF24] border-2 border-[#292524] text-xs font-black mr-1.5">1</span>掃描條碼進入學生端畫面</p>
+                        <p><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#D1E2C4] border-2 border-[#292524] text-xs font-black mr-1.5">2</span>輸入「座號或姓名」即可參與</p>
+                    </div>
                     
-                    <div class="bg-slate-100 rounded-2xl p-2 flex items-center justify-between border-2 border-slate-200">
-                        <input id="share-url-input" type="text" readonly class="bg-transparent text-xs text-slate-500 w-full outline-none px-2 font-mono" value="產生連結中...">
-                        <button onclick="copyShareUrl()" class="bg-sky-500 hover:bg-sky-400 text-white text-xs font-black px-3 py-2 rounded-xl shrink-0 transition shadow-sm">
+                    <div class="bg-[#FAF8F2] rounded-2xl p-2 flex items-center justify-between border-2 border-[#292524]">
+                        <input id="share-url-input" type="text" readonly class="bg-transparent text-xs text-stone-600 w-full outline-none px-2 font-mono" value="產生連結中...">
+                        <button onclick="copyShareUrl()" class="nb-btn bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#292524] text-xs font-black px-3 py-1.5 rounded-xl shrink-0 cursor-pointer">
                             <i class="fa-regular fa-copy mr-1"></i>複製網址
                         </button>
                     </div>
 
-                    <div class="flex justify-center sm:justify-start gap-4 pt-1 text-xs font-bold text-slate-400">
-                        <button onclick="createNewRoom()" class="hover:text-amber-600 transition flex items-center gap-1">
+                    <div class="flex justify-center sm:justify-start gap-4 pt-1 text-xs font-black text-stone-600">
+                        <button onclick="createNewRoom()" class="hover:text-[#292524] underline decoration-2 underline-offset-4 transition flex items-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-rotate"></i> 更換新房號
                         </button>
-                        <button onclick="playBeep('win')" class="hover:text-emerald-600 transition flex items-center gap-1">
+                        <button onclick="playBeep('win')" class="hover:text-[#529471] underline decoration-2 underline-offset-4 transition flex items-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-volume-high"></i> 測試音效
                         </button>
                     </div>
@@ -191,149 +225,142 @@
             </div>
         </div>
 
-        <!-- ==================== 老師端區塊 A：即時搶答舞台 ==================== -->
+        <!-- ==================== 老師端區塊 A：極簡即時搶答舞台 (無秒數、無排行、無排除名單) ==================== -->
         <div id="teacher-buzzer-wrapper" class="w-full flex-1 flex flex-col items-center">
-            <!-- 中央核心主舞台：超大開始搶答按鈕 / 搶答進行中 / 確認贏家姓名 -->
-            <div id="teacher-stage" class="w-full flex-1 bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 border-4 border-sky-300 flex flex-col items-center justify-center text-center relative min-h-[380px] shadow-2xl transition-all duration-300">
+            <div id="teacher-stage" class="w-full flex-1 nb-card-cream rounded-[2rem] overflow-hidden flex flex-col min-h-[420px] transition-all duration-300">
                 
-                <!-- 狀態 1: 待機中 -> 中間大大個「開始搶答」按鈕 -->
-                <div id="stage-waiting" class="flex flex-col items-center justify-center w-full py-4">
-                    <div class="mb-6">
-                        <span class="inline-block bg-sky-100 text-sky-700 font-black px-4 py-1.5 rounded-full text-sm mb-2">
-                            <i class="fa-solid fa-lock mr-1"></i> 目前學生按鈕已鎖定
+                <!-- 聯絡簿暖琥珀黃標題橫幅 -->
+                <div class="nb-header-amber px-6 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-[#DC4C3E] text-white border-2 border-[#292524] text-xs font-black px-2.5 py-0.5 rounded-full">
+                            <i class="fa-solid fa-bolt mr-1"></i>即時搶答
                         </span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-700">準備好出題了嗎？</h2>
+                        <span class="font-black text-[#292524] text-sm sm:text-base">專心聽題目，準備好就按搶答！</span>
                     </div>
-
-                    <!-- 中央超大開始搶答按鈕 -->
-                    <button id="btn-teacher-start" onclick="teacherStartRound()" 
-                        class="candy-btn-green w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-500 text-white border-8 border-emerald-200 flex flex-col items-center justify-center cursor-pointer group">
-                        <i class="fa-solid fa-play text-6xl sm:text-7xl mb-3 ml-2 group-hover:scale-110 transition-transform"></i>
-                        <span class="text-3xl sm:text-4xl font-black tracking-wider drop-shadow">開始搶答</span>
-                    </button>
+                    <div class="hidden sm:flex items-center gap-2 text-base">
+                        <span>⭐</span>
+                        <span>✏️</span>
+                    </div>
                 </div>
 
-                <!-- 狀態 2: 開放搶答中 (Active) -->
-                <div id="stage-active" class="hidden flex-col items-center justify-center w-full py-4">
-                    <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-rose-100 border-8 border-rose-300 flex items-center justify-center text-rose-500 text-6xl sm:text-7xl mb-6 animate-pulse-ring">
-                        <i class="fa-solid fa-bullhorn animate-bounce"></i>
-                    </div>
-                    <h2 class="text-4xl sm:text-6xl font-black text-rose-500 tracking-wider mb-3">搶答進行中！</h2>
-                    <p class="text-slate-500 font-bold text-lg sm:text-xl mb-8">同學們快按下手機上的紅色按鈕！</p>
+                <!-- 極簡三態主舞台內容區 -->
+                <div class="flex-1 p-6 sm:p-10 flex flex-col items-center justify-center text-center relative">
                     
-                    <!-- 取消/重新鎖定小按鈕 -->
-                    <button onclick="teacherResetRound()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-6 py-3 rounded-2xl transition flex items-center gap-2">
-                        <i class="fa-solid fa-rotate-left"></i> 取消並鎖定
-                    </button>
-                </div>
+                    <!-- 狀態 1: 待機中 -> 中央一顆聯絡簿風格立體鼠尾草綠「開始搶答」大按鈕 -->
+                    <div id="stage-waiting" class="flex flex-col items-center justify-center w-full py-4">
+                        <button id="btn-teacher-start" onclick="teacherStartRound()" 
+                            class="nb-big-sage w-64 h-64 sm:w-72 sm:h-72 rounded-full text-white flex flex-col items-center justify-center cursor-pointer group">
+                            <i class="fa-solid fa-play text-6xl sm:text-7xl mb-3 ml-2 group-hover:scale-110 transition-transform drop-shadow"></i>
+                            <span class="text-3xl sm:text-4xl font-black tracking-wider drop-shadow">開始搶答</span>
+                        </button>
+                    </div>
 
-                <!-- 狀態 3: 確認搶答成功 -> 中間呈現姓名 + 下方重新開始按鍵 -->
-                <div id="stage-winner" class="hidden flex-col items-center justify-center w-full py-2">
-                    <div class="inline-flex items-center gap-2 bg-amber-400 text-slate-900 font-black px-5 py-2 rounded-full text-base sm:text-lg shadow-md mb-4 animate-bounce">
-                        <i class="fa-solid fa-crown text-xl"></i> 搶答成功！請回答
-                    </div>
-                    
-                    <!-- 贏家超大姓名展示框 -->
-                    <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-amber-400 rounded-3xl px-8 py-6 sm:px-14 sm:py-8 mb-4 shadow-inner animate-pop-in max-w-full">
-                        <div id="winner-name" class="text-5xl sm:text-7xl md:text-8xl font-black text-slate-800 break-words tracking-tight">
-                            王小明
+                    <!-- 狀態 2: 搶答進行中 -> 中央顯示「搶答進行中！」與「重新開始」取消按鈕 (無倒數計時器) -->
+                    <div id="stage-active" class="hidden flex-col items-center justify-center w-full py-4">
+                        <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#FEE2E2] border-[3px] border-[#292524] shadow-[5px_5px_0_#292524] flex items-center justify-center text-[#DC4C3E] text-6xl sm:text-7xl mb-7">
+                            <i class="fa-solid fa-bullhorn animate-bounce"></i>
                         </div>
+                        <h2 class="text-4xl sm:text-6xl font-black text-[#DC4C3E] tracking-wider mb-8">
+                            搶答進行中！
+                        </h2>
+                        
+                        <button onclick="teacherResetRound()" class="nb-btn bg-[#F5F2EB] hover:bg-[#E7E2D5] text-[#292524] font-black text-base sm:text-lg px-7 py-3 rounded-2xl flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i> 重新開始
+                        </button>
                     </div>
 
-                    <div id="winner-time" class="text-amber-700 font-black text-base sm:text-lg bg-amber-200/60 px-4 py-1.5 rounded-full mb-8">
-                        <i class="fa-solid fa-stopwatch mr-1"></i> 反應時間: 0.00 秒
+                    <!-- 狀態 3: 搶答結果揭曉 -> 中央超大字體直接顯示被抽中的學生姓名，下方一顆「重新開始」按鈕 -->
+                    <div id="stage-winner" class="hidden flex-col items-center justify-center w-full py-2">
+                        <div class="inline-flex items-center gap-2 bg-[#FBBF24] text-[#292524] border-2 border-[#292524] shadow-[3px_3px_0_#292524] font-black px-5 py-1.5 rounded-full text-base sm:text-lg mb-5">
+                            <i class="fa-solid fa-crown"></i> 搶答成功！請回答
+                        </div>
+                        
+                        <!-- 贏家超大姓名展示框 -->
+                        <div class="bg-[#FAF8F2] border-[3px] border-[#292524] shadow-[6px_6px_0_#292524] rounded-3xl px-10 py-8 sm:px-16 sm:py-10 mb-8 animate-pop-in max-w-full">
+                            <div id="winner-name" class="text-5xl sm:text-7xl md:text-8xl font-black text-[#292524] break-words tracking-tight">
+                                王小明
+                            </div>
+                        </div>
+
+                        <!-- 下方重新開始按鈕 -->
+                        <button onclick="teacherResetRound()" 
+                            class="nb-btn bg-[#D1E2C4] hover:bg-[#BED6AC] text-[#292524] font-black text-xl sm:text-2xl px-12 py-4 rounded-2xl flex items-center gap-3 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i> 重新開始
+                        </button>
                     </div>
 
-                    <!-- 下方重新開始按鍵 -->
-                    <button onclick="teacherResetRound()" 
-                        class="bg-sky-500 hover:bg-sky-400 active:translate-y-1 text-white font-black text-xl sm:text-2xl px-10 py-5 rounded-3xl shadow-[0_8px_0_#0284c7] transition flex items-center gap-3 cursor-pointer">
-                        <i class="fa-solid fa-rotate-right"></i> 重新開始 (下一題)
-                    </button>
-                </div>
-            </div>
-
-            <!-- 底部手速排行榜 -->
-            <div class="w-full max-w-2xl mt-5 bg-white/80 backdrop-blur-sm rounded-3xl p-4 border-2 border-slate-200 shadow-sm">
-                <h3 class="text-xs font-black text-slate-500 uppercase tracking-wider mb-2.5 flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-medal text-amber-500"></i> 本回合手速排行
-                </h3>
-                <div id="buzz-history-list" class="flex flex-wrap justify-center gap-2">
-                    <span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== 老師端區塊 B：全班回答問題舞台 ==================== -->
+        <!-- ==================== 老師端區塊 B：全班回答問題舞台 (聯絡簿卡片風格) ==================== -->
         <div id="teacher-qa-wrapper" class="w-full flex-1 hidden flex-col items-center">
-            <div class="w-full flex-1 bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-8 border-4 border-purple-300 flex flex-col justify-between shadow-2xl min-h-[420px]">
+            <div class="w-full flex-1 nb-card-cream rounded-[2rem] overflow-hidden flex flex-col justify-between min-h-[440px]">
                 
-                <!-- 頂部題目設定與控制列 -->
-                <div class="w-full space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-purple-200">
-                        <div class="flex items-center gap-2">
-                            <span class="w-9 h-9 rounded-xl bg-purple-500 text-white flex items-center justify-center text-lg shadow-sm">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </span>
-                            <h2 class="text-xl sm:text-2xl font-black text-slate-800">全班文字問答板</h2>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span id="qa-count-badge" class="bg-purple-100 text-purple-700 font-black px-4 py-1.5 rounded-full text-sm border-2 border-purple-200">
-                                <i class="fa-solid fa-users mr-1"></i> 已作答：0 人
-                            </span>
-                        </div>
+                <!-- 聯絡簿鼠尾草綠頁首 -->
+                <div class="nb-header-sage px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-[#FBBF24] border-2 border-[#292524] text-[#292524] flex items-center justify-center text-base">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-black text-[#292524]">全班文字問答板</h2>
                     </div>
+                    <span id="qa-count-badge" class="bg-white text-[#292524] font-black px-4 py-1 rounded-full text-sm border-2 border-[#292524]">
+                        <i class="fa-solid fa-users mr-1"></i> 已作答：0 人
+                    </span>
+                </div>
 
-                    <!-- 題目輸入區 -->
-                    <div class="flex flex-col sm:flex-row gap-3">
+                <div class="flex-1 p-6 sm:p-8 flex flex-col justify-between">
+                    <!-- 題目輸入區與控制按鈕 -->
+                    <div class="flex flex-col sm:flex-row gap-3 pb-5 border-b-2 border-dashed border-stone-300">
                         <input type="text" id="teacher-qa-question-input" placeholder="輸入題目（選填，例如：你覺得主角為什麼這樣做？）" 
-                            class="flex-1 bg-purple-50/70 border-2 border-purple-200 focus:border-purple-500 rounded-2xl px-4 py-3 text-base sm:text-lg font-bold text-slate-800 outline-none transition">
+                            class="flex-1 bg-[#FAF8F2] border-2 border-[#292524] focus:bg-white rounded-2xl px-4 py-3 text-base sm:text-lg font-bold text-[#292524] outline-none transition">
                         
-                        <!-- 狀態控制按鈕群 -->
                         <div class="flex gap-2 shrink-0 justify-end">
-                            <button id="btn-qa-start" onclick="teacherStartQA()" class="bg-emerald-500 hover:bg-emerald-400 active:translate-y-0.5 text-white font-black px-6 py-3 rounded-2xl shadow-[0_5px_0_#059669] transition flex items-center gap-2">
+                            <button id="btn-qa-start" onclick="teacherStartQA()" class="nb-btn bg-[#529471] hover:bg-[#468362] text-white font-black px-6 py-3 rounded-2xl flex items-center gap-2 cursor-pointer">
                                 <i class="fa-solid fa-play"></i> 開始作答
                             </button>
-                            <button id="btn-qa-end" onclick="teacherEndQA()" class="hidden bg-rose-500 hover:bg-rose-400 active:translate-y-0.5 text-white font-black px-6 py-3 rounded-2xl shadow-[0_5px_0_#DC2626] transition flex items-center gap-2 animate-pulse">
+                            <button id="btn-qa-end" onclick="teacherEndQA()" class="hidden nb-btn bg-[#DC4C3E] hover:bg-[#C53D30] text-white font-black px-6 py-3 rounded-2xl flex items-center gap-2 animate-pulse cursor-pointer">
                                 <i class="fa-solid fa-flag-checkered"></i> 結束並公開答案
                             </button>
-                            <button id="btn-qa-reset" onclick="teacherResetQA()" class="hidden bg-sky-500 hover:bg-sky-400 active:translate-y-0.5 text-white font-black px-6 py-3 rounded-2xl shadow-[0_5px_0_#0284c7] transition flex items-center gap-2">
+                            <button id="btn-qa-reset" onclick="teacherResetQA()" class="hidden nb-btn bg-[#FBBF24] hover:bg-[#F59E0B] text-[#292524] font-black px-6 py-3 rounded-2xl flex items-center gap-2 cursor-pointer">
                                 <i class="fa-solid fa-rotate-right"></i> 下一題 (清空)
                             </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- 中央內容顯示區 -->
-                <div class="flex-1 my-5 flex flex-col justify-center">
-                    <!-- 狀態 1：待機中 -->
-                    <div id="qa-stage-waiting" class="text-center py-10">
-                        <div class="w-20 h-20 rounded-3xl bg-purple-100 text-purple-500 flex items-center justify-center text-4xl mx-auto mb-4">
-                            <i class="fa-solid fa-chalkboard"></i>
+                    <!-- 中央內容顯示區 -->
+                    <div class="flex-1 my-5 flex flex-col justify-center">
+                        <!-- 狀態 1：待機中 -->
+                        <div id="qa-stage-waiting" class="text-center py-8">
+                            <div class="w-20 h-20 rounded-3xl bg-[#FDE68A] border-2 border-[#292524] shadow-[3px_3px_0_#292524] text-[#292524] flex items-center justify-center text-4xl mx-auto mb-4">
+                                <i class="fa-solid fa-chalkboard"></i>
+                            </div>
+                            <h3 class="text-2xl font-black text-[#292524] mb-2">準備好讓全班一起回答了嗎？</h3>
+                            <p class="text-stone-600 font-bold text-sm">可先在上方輸入題目（或口頭出題），接著點擊綠色「開始作答」</p>
                         </div>
-                        <h3 class="text-2xl font-black text-slate-700 mb-2">準備好讓全班一起回答了嗎？</h3>
-                        <p class="text-slate-500 font-bold text-sm">可先在上方輸入題目（或口頭出題），接著點擊綠色「開始作答」</p>
-                    </div>
 
-                    <!-- 狀態 2：作答進行中 (顯示已交卷名單氣泡，隱藏內容保持神祕感) -->
-                    <div id="qa-stage-collecting" class="hidden flex-col items-center text-center py-6">
-                        <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 font-black px-5 py-2 rounded-full text-base mb-4 border-2 border-emerald-300">
-                            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span> 全班作答中！學生平板已開放輸入
+                        <!-- 狀態 2：作答進行中 (顯示已交卷名單氣泡，隱藏內容保持神祕感) -->
+                        <div id="qa-stage-collecting" class="hidden flex-col items-center text-center py-6">
+                            <div class="inline-flex items-center gap-2 bg-[#D1E2C4] text-[#292524] font-black px-5 py-2 rounded-full text-base mb-4 border-2 border-[#292524] shadow-[2px_2px_0_#292524]">
+                                <span class="w-3 h-3 rounded-full bg-[#529471] animate-ping"></span> 全班作答中！學生平板已開放輸入
+                            </div>
+                            <p class="text-stone-600 font-bold text-sm mb-5">已送出答案的同學名單（點擊上方紅色「結束並公開答案」即可揭曉內容）：</p>
+                            <div id="qa-submitted-names" class="flex flex-wrap justify-center gap-2.5 max-w-3xl">
+                                <span class="text-stone-400 text-sm font-bold">目前還沒有同學送出喔...</span>
+                            </div>
                         </div>
-                        <p class="text-slate-500 font-bold text-sm mb-5">已送出答案的同學名單（點擊上方紅色「結束並公開答案」即可揭曉內容）：</p>
-                        <div id="qa-submitted-names" class="flex flex-wrap justify-center gap-2.5 max-w-3xl">
-                            <span class="text-slate-400 text-sm font-bold">目前還沒有同學送出喔...</span>
-                        </div>
-                    </div>
 
-                    <!-- 狀態 3：結束作答 -> 顯示所有同學回答卡片 (可點擊放大) -->
-                    <div id="qa-stage-results" class="hidden flex-col w-full">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-sm font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
-                                <i class="fa-solid fa-hand-pointer mr-1"></i> 點擊任一張卡片可放大檢視！
-                            </span>
-                        </div>
-                        <div id="qa-answers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[420px] overflow-y-auto p-1">
-                            <!-- 動態產生回答卡片 -->
+                        <!-- 狀態 3：結束作答 -> 顯示所有同學回答卡片 (可點擊放大) -->
+                        <div id="qa-stage-results" class="hidden flex-col w-full">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-black text-[#292524] bg-[#FDE68A] border-2 border-[#292524] px-3 py-1 rounded-full">
+                                    <i class="fa-solid fa-hand-pointer mr-1"></i> 點擊任一張卡片可放大檢視！
+                                </span>
+                            </div>
+                            <div id="qa-answers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[420px] overflow-y-auto p-1">
+                                <!-- 動態產生回答卡片 -->
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -342,148 +369,149 @@
     </main>
 
     <!-- 全螢幕放大檢視學生回答 Modal -->
-    <div id="qa-detail-modal" onclick="closeQaModal(event)" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div onclick="event.stopPropagation()" class="bg-white rounded-[2rem] border-4 border-amber-400 max-w-2xl w-full p-6 sm:p-10 shadow-2xl relative animate-pop-in">
-            <button onclick="closeQaModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-500 flex items-center justify-center text-xl font-black transition">
+    <div id="qa-detail-modal" onclick="closeQaModal(event)" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="nb-card-cream rounded-[2rem] max-w-2xl w-full p-6 sm:p-10 relative animate-pop-in">
+            <button onclick="closeQaModal()" class="nb-btn absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-rose-100 text-[#292524] flex items-center justify-center text-xl font-black cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-black px-4 py-1.5 rounded-full text-base mb-4 border-2 border-amber-300">
+            <div class="inline-flex items-center gap-2 bg-[#FBBF24] text-[#292524] font-black px-4 py-1.5 rounded-full text-base mb-4 border-2 border-[#292524]">
                 <i class="fa-solid fa-user-graduate"></i>
                 <span id="modal-student-name">王小明</span> 的回答
             </div>
-            <div class="bg-sky-50/80 border-2 border-sky-200 rounded-3xl p-6 sm:p-8 min-h-[160px] flex items-center justify-center text-center">
-                <p id="modal-student-answer" class="text-2xl sm:text-4xl font-black text-slate-800 leading-relaxed break-words whitespace-pre-wrap w-full">
+            <div class="bg-[#FAF8F2] border-2 border-[#292524] rounded-3xl p-6 sm:p-8 min-h-[160px] flex items-center justify-center text-center">
+                <p id="modal-student-answer" class="text-2xl sm:text-4xl font-black text-[#292524] leading-relaxed break-words whitespace-pre-wrap w-full">
                     答案內容
                 </p>
             </div>
             <div class="mt-6 text-center">
-                <button onclick="closeQaModal()" class="bg-slate-800 hover:bg-slate-700 text-white font-black px-8 py-3 rounded-2xl transition">
+                <button onclick="closeQaModal()" class="nb-btn bg-[#D1E2C4] hover:bg-[#BED6AC] text-[#292524] font-black px-8 py-3 rounded-2xl cursor-pointer">
                     關閉視窗
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 學生端介面 (極簡單鍵模式 + 問答作答模式) ==================== -->
+    <!-- ==================== 學生端介面 (極簡單鍵搶答 + 問答作答雙模式) ==================== -->
     <main id="student-view" class="flex-1 flex flex-col items-center justify-between p-5 max-w-md mx-auto w-full relative z-10 hidden">
         
         <!-- 學生身分輸入卡片 (掃描進去第一步：輸入姓名) -->
-        <div id="student-login-card" class="w-full my-auto bg-white/95 backdrop-blur-md rounded-[2rem] p-8 border-4 border-amber-300 shadow-2xl text-center">
-            <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner transform rotate-3">
-                <i class="fa-solid fa-face-smile-wink"></i>
+        <div id="student-login-card" class="w-full my-auto nb-card-cream rounded-3xl overflow-hidden text-center">
+            <div class="nb-header-amber px-6 py-3.5">
+                <h2 class="text-xl font-black text-[#292524]">哈囉！請輸入姓名</h2>
             </div>
-            <h2 class="text-2xl font-black text-slate-800 mb-2">哈囉！請輸入姓名</h2>
             
-            <form onsubmit="handleStudentJoin(event)" class="space-y-4 mt-5">
-                <input type="text" id="student-name-input" maxlength="12" required placeholder="例如：5號 陳小美" 
-                    class="w-full bg-sky-50 border-4 border-sky-200 focus:border-amber-400 rounded-2xl px-4 py-4 text-center text-2xl font-black text-slate-800 outline-none transition placeholder:text-slate-300">
-                <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 active:translate-y-1 text-slate-900 font-black text-xl py-4 rounded-2xl shadow-[0_6px_0_#D97706] transition">
-                    準備搶答！ <i class="fa-solid fa-rocket ml-1"></i>
-                </button>
-            </form>
+            <div class="p-7">
+                <div class="w-16 h-16 bg-[#D1E2C4] border-2 border-[#292524] shadow-[3px_3px_0_#292524] text-[#292524] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-5">
+                    <i class="fa-solid fa-pencil"></i>
+                </div>
+                
+                <form onsubmit="handleStudentJoin(event)" class="space-y-4">
+                    <input type="text" id="student-name-input" maxlength="12" required placeholder="例如：5號 陳小美" 
+                        class="w-full bg-[#FAF8F2] border-2 border-[#292524] focus:bg-white rounded-2xl px-4 py-4 text-center text-2xl font-black text-[#292524] outline-none transition placeholder:text-stone-400">
+                    <button type="submit" class="w-full nb-btn bg-[#FBBF24] hover:bg-[#F59E0B] text-[#292524] font-black text-xl py-4 rounded-2xl cursor-pointer">
+                        進入教室！ <i class="fa-solid fa-rocket ml-1"></i>
+                    </button>
+                </form>
+            </div>
         </div>
 
         <!-- 學生搶答與作答主畫面 (登入後直接顯示) -->
         <div id="student-buzzer-area" class="w-full flex-1 flex flex-col items-center justify-between hidden py-2">
             
             <!-- 頂部極簡名牌 -->
-            <div class="w-full bg-white/90 rounded-2xl px-4 py-3 border-2 border-sky-200 shadow-sm flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span id="student-live-dot" class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span id="display-student-name" class="font-black text-slate-800 text-lg">學生</span>
+            <div class="w-full nb-card-cream rounded-2xl px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <span id="student-live-dot" class="w-3 h-3 rounded-full bg-[#529471] animate-ping"></span>
+                    <span id="display-student-name" class="font-black text-[#292524] text-lg">學生</span>
                 </div>
-                <button onclick="editStudentName()" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl hover:bg-slate-200 transition">
+                <button onclick="editStudentName()" class="nb-btn text-xs font-black text-[#292524] bg-[#FDE68A] px-3 py-1.5 rounded-xl cursor-pointer">
                     改名字
                 </button>
             </div>
 
-            <!-- 學生模式 A：搶答按鈕區 -->
-            <div id="student-mode-buzzer-box" class="w-full flex-1 flex flex-col items-center justify-between">
-                <!-- 中央狀態提示氣泡 -->
-                <div class="text-center my-2 mt-4">
-                    <div id="student-status-badge" class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-white text-slate-500 border-2 border-slate-200 shadow-sm mb-1.5">
-                        <i class="fa-solid fa-lock"></i> 等待老師開始
-                    </div>
-                    <p id="student-status-desc" class="text-slate-600 font-bold text-sm">按鈕變紅時用力按下去！</p>
-                </div>
-
-                <!-- 核心單一按鍵：超大糖果搶答按鈕 -->
+            <!-- 學生模式 A：極簡搶答按鈕區 (永遠可點擊，不顯示等待鎖定或勝負結果) -->
+            <div id="student-mode-buzzer-box" class="w-full flex-1 flex flex-col items-center justify-center">
                 <div class="my-auto flex items-center justify-center w-full py-2">
-                    <button id="main-buzzer-btn" disabled onclick="studentTriggerBuzz()" 
-                        class="candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed relative overflow-hidden">
-                        <i id="buzzer-icon" class="fa-solid fa-lock text-6xl mb-3"></i>
-                        <span id="buzzer-label" class="text-3xl font-black tracking-widest">等待中</span>
+                    <button id="main-buzzer-btn" onclick="studentTriggerBuzz()" 
+                        class="nb-big-red w-64 h-64 sm:w-72 sm:h-72 rounded-full text-white flex flex-col items-center justify-center cursor-pointer animate-pulse-ring relative overflow-hidden">
+                        <i id="buzzer-icon" class="fa-solid fa-bell text-7xl mb-2 drop-shadow"></i>
+                        <span id="buzzer-label" class="text-4xl font-black tracking-widest drop-shadow">搶答！</span>
                     </button>
                 </div>
-                <div class="h-2"></div>
             </div>
 
             <!-- 學生模式 B：全班文字回答問題區 -->
             <div id="student-mode-qa-box" class="w-full flex-1 hidden flex-col justify-center my-3">
-                <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-6 border-4 border-purple-300 shadow-xl space-y-4">
-                    <!-- 狀態標籤 -->
-                    <div class="text-center">
-                        <span id="student-qa-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-black bg-purple-100 text-purple-700 border-2 border-purple-200">
+                <div class="nb-card-cream rounded-3xl overflow-hidden">
+                    <div class="nb-header-sage px-5 py-3 text-center">
+                        <span id="student-qa-badge" class="inline-flex items-center gap-1.5 text-sm font-black text-[#292524]">
                             <i class="fa-solid fa-hourglass-half"></i> 等待老師開放作答
                         </span>
                     </div>
 
-                    <!-- 老師出的題目顯示框 -->
-                    <div id="student-qa-question-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-center">
-                        <span class="text-xs font-black text-amber-600 block mb-1">題目：</span>
-                        <p id="student-qa-question-text" class="text-base sm:text-lg font-black text-slate-800"></p>
-                    </div>
+                    <div class="p-6 space-y-4">
+                        <!-- 老師出的題目顯示框 -->
+                        <div id="student-qa-question-box" class="hidden bg-[#FEF3C7] border-2 border-[#292524] rounded-2xl p-3.5 text-center">
+                            <span class="text-xs font-black text-stone-600 block mb-1">題目：</span>
+                            <p id="student-qa-question-text" class="text-base sm:text-lg font-black text-[#292524]"></p>
+                        </div>
 
-                    <!-- 輸入回答表單 -->
-                    <form onsubmit="studentSubmitQA(event)" class="space-y-3">
-                        <textarea id="student-qa-input" rows="4" disabled placeholder="等待老師按開始後，在這裡輸入你的答案..." 
-                            class="w-full bg-slate-100 border-4 border-slate-200 focus:border-purple-400 rounded-2xl p-4 text-lg font-bold text-slate-800 outline-none transition resize-none disabled:opacity-60"></textarea>
-                        
-                        <button type="submit" id="btn-student-qa-submit" disabled 
-                            class="w-full bg-slate-300 text-slate-500 font-black text-xl py-4 rounded-2xl transition cursor-not-allowed">
-                            等待開放作答
-                        </button>
-                    </form>
+                        <!-- 輸入回答表單 -->
+                        <form onsubmit="studentSubmitQA(event)" class="space-y-3">
+                            <textarea id="student-qa-input" rows="4" disabled placeholder="等待老師按開始後，在這裡輸入你的答案..." 
+                                class="w-full bg-[#FAF8F2] border-2 border-[#292524] focus:bg-white rounded-2xl p-4 text-lg font-bold text-[#292524] outline-none transition resize-none disabled:opacity-60"></textarea>
+                            
+                            <button type="submit" id="btn-student-qa-submit" disabled 
+                                class="w-full nb-btn bg-stone-200 text-stone-500 font-black text-xl py-4 rounded-2xl cursor-not-allowed">
+                                等待開放作答
+                            </button>
+                        </form>
 
-                    <!-- 已送出提示 -->
-                    <div id="student-qa-submitted-hint" class="hidden text-center text-xs font-bold text-emerald-600 bg-emerald-50 py-2 px-3 rounded-xl border border-emerald-200">
-                        <i class="fa-solid fa-circle-check mr-1"></i> 已送出！老師結束前都可以修改再按一次送出
+                        <!-- 已送出提示 -->
+                        <div id="student-qa-submitted-hint" class="hidden text-center text-xs font-black text-[#292524] bg-[#D1E2C4] border-2 border-[#292524] py-2 px-3 rounded-xl">
+                            <i class="fa-solid fa-circle-check mr-1"></i> 已送出！老師結束前都可以修改再按一次送出
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Firebase SDK 與應用程式邏輯 (升級為 Realtime Database 極速 WebSocket 版) -->
+    <!-- Firebase SDK 與應用程式邏輯 (Realtime Database 極速 WebSocket 版) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, get, onValue, push, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // 全域狀態變數
         let app, db;
-        // 產生每台平板專屬識別碼 (免除全班同時匿名登入造成的塞車卡頓)
         const myClientId = 'dev_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
         let roomId = '';
-        let role = 'teacher'; // 'teacher' 或 'student'
+        let role = 'teacher'; // 'teacher' | 'student'
         let activityMode = 'buzzer'; // 'buzzer' (即時搶答) | 'qa' (回答問題)
         let isLockedStudentMode = false;
         let studentName = '';
-        let currentRoundStatus = 'waiting'; // 'waiting' | 'active' | 'won'
         let qaStatus = 'waiting'; // 'waiting' | 'collecting' | 'ended'
         let qaQuestion = '';
-        let qaAnswersMap = {}; // 儲存所有學生的回答物件
+        let qaAnswersMap = {};
         let hasSubmittedQA = false;
-        let latestRoomData = null;
         let lastAppliedUpdate = 0;
-        let roundStartTime = 0;
-        let hasBuzzedThisRound = false;
         let isQrOpen = true;
         let unsubscribeRoom = null;
-        let unsubscribeBuzzes = null;
+        let unsubscribePresses = null;
         let unsubscribeQaAnswers = null;
         let wakeLock = null;
 
-        // Firebase 設定 (包含 Realtime Database 亞洲新加坡高速節點網址)
+        // 極簡即時搶答專用：靜默收集與不重複隨機抽籤變數
+        const SILENT_COLLECT_MS = 2200; // 靜默收集 2.2 秒
+        let buzzerStage = 'waiting'; // 'waiting' | 'active' | 'won'
+        let roundStartAt = 0;
+        let collectTimer = null;
+        let latePickTimer = null;
+        let pressesMap = new Map(); // 儲存所有學生的獨立按下紀錄 { clientId -> { clientId, name, pressedAt } }
+        let pickedClientIds = new Set(); // 本輪已抽過的學生 ID（全員輪過一輪自動清空重置）
+        let buzzCooldownTimer = null;
+
+        // Firebase 設定 (Realtime Database 亞洲新加坡高速節點)
         const firebaseConfig = {
             apiKey: "AIzaSyBEa8PTvy8wtAQ2BdKB3AodrYS1P31RtA0",
             authDomain: "class-buzzer-50b44.firebaseapp.com",
@@ -494,7 +522,7 @@
             appId: "1:143611940418:web:33a0059edf38495540a7db"
         };
 
-        // 防止平板螢幕在等待時休眠斷線
+        // 防止平板螢幕休眠斷線
         async function requestWakeLock() {
             try {
                 if ('wakeLock' in navigator && !wakeLock) {
@@ -503,9 +531,7 @@
                         wakeLock = null;
                     });
                 }
-            } catch (e) {
-                // 部分舊瀏覽器不支援則靜默略過
-            }
+            } catch (e) {}
         }
 
         // 初始化音效合成器 (Tone.js)
@@ -536,9 +562,10 @@
         };
 
         // 顯示自訂提示訊息
-        window.showToast = function(msg, duration = 3500) {
+        window.showToast = function(msg, duration = 3200) {
             const toast = document.getElementById('toast-msg');
             const text = document.getElementById('toast-text');
+            if (!toast || !text) return;
             text.textContent = msg;
             toast.classList.remove('hidden');
             setTimeout(() => {
@@ -553,42 +580,40 @@
             if (!badge) return;
             badge.classList.remove('hidden');
             if (state === 'ok') {
-                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 cursor-pointer active:scale-95 transition";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${text || '極速連線中'}`;
-                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-emerald-400 animate-ping";
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1.5 rounded-full bg-[#D1E2C4] text-[#292524] border-2 border-[#292524] cursor-pointer active:scale-95 transition";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#529471]"></span> ${text || '極速連線中'}`;
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-[#529471] animate-ping";
             } else if (state === 'error') {
-                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 cursor-pointer active:scale-95 transition";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> ${text || '點我重連'}`;
-                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-rose-500";
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1.5 rounded-full bg-[#FEE2E2] text-[#DC4C3E] border-2 border-[#292524] cursor-pointer active:scale-95 transition";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#DC4C3E]"></span> ${text || '點我重連'}`;
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-[#DC4C3E]";
             } else {
-                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 cursor-pointer active:scale-95 transition";
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#292524] border-2 border-[#292524] cursor-pointer active:scale-95 transition";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> ${text || '連線中...'}`;
-                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-amber-400 animate-pulse";
+                if (studentDot) studentDot.className = "w-3 h-3 rounded-full bg-amber-500 animate-pulse";
             }
         }
 
         // 手動重新連線
         window.manualReconnect = async function() {
-            showToast("正在重新建立極速連線...");
+            showToast("正在重新建立連線...");
             updateConnectionBadge('loading', '重連中...');
             setupRoomListener();
             await forceSyncRoomState(true);
         };
 
-        // 主動抓取最新狀態 (Realtime Database 毫秒級讀取)
+        // 主動同步狀態 (主要用於同步活動模式切換與 QA 問答狀態)
         window.forceSyncRoomState = async function(showFeedback = false) {
             if (!db || !roomId) return;
             try {
                 const roomRef = ref(db, `buzzer_rooms/${roomId}/state`);
                 const snap = await get(roomRef);
-                updateConnectionBadge('ok', '極速已同步');
+                updateConnectionBadge('ok', '極速連線中');
                 if (snap.exists()) {
                     handleRoomSnapshotData(snap.val());
-                } else {
-                    updateUIState('waiting', null);
                 }
                 if (showFeedback) {
-                    showToast("已同步最新搶答狀態！");
+                    showToast("已同步最新教室狀態！");
                 }
             } catch (e) {
                 console.warn("主動同步狀態失敗:", e);
@@ -601,6 +626,7 @@
             isQrOpen = !isQrOpen;
             const panel = document.getElementById('qr-collapsible-panel');
             const toggleText = document.getElementById('qr-toggle-text');
+            if (!panel || !toggleText) return;
             
             if (isQrOpen) {
                 panel.classList.remove('hidden');
@@ -639,7 +665,6 @@
                 app = initializeApp(firebaseConfig);
                 db = getDatabase(app);
 
-                // 監聽 Realtime Database 專屬的 WebSocket 連線狀態 (.info/connected)
                 const connectedRef = ref(db, '.info/connected');
                 onValue(connectedRef, (snap) => {
                     if (snap.val() === true) {
@@ -654,10 +679,9 @@
             } catch (err) {
                 console.error("Firebase 初始化失敗:", err);
                 updateConnectionBadge('error', '初始化失敗');
-                showToast("⚠️ 請確認已在 Firebase Console 開啟「Realtime Database (新加坡節點)」！", 8000);
+                showToast("⚠️ 請確認已在 Firebase Console 開啟 Realtime Database！", 8000);
             }
 
-            // 監聽平板螢幕喚醒 / 切換回分頁事件
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') {
                     requestWakeLock();
@@ -665,12 +689,12 @@
                 }
             });
 
-            // 學生端每 1 秒做一次超輕量備援檢查，防止學校 Wi-Fi 偶發封包遺失
+            // 學生端輕量備援輪詢（確保不錯過活動模式或 QA 題目狀態切換）
             setInterval(() => {
                 if (role === 'student' && document.visibilityState === 'visible' && db) {
                     forceSyncRoomState(false);
                 }
-            }, 1000);
+            }, 1500);
         }
 
         function updateUrlParams(rId, rRole) {
@@ -721,8 +745,8 @@
                 actSwitcher.classList.add('flex');
                 document.getElementById('qr-toggle-text').textContent = isQrOpen ? '收合掃描碼' : '展開掃描碼';
                 
-                btnTeacher.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-sky-500 text-white shadow-sm";
-                btnStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800";
+                btnTeacher.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#529471] text-white border-2 border-[#292524] cursor-pointer";
+                btnStudent.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer";
                 generateQRCode();
             } else {
                 teacherView.classList.add('hidden');
@@ -731,8 +755,8 @@
                 actSwitcher.classList.add('hidden');
                 actSwitcher.classList.remove('flex');
                 
-                btnStudent.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-400 text-slate-900 shadow-sm";
-                btnTeacher.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-500 hover:text-slate-800";
+                btnStudent.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#FBBF24] text-[#292524] border-2 border-[#292524] cursor-pointer";
+                btnTeacher.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer";
                 
                 if (studentName) {
                     document.getElementById('student-login-card').classList.add('hidden');
@@ -769,8 +793,8 @@
 
             if (activityMode === 'qa') {
                 if (btnBuzzer && btnQa) {
-                    btnQa.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-purple-500 text-white shadow-sm";
-                    btnBuzzer.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900";
+                    btnQa.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#FBBF24] text-[#292524] border-2 border-[#292524] cursor-pointer";
+                    btnBuzzer.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer";
                 }
                 tBuzzerWrap.classList.add('hidden');
                 tQaWrap.classList.remove('hidden');
@@ -781,8 +805,8 @@
                 sQaBox.classList.add('flex');
             } else {
                 if (btnBuzzer && btnQa) {
-                    btnBuzzer.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-400 text-slate-900 shadow-sm";
-                    btnQa.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black transition-all text-slate-600 hover:text-slate-900";
+                    btnBuzzer.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all bg-[#FBBF24] text-[#292524] border-2 border-[#292524] cursor-pointer";
+                    btnQa.className = "px-3 py-1 rounded-xl text-xs sm:text-sm font-black transition-all text-stone-600 hover:text-[#292524] cursor-pointer";
                 }
                 tQaWrap.classList.add('hidden');
                 tQaWrap.classList.remove('flex');
@@ -807,9 +831,9 @@
 
             new QRCode(qrContainer, {
                 text: studentUrl,
-                width: 170,
-                height: 170,
-                colorDark: "#1e293b",
+                width: 165,
+                height: 165,
+                colorDark: "#292524",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.M
             });
@@ -820,20 +844,23 @@
             input.select();
             input.setSelectionRange(0, 99999);
             document.execCommand('copy');
-            showToast("已複製學生搶答連結！");
+            showToast("已複製學生加入連結！");
         };
 
         window.createNewRoom = function() {
             roomId = Math.floor(1000 + Math.random() * 9000).toString();
             document.getElementById('room-badge').textContent = `房號: ${roomId}`;
             updateUrlParams(roomId, 'teacher');
+            pressesMap.clear();
+            pickedClientIds.clear();
+            teacherResetRound();
             generateQRCode();
             lastAppliedUpdate = 0;
             setupRoomListener();
             showToast(`已建立新房間：${roomId}`);
         };
 
-        // 統一處理房間狀態變更的邏輯
+        // 統一處理房間狀態變更（活動模式與 QA 狀態）
         function handleRoomSnapshotData(data) {
             if (!data) return;
             const incomingUpdate = data.updatedAt || 0;
@@ -844,11 +871,6 @@
             if (incomingUpdate > 0) {
                 lastAppliedUpdate = incomingUpdate;
             }
-
-            latestRoomData = data;
-            const prevStatus = currentRoundStatus;
-            const newStatus = data.status || 'waiting';
-            const newStartTime = data.startTime || 0;
 
             // 同步活動模式 (搶答 vs 問答)
             if (data.activityMode && data.activityMode !== activityMode) {
@@ -871,36 +893,18 @@
                 if (sInput) sInput.value = '';
             }
             updateQAUIState();
-
-            if (newStatus === 'waiting') {
-                hasBuzzedThisRound = false;
-            } else if (newStatus === 'active' && (prevStatus !== 'active' || newStartTime !== roundStartTime)) {
-                hasBuzzedThisRound = false;
-                if (role === 'student' && navigator.vibrate) {
-                    navigator.vibrate(200);
-                }
-            }
-
-            currentRoundStatus = newStatus;
-            roundStartTime = newStartTime;
-
-            if (prevStatus === 'active' && currentRoundStatus === 'won' && role === 'teacher') {
-                playBeep('win');
-            }
-
-            updateUIState(currentRoundStatus, data);
         }
 
-        // 監聽 Realtime Database WebSocket 即時狀態與搶答紀錄
+        // 監聽 Realtime Database WebSocket 即時狀態、學生獨立點擊 presses 與 QA 回答列表
         function setupRoomListener() {
             if (!db || !roomId) return;
 
             if (unsubscribeRoom) unsubscribeRoom();
-            if (unsubscribeBuzzes) unsubscribeBuzzes();
+            if (unsubscribePresses) unsubscribePresses();
             if (unsubscribeQaAnswers) unsubscribeQaAnswers();
 
             const roomRef = ref(db, `buzzer_rooms/${roomId}/state`);
-            const buzzesRef = ref(db, `buzzer_rooms/${roomId}/buzzes`);
+            const pressesRef = ref(db, `buzzer_rooms/${roomId}/presses`);
             const qaAnswersRef = ref(db, `buzzer_rooms/${roomId}/qa_answers`);
 
             unsubscribeRoom = onValue(roomRef, (snapshot) => {
@@ -909,24 +913,16 @@
                     if (role === 'teacher') {
                         set(roomRef, {
                             activityMode: 'buzzer',
-                            status: 'waiting',
                             qaStatus: 'waiting',
                             qaQuestion: '',
-                            startTime: 0,
-                            winnerName: '',
-                            winnerUid: '',
-                            winnerTime: 0,
                             updatedAt: Date.now()
                         }).catch(e => {
                             console.error("初始化房間失敗:", e);
                             showToast("⚠️ 請至 Firebase 後台開啟 Realtime Database 並設為測試模式！", 8000);
                         });
                     }
-                    latestRoomData = null;
-                    updateUIState('waiting', null);
                     return;
                 }
-
                 handleRoomSnapshotData(snapshot.val());
             }, (error) => {
                 console.error("WebSocket 監聽錯誤:", error);
@@ -934,15 +930,32 @@
                 showToast("⚠️ 無法連線資料庫，請確認 Firebase Realtime Database 已建立且規則允許讀寫！", 8000);
             });
 
-            unsubscribeBuzzes = onValue(buzzesRef, (snapshot) => {
-                const val = snapshot.val();
-                if (!val) {
-                    renderBuzzHistory([]);
-                    return;
+            // 監聽每個學生獨立節點 buzzer_rooms/${roomId}/presses/${clientId}
+            unsubscribePresses = onValue(pressesRef, (snapshot) => {
+                const val = snapshot.val() || {};
+                pressesMap.clear();
+                Object.entries(val).forEach(([cid, item]) => {
+                    if (item && typeof item === 'object') {
+                        pressesMap.set(cid, {
+                            clientId: cid,
+                            name: item.name || '無名同學',
+                            pressedAt: item.pressedAt || 0
+                        });
+                    }
+                });
+
+                // 若老師正處於「搶答進行中」，且已超過 2.2 秒靜默收集視窗（代表前面沒人按），第一位按下後延遲 0.5 秒立即抽出
+                if (role === 'teacher' && buzzerStage === 'active' && (Date.now() - roundStartAt >= SILENT_COLLECT_MS)) {
+                    const validBuzzers = getValidBuzzers();
+                    if (validBuzzers.length > 0 && !latePickTimer) {
+                        latePickTimer = setTimeout(() => {
+                            latePickTimer = null;
+                            if (buzzerStage === 'active') {
+                                pickRandomUnrepeatedWinner();
+                            }
+                        }, 500);
+                    }
                 }
-                const records = Object.values(val);
-                records.sort((a, b) => a.timestamp - b.timestamp);
-                renderBuzzHistory(records);
             });
 
             // 監聽全班文字問答回答列表
@@ -952,90 +965,48 @@
             });
         }
 
-        // 更新老師端與學生端畫面
-        function updateUIState(status, data) {
+        // ==================== 極簡即時搶答邏輯 (無秒數、無衝突、背景不重複抽籤) ====================
+
+        // 切換老師端搶答舞台三種純粹顯示狀態 ('waiting' | 'active' | 'won')
+        function setTeacherBuzzerStage(stage) {
+            buzzerStage = stage;
             const stageWaiting = document.getElementById('stage-waiting');
             const stageActive = document.getElementById('stage-active');
             const stageWinner = document.getElementById('stage-winner');
-            const teacherStage = document.getElementById('teacher-stage');
 
             stageWaiting.classList.add('hidden');
+            stageWaiting.classList.remove('flex');
             stageActive.classList.add('hidden');
+            stageActive.classList.remove('flex');
             stageWinner.classList.add('hidden');
-            teacherStage.classList.remove('border-rose-400', 'border-amber-400', 'bg-rose-50/95', 'bg-amber-50/95');
-            teacherStage.classList.add('border-sky-300', 'bg-white/95');
+            stageWinner.classList.remove('flex');
 
-            if (status === 'waiting') {
+            if (stage === 'waiting') {
                 stageWaiting.classList.remove('hidden');
                 stageWaiting.classList.add('flex');
-            } else if (status === 'active') {
+            } else if (stage === 'active') {
                 stageActive.classList.remove('hidden');
                 stageActive.classList.add('flex');
-                teacherStage.classList.remove('border-sky-300', 'bg-white/95');
-                teacherStage.classList.add('border-rose-400', 'bg-rose-50/95');
-            } else if (status === 'won' && data) {
+            } else if (stage === 'won') {
                 stageWinner.classList.remove('hidden');
                 stageWinner.classList.add('flex');
-                teacherStage.classList.remove('border-sky-300', 'bg-white/95');
-                teacherStage.classList.add('border-amber-400', 'bg-amber-50/95');
-                document.getElementById('winner-name').textContent = data.winnerName || '未知選手';
-                const reactionSec = data.winnerTime ? (data.winnerTime / 1000).toFixed(2) : '0.00';
-                document.getElementById('winner-time').innerHTML = `<i class="fa-solid fa-stopwatch mr-1"></i> 反應時間: ${reactionSec} 秒`;
-            }
-
-            // --- 更新學生端畫面 ---
-            const mainBtn = document.getElementById('main-buzzer-btn');
-            const buzzerIcon = document.getElementById('buzzer-icon');
-            const buzzerLabel = document.getElementById('buzzer-label');
-            const statusBadge = document.getElementById('student-status-badge');
-            const statusDesc = document.getElementById('student-status-desc');
-
-            if (status === 'active' && !hasBuzzedThisRound) {
-                mainBtn.disabled = false;
-                mainBtn.className = "candy-btn-red w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-rose-400 to-red-500 text-white flex flex-col items-center justify-center border-8 border-rose-200 cursor-pointer animate-pulse-ring";
-                buzzerIcon.className = "fa-solid fa-bolt text-7xl mb-2 animate-bounce";
-                buzzerLabel.textContent = "搶答！";
-                
-                statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-rose-500 text-white shadow-md mb-2";
-                statusBadge.innerHTML = '<i class="fa-solid fa-fire"></i> 搶答開始！快按！';
-                statusDesc.textContent = "快點擊下方紅色大按鈕！";
-            } else {
-                mainBtn.disabled = true;
-                
-                if (status === 'won' && data) {
-                    const isMe = (data.winnerUid === myClientId);
-                    if (isMe) {
-                        mainBtn.className = "w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 flex flex-col items-center justify-center border-8 border-white shadow-xl cursor-not-allowed";
-                        buzzerIcon.className = "fa-solid fa-crown text-7xl mb-2 text-white drop-shadow";
-                        buzzerLabel.textContent = "搶到了！";
-                        statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-emerald-500 text-white shadow-sm mb-2";
-                        statusBadge.innerHTML = '<i class="fa-solid fa-star"></i> 太棒了！你搶到了！';
-                        statusDesc.textContent = "請舉手準備回答問題喔！";
-                    } else {
-                        mainBtn.className = "candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed";
-                        buzzerIcon.className = "fa-solid fa-face-meh text-6xl mb-3";
-                        buzzerLabel.textContent = "慢了一步";
-                        statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-amber-100 text-amber-800 border-2 border-amber-300 mb-2";
-                        statusBadge.innerHTML = `<i class="fa-solid fa-trophy text-amber-500"></i> 被 ${data.winnerName} 搶走了`;
-                        statusDesc.textContent = "等待老師按下重新開始下一題";
-                    }
-                } else {
-                    mainBtn.className = "candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed";
-                    buzzerIcon.className = "fa-solid fa-lock text-6xl mb-3";
-                    buzzerLabel.textContent = "等待中";
-                    statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-white text-slate-500 border-2 border-slate-200 shadow-sm mb-2";
-                    statusBadge.innerHTML = '<i class="fa-solid fa-lock"></i> 等待老師開始';
-                    statusDesc.textContent = "看大螢幕！老師按開始後按鈕才會變色";
-                }
             }
         }
 
-        // 老師操作：按下「開始搶答」(WebSocket 毫秒級廣播)
-        window.teacherStartRound = async function() {
-            if (!db) {
-                showToast("資料庫尚未初始化，請重新整理網頁");
-                return;
-            }
+        // 取得本回合開始後 (pressedAt >= roundStartAt) 有按下的學生名單
+        function getValidBuzzers() {
+            const valid = [];
+            pressesMap.forEach((student) => {
+                if (student.pressedAt >= roundStartAt) {
+                    valid.push(student);
+                }
+            });
+            return valid;
+        }
+
+        // 老師操作：按下「開始搶答」
+        window.teacherStartRound = function() {
+            if (buzzerStage === 'active') return;
             playBeep('start');
             requestWakeLock();
 
@@ -1043,53 +1014,108 @@
                 toggleQrPanel();
             }
 
-            const now = Date.now();
-            try {
-                // 一次寫入整個房間節點，同時清空上一題排行並開放搶答
-                await set(ref(db, `buzzer_rooms/${roomId}`), {
-                    state: {
-                        activityMode: 'buzzer',
-                        status: 'active',
-                        qaStatus: qaStatus,
-                        qaQuestion: qaQuestion,
-                        startTime: now,
-                        winnerName: '',
-                        winnerUid: '',
-                        winnerTime: 0,
-                        updatedAt: now
-                    },
-                    buzzes: null,
-                    qa_answers: qaAnswersMap
-                });
-            } catch (e) {
-                console.error("開始搶答失敗:", e);
-                showToast("⚠️ 無法寫入資料！請確認已在 Firebase 後台建立 Realtime Database 並開啟讀寫權限。", 7000);
+            if (collectTimer) clearTimeout(collectTimer);
+            if (latePickTimer) {
+                clearTimeout(latePickTimer);
+                latePickTimer = null;
             }
+
+            roundStartAt = Date.now();
+            setTeacherBuzzerStage('active');
+
+            // 啟動靜默 2.2 秒收集計時器（不顯示任何秒數給使用者）
+            collectTimer = setTimeout(() => {
+                collectTimer = null;
+                if (buzzerStage !== 'active') return;
+                const validBuzzers = getValidBuzzers();
+                if (validBuzzers.length > 0) {
+                    pickRandomUnrepeatedWinner();
+                }
+                // 若 2.2 秒內還沒有人按下，保持 active 狀態繼續監聽，直到第一位按下後 0.5 秒自動抽出
+            }, SILENT_COLLECT_MS);
         };
 
-        // 老師操作：按下「重新開始」(WebSocket 毫秒級重置)
-        window.teacherResetRound = async function() {
-            if (!db) return;
-            const now = Date.now();
+        // 從有效搶答者中排除已抽過名單，隨機抽出一筆顯示姓名
+        function pickRandomUnrepeatedWinner() {
+            if (buzzerStage !== 'active') return;
+            const validBuzzers = getValidBuzzers();
+            if (validBuzzers.length === 0) return;
+
+            if (collectTimer) {
+                clearTimeout(collectTimer);
+                collectTimer = null;
+            }
+            if (latePickTimer) {
+                clearTimeout(latePickTimer);
+                latePickTimer = null;
+            }
+
+            // 排除記憶體中已抽過的名單 (pickedClientIds)
+            let candidates = validBuzzers.filter(s => !pickedClientIds.has(s.clientId));
+
+            // 若全員輪過一輪（本次有按的同學都已被抽過），自動清空重置
+            if (candidates.length === 0) {
+                pickedClientIds.clear();
+                candidates = validBuzzers;
+            }
+
+            // 隨機抽出一筆
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            pickedClientIds.add(chosen.clientId);
+
+            playBeep('win');
+            document.getElementById('winner-name').textContent = chosen.name;
+            setTeacherBuzzerStage('won');
+        }
+
+        // 老師操作：按下「重新開始」回到待機狀態
+        window.teacherResetRound = function() {
+            if (collectTimer) {
+                clearTimeout(collectTimer);
+                collectTimer = null;
+            }
+            if (latePickTimer) {
+                clearTimeout(latePickTimer);
+                latePickTimer = null;
+            }
+            setTeacherBuzzerStage('waiting');
+        };
+
+        // 學生操作：按下紅色「搶答！」大按鈕（獨立寫入自己的節點，零衝突、不鎖定、不顯示勝負）
+        window.studentTriggerBuzz = async function() {
+            if (!db) {
+                showToast("正在連線中，請稍候再按...");
+                return;
+            }
+
+            playBeep('buzz');
+            if (navigator.vibrate) navigator.vibrate(100);
+
+            // 按鈕短暫呈現「已送出！」回饋，1 秒後自動恢復為「搶答！」
+            const mainBtn = document.getElementById('main-buzzer-btn');
+            const buzzerIcon = document.getElementById('buzzer-icon');
+            const buzzerLabel = document.getElementById('buzzer-label');
+
+            mainBtn.className = "nb-big-sent w-64 h-64 sm:w-72 sm:h-72 rounded-full text-white flex flex-col items-center justify-center cursor-pointer relative overflow-hidden";
+            buzzerIcon.className = "fa-solid fa-check text-7xl mb-2 drop-shadow";
+            buzzerLabel.textContent = "已送出！";
+
+            if (buzzCooldownTimer) clearTimeout(buzzCooldownTimer);
+            buzzCooldownTimer = setTimeout(() => {
+                mainBtn.className = "nb-big-red w-64 h-64 sm:w-72 sm:h-72 rounded-full text-white flex flex-col items-center justify-center cursor-pointer animate-pulse-ring relative overflow-hidden";
+                buzzerIcon.className = "fa-solid fa-bell text-7xl mb-2 drop-shadow";
+                buzzerLabel.textContent = "搶答！";
+            }, 1000);
+
+            // 只獨立寫入自己的 presses/${myClientId}，絕不寫入共用狀態
             try {
-                await set(ref(db, `buzzer_rooms/${roomId}`), {
-                    state: {
-                        activityMode: 'buzzer',
-                        status: 'waiting',
-                        qaStatus: qaStatus,
-                        qaQuestion: qaQuestion,
-                        startTime: 0,
-                        winnerName: '',
-                        winnerUid: '',
-                        winnerTime: 0,
-                        updatedAt: now
-                    },
-                    buzzes: null,
-                    qa_answers: qaAnswersMap
+                await set(ref(db, `buzzer_rooms/${roomId}/presses/${myClientId}`), {
+                    name: studentName || '無名同學',
+                    pressedAt: Date.now()
                 });
             } catch (e) {
-                console.error("重置失敗:", e);
-                showToast("重置失敗，請檢查網路連線");
+                console.error("送出搶答失敗:", e);
+                showToast("網路不穩，請再按一次！");
             }
         };
 
@@ -1104,13 +1130,8 @@
             try {
                 await set(ref(db, `buzzer_rooms/${roomId}/state`), {
                     activityMode: 'qa',
-                    status: currentRoundStatus,
                     qaStatus: 'collecting',
                     qaQuestion: qInput,
-                    startTime: roundStartTime,
-                    winnerName: latestRoomData?.winnerName || '',
-                    winnerUid: latestRoomData?.winnerUid || '',
-                    winnerTime: latestRoomData?.winnerTime || 0,
                     updatedAt: now
                 });
                 await set(ref(db, `buzzer_rooms/${roomId}/qa_answers`), null);
@@ -1139,13 +1160,8 @@
             try {
                 await set(ref(db, `buzzer_rooms/${roomId}/state`), {
                     activityMode: 'qa',
-                    status: currentRoundStatus,
                     qaStatus: 'waiting',
                     qaQuestion: '',
-                    startTime: roundStartTime,
-                    winnerName: latestRoomData?.winnerName || '',
-                    winnerUid: latestRoomData?.winnerUid || '',
-                    winnerTime: latestRoomData?.winnerTime || 0,
                     updatedAt: now
                 });
                 await set(ref(db, `buzzer_rooms/${roomId}/qa_answers`), null);
@@ -1228,39 +1244,36 @@
             }
 
             if (qaStatus === 'collecting') {
-                sBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-black bg-emerald-500 text-white shadow-sm";
-                sBadge.innerHTML = '<i class="fa-solid fa-pen"></i> 作答開始！請輸入答案';
+                sBadge.innerHTML = '<i class="fa-solid fa-pen text-[#529471]"></i> 作答開始！請輸入答案';
                 sInput.disabled = false;
-                sInput.className = "w-full bg-purple-50 border-4 border-purple-300 focus:border-amber-400 rounded-2xl p-4 text-lg font-bold text-slate-800 outline-none transition resize-none";
+                sInput.className = "w-full bg-[#FAF8F2] border-2 border-[#292524] focus:bg-white rounded-2xl p-4 text-lg font-bold text-[#292524] outline-none transition resize-none";
                 sInput.placeholder = "在這裡寫下你的想法或答案...";
 
                 sSubmitBtn.disabled = false;
                 if (hasSubmittedQA) {
-                    sSubmitBtn.className = "w-full bg-sky-500 hover:bg-sky-400 active:translate-y-1 text-white font-black text-xl py-4 rounded-2xl shadow-[0_6px_0_#0284c7] transition cursor-pointer";
+                    sSubmitBtn.className = "w-full nb-btn bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#292524] font-black text-xl py-4 rounded-2xl cursor-pointer";
                     sSubmitBtn.innerHTML = '<i class="fa-solid fa-rotate mr-1"></i> 修改並重新送出';
                     sHint.classList.remove('hidden');
                 } else {
-                    sSubmitBtn.className = "w-full bg-amber-400 hover:bg-amber-300 active:translate-y-1 text-slate-900 font-black text-xl py-4 rounded-2xl shadow-[0_6px_0_#D97706] transition cursor-pointer";
+                    sSubmitBtn.className = "w-full nb-btn bg-[#FBBF24] hover:bg-[#F59E0B] text-[#292524] font-black text-xl py-4 rounded-2xl cursor-pointer";
                     sSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> 送出答案';
                     sHint.classList.add('hidden');
                 }
             } else if (qaStatus === 'ended') {
-                sBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-black bg-amber-100 text-amber-800 border-2 border-amber-300";
-                sBadge.innerHTML = '<i class="fa-solid fa-flag-checkered"></i> 老師已結束作答，請看大螢幕！';
+                sBadge.innerHTML = '<i class="fa-solid fa-flag-checkered text-[#DC4C3E]"></i> 老師已結束作答，請看大螢幕！';
                 sInput.disabled = true;
-                sInput.className = "w-full bg-slate-100 border-4 border-slate-200 rounded-2xl p-4 text-lg font-bold text-slate-500 outline-none resize-none";
+                sInput.className = "w-full bg-stone-100 border-2 border-[#292524] rounded-2xl p-4 text-lg font-bold text-stone-500 outline-none resize-none";
                 sSubmitBtn.disabled = true;
-                sSubmitBtn.className = "w-full bg-slate-300 text-slate-500 font-black text-xl py-4 rounded-2xl cursor-not-allowed";
+                sSubmitBtn.className = "w-full nb-btn bg-stone-200 text-stone-500 font-black text-xl py-4 rounded-2xl cursor-not-allowed";
                 sSubmitBtn.textContent = "作答已結束";
                 sHint.classList.add('hidden');
             } else {
-                sBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-black bg-purple-100 text-purple-700 border-2 border-purple-200";
                 sBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 等待老師開放作答';
                 sInput.disabled = true;
-                sInput.className = "w-full bg-slate-100 border-4 border-slate-200 rounded-2xl p-4 text-lg font-bold text-slate-400 outline-none resize-none";
+                sInput.className = "w-full bg-stone-100 border-2 border-[#292524] rounded-2xl p-4 text-lg font-bold text-stone-400 outline-none resize-none";
                 sInput.placeholder = "等待老師按開始後，在這裡輸入你的答案...";
                 sSubmitBtn.disabled = true;
-                sSubmitBtn.className = "w-full bg-slate-300 text-slate-500 font-black text-xl py-4 rounded-2xl cursor-not-allowed";
+                sSubmitBtn.className = "w-full nb-btn bg-stone-200 text-stone-500 font-black text-xl py-4 rounded-2xl cursor-not-allowed";
                 sSubmitBtn.textContent = "等待開放作答";
                 sHint.classList.add('hidden');
             }
@@ -1270,45 +1283,43 @@
             const list = Object.values(qaAnswersMap);
             list.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-            // 更新作答人數徽章
             const countBadge = document.getElementById('qa-count-badge');
             if (countBadge) {
                 countBadge.innerHTML = `<i class="fa-solid fa-users mr-1"></i> 已作答：${list.length} 人`;
             }
 
-            // 更新作答進行中的交卷名單氣泡
             const namesEl = document.getElementById('qa-submitted-names');
             if (namesEl) {
                 if (list.length === 0) {
-                    namesEl.innerHTML = '<span class="text-slate-400 text-sm font-bold">目前還沒有同學送出喔...</span>';
+                    namesEl.innerHTML = '<span class="text-stone-400 text-sm font-bold">目前還沒有同學送出喔...</span>';
                 } else {
                     namesEl.innerHTML = list.map(item => `
-                        <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border-2 border-emerald-300 px-3.5 py-1.5 rounded-full text-sm font-black animate-pop-in">
-                            <i class="fa-solid fa-check text-emerald-600"></i> ${escapeHtml(item.name)}
+                        <span class="inline-flex items-center gap-1.5 bg-[#D1E2C4] text-[#292524] border-2 border-[#292524] shadow-[2px_2px_0_#292524] px-3.5 py-1.5 rounded-full text-sm font-black animate-pop-in">
+                            <i class="fa-solid fa-check text-[#529471]"></i> ${escapeHtml(item.name)}
                         </span>
                     `).join('');
                 }
             }
 
-            // 更新結束後的回答卡片網格
             const gridEl = document.getElementById('qa-answers-grid');
             if (gridEl) {
                 if (list.length === 0) {
-                    gridEl.innerHTML = '<div class="col-span-full text-center text-slate-400 font-bold py-8">本題沒有收到任何同學的回答</div>';
+                    gridEl.innerHTML = '<div class="col-span-full text-center text-stone-400 font-bold py-8">本題沒有收到任何同學的回答</div>';
                 } else {
                     gridEl.innerHTML = list.map(item => `
                         <div onclick="openQaModal('${item.uid}')" 
-                            class="bg-gradient-to-br from-white to-purple-50 hover:from-amber-50 hover:to-yellow-50 border-4 border-purple-200 hover:border-amber-400 rounded-3xl p-5 shadow-md hover:shadow-xl transition cursor-pointer flex flex-col justify-between group active:scale-95">
+                            class="nb-card hover:bg-[#FFFDF7] rounded-2xl p-5 transition cursor-pointer flex flex-col justify-between group active:translate-x-[2px] active:translate-y-[2px]">
                             <div>
-                                <div class="flex items-center justify-between mb-2.5 pb-2 border-b-2 border-dashed border-slate-200">
-                                    <span class="font-black text-base text-purple-700 group-hover:text-amber-700 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-user-circle"></i> ${escapeHtml(item.name)}
+                                <div class="flex items-center justify-between mb-2.5 pb-2 border-b-2 border-dashed border-stone-300">
+                                    <span class="font-black text-base text-[#292524] flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#FBBF24] border border-[#292524]"></span>
+                                        ${escapeHtml(item.name)}
                                     </span>
-                                    <span class="text-xs font-bold text-slate-400 group-hover:text-amber-600">
+                                    <span class="text-xs font-black text-stone-500 group-hover:text-[#292524]">
                                         <i class="fa-solid fa-expand"></i> 放大
                                     </span>
                                 </div>
-                                <p class="text-slate-800 font-bold text-lg line-clamp-3 break-words whitespace-pre-wrap">${escapeHtml(item.answer)}</p>
+                                <p class="text-[#292524] font-bold text-lg line-clamp-3 break-words whitespace-pre-wrap">${escapeHtml(item.answer)}</p>
                             </div>
                         </div>
                     `).join('');
@@ -1343,7 +1354,7 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // 學生操作：提交姓名進入搶答畫面
+        // 學生操作：提交姓名進入教室畫面
         window.handleStudentJoin = async function(e) {
             e.preventDefault();
             const input = document.getElementById('student-name-input');
@@ -1358,7 +1369,6 @@
             playBeep('buzz');
             requestWakeLock();
 
-            updateUIState(currentRoundStatus, latestRoomData);
             await forceSyncRoomState(false);
         };
 
@@ -1366,78 +1376,6 @@
             document.getElementById('student-buzzer-area').classList.add('hidden');
             document.getElementById('student-login-card').classList.remove('hidden');
         };
-
-        // 學生操作：按下搶答大按鈕 (Realtime Database 極速原子交易)
-        window.studentTriggerBuzz = async function() {
-            if (currentRoundStatus !== 'active' || hasBuzzedThisRound || !db) {
-                return;
-            }
-
-            hasBuzzedThisRound = true;
-            playBeep('buzz');
-            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-
-            const mainBtn = document.getElementById('main-buzzer-btn');
-            mainBtn.disabled = true;
-
-            const now = Date.now();
-            const reactionMs = Math.max(0, now - roundStartTime);
-
-            try {
-                // 1. 極速寫入手速排行榜
-                push(ref(db, `buzzer_rooms/${roomId}/buzzes`), {
-                    name: studentName,
-                    uid: myClientId,
-                    timestamp: now,
-                    reactionMs: reactionMs
-                }).catch(() => {});
-
-                // 2. 極速搶奪第一名鎖定權 (毫秒級 Transaction)
-                const stateRef = ref(db, `buzzer_rooms/${roomId}/state`);
-                await runTransaction(stateRef, (currentData) => {
-                    if (currentData && currentData.status === 'active') {
-                        return {
-                            ...currentData,
-                            status: 'won',
-                            winnerName: studentName,
-                            winnerUid: myClientId,
-                            winnerTime: reactionMs,
-                            updatedAt: now
-                        };
-                    }
-                    return; // 若已被別人搶走則中止交易
-                });
-            } catch (e) {
-                console.error("搶答傳送失敗:", e);
-                hasBuzzedThisRound = false;
-                mainBtn.disabled = false;
-                showToast("網路延遲，請再按一次搶答！");
-            }
-        };
-
-        // 渲染老師端下方的搶答順位小標籤
-        function renderBuzzHistory(records) {
-            const listEl = document.getElementById('buzz-history-list');
-            if (records.length === 0) {
-                listEl.innerHTML = '<span class="text-slate-400 text-xs font-bold py-1">等待同學搶答中...</span>';
-                return;
-            }
-
-            listEl.innerHTML = records.map((rec, index) => {
-                const isFirst = index === 0;
-                const badgeClass = isFirst 
-                    ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-sm' 
-                    : 'bg-white text-slate-600 border-slate-200';
-                const sec = (rec.reactionMs / 1000).toFixed(2);
-                return `
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border-2 ${badgeClass} text-xs font-black">
-                        <span>#${index + 1}</span>
-                        <span>${rec.name}</span>
-                        <span class="opacity-70 font-mono">(${sec}s)</span>
-                    </div>
-                `;
-            }).join('');
-        }
 
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
