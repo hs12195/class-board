@@ -564,6 +564,27 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .candy-voucher-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px;padding:7px 10px;border:2.5px dashed var(--red);border-radius:12px;background:#FFF4D6}
 .candy-voucher-txt{font-size:14px;font-weight:700;color:var(--red)}
 .release-btn{margin-top:6px;width:100%;min-height:38px;border:2.5px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#FFE066,#B9DAA5);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- 🌳 全班共享寵物大樂園 ---------- */
+.park-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--odd);font-size:13px;font-weight:700}
+.park-stage{position:relative;width:100%;height:330px;border:var(--bd);border-radius:18px;overflow:hidden;background:#DFF3FF;user-select:none}
+.park-stage svg.park-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.park-entity{position:absolute;transform:translate(-50%,-85%);display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:left 1.6s ease-in-out,top 1.6s ease-in-out;touch-action:manipulation}
+.park-entity.paused{transition:none}
+.park-tag{padding:1px 7px;border:2px solid var(--ink);border-radius:999px;background:rgba(255,254,250,.92);font-size:11px;font-weight:700;white-space:nowrap;box-shadow:1px 1px 0 var(--ink);margin-bottom:1px}
+.park-entity.is-me .park-tag{background:#FFE066;border-color:var(--red);color:var(--ink);font-size:12px}
+.park-sprite{position:relative;font-size:38px;line-height:1;filter:drop-shadow(1px 2px 0 rgba(62,58,57,.25));transition:transform .25s}
+.park-entity.flip .park-sprite{transform:scaleX(-1)}
+.park-entity.egg-ent .park-sprite{font-size:30px}
+.park-bubble{position:absolute;top:-26px;right:-14px;padding:2px 6px;border:2px solid var(--ink);border-radius:12px;background:#FFF;font-size:15px;line-height:1.1;box-shadow:2px 2px 0 var(--ink);animation:pop .35s ease-out;z-index:20;pointer-events:none}
+@keyframes spotlightBounce{0%,100%{transform:translate(-50%,-85%) scale(1)}30%{transform:translate(-50%,-115%) scale(1.25)}60%{transform:translate(-50%,-85%) scale(1.05)}80%{transform:translate(-50%,-102%) scale(1.15)}}
+.park-entity.spotlight{animation:spotlightBounce .75s ease-in-out 3;z-index:999!important}
+.park-entity.spotlight::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:56px;height:20px;border-radius:50%;background:rgba(255,224,102,.75);border:2.5px solid var(--red);z-index:-1}
+.park-popup{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(360px,92%);padding:10px 12px;border:var(--bd);border-radius:16px;background:rgba(255,254,250,.97);box-shadow:4px 4px 0 var(--ink);z-index:1000;animation:pop .25s ease-out}
+.park-popup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.park-milestone-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ms-pill{padding:1px 8px;border:1.5px solid var(--ink);border-radius:999px;font-size:11px;background:#EEE;opacity:.65}
+.ms-pill.on{background:var(--green);opacity:1}
 </style>
 </head>
 <body>
@@ -801,7 +822,7 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     <div class="pet-nav">
       <button type="button" class="pet-nav-btn on" data-pettab="my">🏡 我的寵物</button>
       <button type="button" class="pet-nav-btn" data-pettab="shop">🎒 商店與工坊</button>
-      <button type="button" class="pet-nav-btn" data-pettab="street">🏘️ 寵物街</button>
+      <button type="button" class="pet-nav-btn" data-pettab="street">🌳 全班大樂園</button>
       <button type="button" class="pet-nav-btn" data-pettab="ach">🏅 榮譽成就</button>
     </div>
     <div id="petDrawAlert"></div>
@@ -3712,7 +3733,7 @@ function renderPetModal(){
     return;
   }
 
-  /* ==================== 分頁 3：全班寵物街（每頁 3 位同學不捲動） ==================== */
+  /* ==================== 分頁 3：🌳 全班共享寵物大樂園 ==================== */
   if (PetUI.tab === 'street') {
     const actorHasHatched = mySlots.some(p => p && p.stage === 'pet');
     const allCards = [];
@@ -3720,10 +3741,8 @@ function renderPetModal(){
       const rec = petsMap[s.seat] || {};
       const slots = Array.isArray(rec.slots) ? rec.slots.filter(Boolean) : (rec.slots ? Object.values(rec.slots).filter(Boolean) : []);
       const sBag = normBag(rec.bag);
-      if (!slots.length) return;
       slots.forEach((p, idx) => {
-        if (!p) return;
-        allCards.push({ s, sBag, p, idx });
+        if (p) allCards.push({ s, sBag, p, idx, uid: s.seat + '_' + idx });
       });
     });
 
@@ -3732,48 +3751,174 @@ function renderPetModal(){
       return;
     }
 
-    const perPage = 3;
-    const totalPages = Math.max(1, Math.ceil(allCards.length / perPage));
-    if (PetUI.streetPage >= totalPages) PetUI.streetPage = 0;
-    const pageCards = allCards.slice(PetUI.streetPage * perPage, PetUI.streetPage * perPage + perPage);
+    const pts = carnival.current;
+    const hasTent = pts >= 15;
+    const hasSlide = pts >= 30;
+    const hasRainbow = pts >= CARNIVAL_GOAL;
 
-    let cardsHtml = '';
-    pageCards.forEach(({ s, sBag, p, idx }) => {
+    const parkBgSvg =
+      '<svg class="park-bg" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<rect width="600" height="125" fill="#CFE8F5"/>' +
+        '<circle cx="58" cy="44" r="22" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>' +
+        (hasRainbow
+          ? '<path d="M160 130 A140 110 0 0 1 440 130" fill="none" stroke="#F2A497" stroke-width="10"/>' +
+            '<path d="M170 130 A130 100 0 0 1 430 130" fill="none" stroke="#F6D27A" stroke-width="10"/>' +
+            '<path d="M180 130 A120 90 0 0 1 420 130" fill="none" stroke="#B9DAA5" stroke-width="10"/>'
+          : '') +
+        '<path d="M0 115 Q150 95 300 115 T600 108 V320 H0 Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.5"/>' +
+        '<rect x="44" y="88" width="14" height="44" fill="#A67C52" stroke="#3E3A39" stroke-width="2.5"/>' +
+        '<circle cx="51" cy="72" r="32" fill="#6DB04F" stroke="#3E3A39" stroke-width="2.5"/>' +
+        '<ellipse cx="300" cy="215" rx="92" ry="46" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5"/>' +
+        '<ellipse cx="300" cy="218" rx="74" ry="34" fill="#89C4E1"/>' +
+        '<rect x="512" y="96" width="56" height="42" fill="#FFF1D6" stroke="#3E3A39" stroke-width="2.5"/>' +
+        '<polygon points="505,98 540,68 575,98" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5"/>' +
+        (hasTent
+          ? '<polygon points="105,168 142,118 179,168" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5"/>' +
+            '<polygon points="128,168 142,118 156,168" fill="#FFF3D1" stroke="#3E3A39" stroke-width="2.5"/>'
+          : '') +
+        (hasSlide
+          ? '<path d="M405 142 L405 186 M420 142 L420 186" stroke="#3E3A39" stroke-width="3"/>' +
+            '<path d="M412 145 Q388 165 368 192" fill="none" stroke="#F6D27A" stroke-width="10" stroke-linecap="round"/>' +
+            '<path d="M412 145 Q388 165 368 192" fill="none" stroke="#3E3A39" stroke-width="2.5"/>'
+          : '') +
+      '</svg>';
+
+    function getZoneBounds(p){
+      if (p.stage !== 'pet') return { xMin: 12, xMax: 88, yMin: 78, yMax: 92 };
+      const sp = SPECIES_POOL.find(x => x.id === p.speciesId);
+      const hab = sp ? sp.hab : 'meadow';
+      if (hab === 'beach' || hab === 'snow') return { xMin: 36, xMax: 64, yMin: 56, yMax: 78 };
+      if (hab === 'cloud' || hab === 'garden' || hab === 'night') return { xMin: 66, xMax: 92, yMin: 42, yMax: 86 };
+      return { xMin: 8, xMax: 36, yMin: 44, yMax: 88 };
+    }
+
+    if (!PetUI.parkPos) PetUI.parkPos = {};
+    allCards.forEach(item => {
+      if (!PetUI.parkPos[item.uid]) {
+        const z = getZoneBounds(item.p);
+        PetUI.parkPos[item.uid] = {
+          x: z.xMin + Math.random() * (z.xMax - z.xMin),
+          y: z.yMin + Math.random() * (z.yMax - z.yMin),
+          flip: Math.random() > 0.5
+        };
+      }
+    });
+
+    const entitiesHtml = allCards.map(item => {
+      const { s, p, uid } = item;
+      const pos = PetUI.parkPos[uid];
       const isMe = (s.seat === actorSeat);
       const isHatched = (p.stage === 'pet');
       const eq = isHatched ? (p.equippedAcc || '') : '';
       const eqHtml = eq ? '<span class="street-acc-wear ' + getAccPosClass(eq) + '">' + accIc(eq, 'wear') + '</span>' : '';
-      const hab = isHatched ? petHabitat(p, carnival.active) : null;
-      const titleHtml = sBag.equippedTitle ? '<div class="title-chip">' + esc(sBag.equippedTitle) + '</div>' : '';
+      const spriteHtml = isHatched ? (eqHtml + esc(p.icon)) : eggSvg(p.eggIcon, p.growth);
+      const zIdx = Math.round(pos.y * 10);
 
-      const canHelp = !isMe && isHatched && actorHasHatched && myPts >= 1;
-      const btnTitle = isMe ? '這是你自己的寵物'
-        : (!isHatched ? '同學的蛋還在孵化中'
-        : (!actorHasHatched ? '你的小寵物出生後才能來串門子喔！'
-        : (myPts < 1 ? '星星積分不足' : '花 1 顆星星互動')));
-
-      cardsHtml += '<div class="street-item' + (isHatched ? '' : ' egg-only') + '">' +
-        '<div class="street-who">' + s.seat + ' 號 ' + esc(s.name) + (isMe ? ' (我)' : '') + '</div>' +
-        titleHtml +
-        (isHatched
-          ? '<div class="street-room">' + hab.svg + '<div class="street-av">' + eqHtml + esc(p.icon) + '</div></div>'
-          : '<div class="street-ic">' + eggSvg(p.eggIcon, p.growth) + '</div>') +
-        '<div class="street-pet">' + (isHatched ? esc(p.speciesName) + ' (💖' + (p.careCount||1) + ')' : '神祕蛋孵化中') + '</div>' +
-        '<div class="street-btns">' +
-          '<button type="button" data-petact="feed" data-owner="'+s.seat+'" data-slot="'+idx+'" title="'+btnTitle+'"'+(canHelp?'':' disabled')+'>🍎 餵食</button>' +
-          '<button type="button" data-petact="pet" data-owner="'+s.seat+'" data-slot="'+idx+'" title="'+btnTitle+'"'+(canHelp?'':' disabled')+'>✋ 摸摸</button>' +
-          '<button type="button" data-opendiary="'+s.seat+'" data-slot="'+idx+'" title="翻閱成長日記">📖 日記</button>' +
-        '</div>' +
+      return '<div class="park-entity' + (isMe ? ' is-me' : '') + (isHatched ? '' : ' egg-ent') + (pos.flip ? ' flip' : '') + '" ' +
+        'data-parkuid="' + uid + '" data-owner="' + s.seat + '" data-slot="' + item.idx + '" ' +
+        'style="left:' + pos.x.toFixed(1) + '%;top:' + pos.y.toFixed(1) + '%;z-index:' + zIdx + '">' +
+        '<span class="park-tag">' + s.seat + '號 ' + esc(s.name) + '</span>' +
+        '<div class="park-sprite">' + spriteHtml + '</div>' +
       '</div>';
-    });
+    }).join('');
+
+    let popupHtml = '';
+    if (PetUI.parkSelectedUid) {
+      const sel = allCards.find(x => x.uid === PetUI.parkSelectedUid);
+      if (sel) {
+        const { s, sBag, p, idx } = sel;
+        const isMe = (s.seat === actorSeat);
+        const isHatched = (p.stage === 'pet');
+        const cares = Number(p.careCount || 1);
+        const meta = getPetStageMeta(cares);
+        const canHelp = !isMe && isHatched && actorHasHatched && myPts >= 1;
+        popupHtml =
+          '<div class="park-popup">' +
+            '<div class="park-popup-head">' +
+              '<div><b>' + s.seat + ' 號 ' + esc(s.name) + '</b> 的 ' + (isHatched ? '<b>' + esc(p.speciesName) + '</b> (' + meta.stageName + ')' : '<b>孵化中神祕蛋</b>') +
+              (sBag.equippedTitle ? ' <span class="title-chip">' + esc(sBag.equippedTitle) + '</span>' : '') + '</div>' +
+              '<button type="button" class="btn sm plain" style="min-height:30px;padding:2px 8px" id="closeParkPopup">✕</button>' +
+            '</div>' +
+            '<div style="font-size:13px;background:var(--odd);padding:5px 8px;border-radius:10px;border:1.5px solid var(--ink);margin-bottom:8px">「' + esc(p.lastSpeech || '在樂園草地上開心地跑來跑去！') + '」</div>' +
+            '<div class="street-btns">' +
+              (isHatched && !isMe
+                ? '<button type="button" data-petact="feed" data-owner="'+s.seat+'" data-slot="'+idx+'"'+(canHelp?'':' disabled')+'>🍎 餵食 (-1⭐)</button>' +
+                  '<button type="button" data-petact="pet" data-owner="'+s.seat+'" data-slot="'+idx+'"'+(canHelp?'':' disabled')+'>✋ 摸摸 (-1⭐)</button>'
+                : '') +
+              '<button type="button" data-opendiary="'+s.seat+'" data-slot="'+idx+'">📖 翻閱成長日記</button>' +
+            '</div>' +
+          '</div>';
+      }
+    }
 
     body.innerHTML =
-      '<div class="pet-street">' + cardsHtml + '</div>' +
-      '<div class="pager-bar">' +
-        '<button type="button" class="btn sm plain" data-petpage="street,-1"'+(PetUI.streetPage<=0?' disabled':'')+'>◀ 上一頁</button>' +
-        '<span class="pager-info">第 ' + (PetUI.streetPage + 1) + ' / ' + totalPages + ' 頁（共 ' + allCards.length + ' 隻寵物）</span>' +
-        '<button type="button" class="btn sm sky" data-petpage="street,1"'+(PetUI.streetPage>=totalPages-1?' disabled':'')+'>下一頁 ▶</button>' +
+      '<div class="park-toolbar">' +
+        '<div class="park-milestone-bar">' +
+          '<span>全班設施解鎖：</span>' +
+          '<span class="ms-pill ' + (hasTent ? 'on' : '') + '">⛺帳篷(15)</span>' +
+          '<span class="ms-pill ' + (hasSlide ? 'on' : '') + '">🛝滑梯(30)</span>' +
+          '<span class="ms-pill ' + (hasRainbow ? 'on' : '') + '">🌈彩虹(' + CARNIVAL_GOAL + ')</span>' +
+        '</div>' +
+        '<button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button>' +
+      '</div>' +
+      '<div class="park-stage" id="parkStage">' +
+        parkBgSvg +
+        entitiesHtml +
+        popupHtml +
       '</div>';
+
+    clearInterval(PetUI.parkTimer);
+    PetUI.parkTimer = setInterval(() => {
+      if (!$('#petOv').classList.contains('show') || PetUI.tab !== 'street') {
+        clearInterval(PetUI.parkTimer);
+        return;
+      }
+      const stage = $('#parkStage');
+      if (!stage) return;
+      const activeIds = [];
+      allCards.forEach(item => {
+        if (item.p.stage !== 'pet') return;
+        const uid = item.uid;
+        activeIds.push(uid);
+        if (PetUI.parkSelectedUid === uid) return;
+        const pos = PetUI.parkPos[uid];
+        const z = getZoneBounds(item.p);
+        const dx = (Math.random() - 0.5) * 14;
+        const dy = (Math.random() - 0.5) * 10;
+        pos.x = Math.max(z.xMin, Math.min(z.xMax, pos.x + dx));
+        pos.y = Math.max(z.yMin, Math.min(z.yMax, pos.y + dy));
+        if (Math.abs(dx) > 1) pos.flip = dx < 0;
+
+        const el = stage.querySelector('[data-parkuid="' + uid + '"]');
+        if (el) {
+          el.style.left = pos.x.toFixed(1) + '%';
+          el.style.top = pos.y.toFixed(1) + '%';
+          el.style.zIndex = Math.round(pos.y * 10);
+          el.classList.toggle('flip', pos.flip);
+        }
+      });
+
+      for (let i = 0; i < activeIds.length; i++) {
+        for (let j = i + 1; j < activeIds.length; j++) {
+          const a = PetUI.parkPos[activeIds[i]], bPos = PetUI.parkPos[activeIds[j]];
+          if (Math.hypot(a.x - bPos.x, a.y - bPos.y) < 11 && Math.random() < 0.35) {
+            const emojis = ['❤️', '🎵', '💬', '✨', '🐟', '🎈'];
+            const icon = emojis[Math.floor(Math.random() * emojis.length)];
+            [activeIds[i], activeIds[j]].forEach(id => {
+              const el = stage.querySelector('[data-parkuid="' + id + '"]');
+              if (el && !el.querySelector('.park-bubble')) {
+                const bub = document.createElement('span');
+                bub.className = 'park-bubble';
+                bub.textContent = icon;
+                el.appendChild(bub);
+                setTimeout(() => bub.remove(), 2600);
+              }
+            });
+            return;
+          }
+        }
+      }
+    }, 2200);
     return;
   }
 
@@ -3901,6 +4046,33 @@ document.querySelectorAll('.pet-nav-btn').forEach(btn=>{
 });
 
 $('#petOv').addEventListener('click', e=>{
+  if (e.target.closest('#findMyPetBtn')) {
+    const stage = $('#parkStage');
+    if (!stage) return;
+    const myEls = [...stage.querySelectorAll('.park-entity.is-me')];
+    if (!myEls.length) {
+      toast('你目前還沒領養神祕蛋喔！切換到「🏡 我的寵物」領養一顆吧！');
+      return;
+    }
+    myEls.forEach(el => {
+      el.classList.remove('spotlight');
+      void el.offsetWidth;
+      el.classList.add('spotlight');
+    });
+    toast('✨ 找到你的寶貝啦！看它在發光跳躍！');
+    return;
+  }
+  const parkEnt = e.target.closest('[data-parkuid]');
+  if (parkEnt) {
+    PetUI.parkSelectedUid = parkEnt.dataset.parkuid;
+    renderPetModal();
+    return;
+  }
+  if (e.target.closest('#closeParkPopup')) {
+    PetUI.parkSelectedUid = null;
+    renderPetModal();
+    return;
+  }
   if (e.target.closest('#toggleCarnivalBg')) {
     PetUI.carnivalBg = !PetUI.carnivalBg;
     renderPetModal();
