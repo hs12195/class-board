@@ -765,6 +765,7 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     <span class="sync"><i class="dot" id="dot"></i><span id="syncTxt">同步中…</span></span>
 <div class="fbar-acts">
       <button class="tbtn" id="timerBtn" style="background:var(--sky);font-weight:700">⏱️ 計時器</button>
+      <button class="tbtn rank" id="rankBtn">🏆 積分榜</button>
       <button class="tbtn" id="petBtn" style="background:var(--green);font-weight:700">🐾 寵物樂園</button>
       <button class="tbtn" style="background:var(--yellow);font-weight:700" title="開啟無線即時搶答系統" onclick="window.open('./buzzer.html?v=' + Date.now() ,'_blank','noopener')">🙋 舉手搶答</button>
       <button class="tbtn" id="fsBtn">⛶ 全螢幕</button>
@@ -931,12 +932,17 @@ const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 /* 神祕蛋圖示：舊資料裡存的是 emoji，這裡轉成對應 SVG；未知值一律退回普通蛋 */
 const EGG_MAP = { '🥚':'egg-plain', '🪺':'egg-nest', '🔮':'egg-crystal', '🌟':'egg-star' };
+const _eggSvgCache = {};
 function eggSvg(icon, growth){
   const id = EGG_MAP[icon] || 'egg-plain';
   const g = Number(growth) || 0;
   const lv = g >= 4 ? 3 : g >= 3 ? 2 : g >= 2 ? 1 : 0;
+  const key = id + '_' + lv;
+  if (_eggSvgCache[key]) return _eggSvgCache[key];
   const crack = (id !== 'egg-nest' && lv) ? '<use href="#egg-crack-' + lv + '"/>' : '';
-  return '<svg class="egg-svg" viewBox="0 0 100 100" role="img" aria-label="神祕蛋"><use href="#' + id + '"/>' + crack + '</svg>';
+  const res = '<svg class="egg-svg" viewBox="0 0 100 100" role="img" aria-label="神祕蛋"><use href="#' + id + '"/>' + crack + '</svg>';
+  _eggSvgCache[key] = res;
+  return res;
 }
 const WD = ['日','一','二','三','四','五','六'];
 const LABEL = { unsubmitted:'未交', done:'已完成', correction:'待訂正', corrected:'訂正完成' };
@@ -1091,8 +1097,10 @@ snail:'C9E8A0/F4FBE3/F2A65A/n/d/C',caterpillar:'A6E36E/E8F8C8/5FB83A/n/d/PN',cri
 dragon:'8F7BF0/E4DEFF/5B48C9/n/s/WH',dragonface:'F2615A/FFD6D2/C93A33/n/s/HM',unicorn:'FFFFFF/FFF0F8/F58FC8/p/s/HM',phoenix:'FF7A3C/FFD9A8/E8453C/n/b/W',
 pegasus:'F2F6FF/FFFFFF/9CC3F5/p/s/WM',spirit:'BDEBFF/F2FBFF/8FD0F2/n/d/N'
 };
+const _petSvgCache = {};
 let _pc = 0;
 function petSvg(icon){
+  if (_petSvgCache[icon]) return _petSvgCache[icon];
   const sp = SPECIES_POOL.find(x => x.icon === icon);
   const [b,bl,ac,ear,nose,dc] = ((sp && PET3D[sp.id]) || 'F9B4C4/FFE3EA/EE8AA3/r/d/0').split('/');
   const id='pg'+(++_pc), B='#'+b, BL='#'+bl, AC='#'+ac, K='#3A2E2E', h=c=>dc.indexOf(c)>-1, two=f=>f(1)+f(-1), X=(s,d)=>50+s*d;
@@ -1124,8 +1132,10 @@ function petSvg(icon){
   if(nose=='b') face+=`<path d="M41 62Q50 55 59 62Q50 74 41 62Z" fill="${AC}"/><path d="M44 63Q50 66 56 63" stroke="#0003" stroke-width="1.5" fill="none"/>`;
   if(nose=='t') face+=`<ellipse cx="50" cy="75" rx="7" ry="14" fill="${AC}"/><ellipse cx="50" cy="63" rx="3" ry="2" fill="${K}" opacity=".0"/>`;
   const shade=`<ellipse cx="50" cy="60" rx="33" ry="30" fill="url(#${id})"/><ellipse cx="36" cy="40" rx="10" ry="5" fill="#fff" opacity=".55" transform="rotate(-28 36 40)"/>`;
-  return `<svg class="pet-svg" viewBox="0 0 100 100" role="img" aria-label="${esc(sp?sp.name:'寵物')}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>`
+  const svgStr = `<svg class="pet-svg" viewBox="0 0 100 100" role="img" aria-label="${esc(sp?sp.name:'寵物')}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>`
    +`<ellipse cx="50" cy="94" rx="30" ry="5" fill="#000" opacity=".14"/>${bk}<ellipse cx="50" cy="60" rx="33" ry="30" fill="${B}"/><ellipse cx="50" cy="72" rx="20" ry="15" fill="${BL}"/>${shade}${fr}${face}</svg>`;
+  _petSvgCache[icon] = svgStr;
+  return svgStr;
 }
 
 const GEMS_DEF = {
@@ -1984,7 +1994,8 @@ const DIALOG_SCENES = {
           classUsedSpecies.add(sp.id);
           pet.stage = 'pet';
           pet.speciesId = sp.id;
-          pet.species = sp.name;
+          pet.speciesName = sp.name;
+          pet.rarity = sp.rarity;
           pet.icon = sp.icon;
           pet.level = 1;
           delete pet.eggIcon;
@@ -2639,7 +2650,7 @@ function openRank(){
   $('#rankBody').innerHTML = h;
   $('#rankOv').classList.add('show');
 }
-$('#rankBtn').addEventListener('click', openRank);
+if ($('#rankBtn')) $('#rankBtn').addEventListener('click', openRank);
 $('#rankClose').addEventListener('click', ()=>$('#rankOv').classList.remove('show'));
 
 /* =====================================================
@@ -3421,6 +3432,27 @@ function openPetDiary(ownerSeat, slotIdx){
 }
 $('#diaryClose').addEventListener('click', () => $('#diaryOv').classList.remove('show'));
 
+function openGraduatedAlbum(ownerSeat){
+  const b = S.board; if (!b) return;
+  const owner = b.students.find(s => s.seat === ownerSeat);
+  const rec = (b.pets && b.pets[ownerSeat]) || {};
+  const bag = normBag(rec.bag);
+  let h = '<div class="diary-sec" style="margin-top:0"><h4>🎓 ' + ownerSeat + ' 號 ' + esc(owner ? owner.name : '') + ' 的畢業冒險相簿（共 ' + bag.graduatedPets.length + ' 隻）</h4>';
+  if (!bag.graduatedPets.length) {
+    h += '<p class="sub">尚未有已畢業的寵物夥伴喔！</p>';
+  } else {
+    h += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
+      bag.graduatedPets.map(gp =>
+        '<span style="padding:6px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF3C4;font-size:15px;font-weight:700">' +
+        petSvg(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業・照顧 ' + (gp.careCount || 35) + ' 次)</small></span>'
+      ).join('') +
+    '</div>';
+  }
+  h += '</div>';
+  $('#diaryBody').innerHTML = h;
+  $('#diaryOv').classList.add('show');
+}
+
 /* 🕊️ 滿等放生確認視窗控制 */
 const ReleaseUI = { seat: null, slotIdx: 0 };
 function openReleaseModal(seat, slotIdx){
@@ -3429,23 +3461,41 @@ function openReleaseModal(seat, slotIdx){
  const slots = Array.isArray(rec.slots) ? rec.slots : (rec.slots ? Object.values(rec.slots) : []);
  const p = slots[slotIdx];
  if (!p || p.stage !== 'pet') return;
+ releaseArm = false;
+ $('#releaseAgree').textContent = '✅ 同意（放生去冒險！）';
  ReleaseUI.seat = seat;
  ReleaseUI.slotIdx = slotIdx;
  $('#releasePetIc').innerHTML = petSvg(p.icon);
  $('#releasePetName').textContent = p.speciesName + '（已照顧 ' + (p.careCount || 35) + ' 次）';
  $('#releaseOv').classList.add('show');
 }
+let releaseArm = false;
 $('#releaseDisagree').addEventListener('click', () => {
+ releaseArm = false;
+ $('#releaseAgree').textContent = '✅ 同意（放生去冒險！）';
  $('#releaseOv').classList.remove('show');
 });
 $('#releaseAgree').addEventListener('click', () => {
+ if (!releaseArm) {
+   releaseArm = true;
+   $('#releaseAgree').textContent = '⚠️ 確定放生嗎？再按一次確認！';
+   return;
+ }
+ releaseArm = false;
+ $('#releaseAgree').textContent = '✅ 同意（放生去冒險！）';
  $('#releaseOv').classList.remove('show');
  if (ReleaseUI.seat != null) {
- runPetAction(ReleaseUI.seat, ReleaseUI.slotIdx, 'release_pet');
+   runPetAction(ReleaseUI.seat, ReleaseUI.slotIdx, 'release_pet');
  }
 });
 function openPetPark(defaultSeat){
-  const b = S.board; if (!b || !b.students.length) return;
+  if (!S.board) { bootFromLocalSnap(); }
+  const b = S.board;
+  if (!b || !Array.isArray(b.students) || !b.students.length) {
+    toast('⏳ 班級名單載入中，請稍候 1 秒再點擊一次寵物樂園！');
+    fetchBoard(true);
+    return;
+  }
   if (!PetUI.actorSeat || !b.students.some(s => s.seat === PetUI.actorSeat)) {
     PetUI.actorSeat = defaultSeat || b.students[0].seat;
   }
@@ -3454,8 +3504,14 @@ function openPetPark(defaultSeat){
   PetUI.shopPage = 0;
   PetUI.streetPage = 0;
   PetUI.achPage = 0;
-  $('#petEventBox').innerHTML = '';
-  renderPetModal();
+  if ($('#petEventBox')) $('#petEventBox').innerHTML = '';
+  try {
+    renderPetModal();
+  } catch (err) {
+    console.error('寵物樂園渲染錯誤:', err);
+    toast('⚠️ 寵物資料讀取異常，正在重新同步...');
+    fetchBoard(true);
+  }
   $('#petOv').classList.add('show');
 }
 
@@ -3541,6 +3597,9 @@ function renderPetModal(){
         : (hasGraduated
             ? '歡迎回來領養新夥伴！花費 <b>25 顆星星</b> 即可領養下一顆全班獨一無二的神祕蛋！'
             : '每隻孵化出的小寵物在全班都是<b>獨一無二、絕不重複</b>的專屬夥伴！');
+      const gradBtnHtml = hasGraduated
+        ? '<button type="button" class="diary-btn" style="margin-top:10px" data-opengrad="'+actorSeat+'">🎓 查看畢業冒險相簿（已畢業 ' + myBag.graduatedPets.length + ' 隻）</button>'
+        : '';
       cardHtml = '<div class="pet-card locked">' +
         '<div class="pet-avatar egg">' + eggSvg('🥚', 0) + '</div>' +
         '<div class="pet-name">' + adoptTitle + '</div>' +
@@ -3548,6 +3607,7 @@ function renderPetModal(){
         '<button type="button" class="btn green sm" data-petact="adopt" data-owner="'+actorSeat+'" data-slot="'+idx+'"'+(canAdopt?'':' disabled')+'>' +
           (canAdopt ? '🥚 花費 ' + nextAdoptCost + ' 顆星星領養！' : '⭐ 需滿 ' + nextAdoptCost + ' 顆星星才能領養（目前 '+myPts+' 顆）') +
         '</button>' +
+        gradBtnHtml +
       '</div>';
     } else if (p.stage === 'egg') {
       const g = Number(p.growth || 0), mx = Number(p.maxGrowth || 5);
@@ -3876,10 +3936,10 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       if (!S.board.pets) S.board.pets = {};
       if (!S.board.pets[ownerSeat]) S.board.pets[ownerSeat] = {};
       S.board.pets[ownerSeat].slots = res.slots;
-      if (res.bag) S.board.pets[ownerSeat].bag = res.bag;
+      if (res.bag) S.board.pets[ownerSeat].bag = normBag(res.bag);
       if (res.actorBag) {
         if (!S.board.pets[PetUI.actorSeat]) S.board.pets[PetUI.actorSeat] = {};
-        S.board.pets[PetUI.actorSeat].bag = res.actorBag;
+        S.board.pets[PetUI.actorSeat].bag = normBag(res.actorBag);
       }
       if (action === 'adopt' && typeof res.adoptedSlotIdx === 'number') {
         PetUI.mySlotIdx = res.adoptedSlotIdx;
@@ -3992,6 +4052,11 @@ $('#petOv').addEventListener('click', e=>{
   const diaryBtn = e.target.closest('[data-opendiary]');
   if (diaryBtn) {
     openPetDiary(Number(diaryBtn.dataset.opendiary), Number(diaryBtn.dataset.slot));
+    return;
+  }
+  const gradBtn = e.target.closest('[data-opengrad]');
+  if (gradBtn) {
+    openGraduatedAlbum(Number(gradBtn.dataset.opengrad));
     return;
   }
   const relBtn = e.target.closest('[data-openrelease]');
@@ -4365,6 +4430,8 @@ $('#adSandbox').addEventListener('click', enterSandboxMode);
 $('#sbExit').addEventListener('click', exitSandboxMode);
 $('#sbReset').addEventListener('click', ()=>{
   if (!S.sandbox) return;
+  SB.db = null;
+  S.lastJson = '';
   S.sandboxBoard = createSandboxSnapshot();
   S.board = S.sandboxBoard;
   renderAll();
@@ -4969,7 +5036,7 @@ $('#adBody').addEventListener('click', async e=>{
     S.petPtSeats.clear();
     renderLeft(); renderPoints();
     toast('⭐ 已為 ' + seats.length + ' 位學生 ' + (delta>=0?'+'+delta:delta) + ' 顆寵物星星！');
-    enqueue('addPetStars', [seats, delta, reason]).then(()=>fetchBoard(true));
+    enqueue('addPetStars', [seats, delta, reason]);
     return;
   }
 
@@ -4985,7 +5052,7 @@ $('#adBody').addEventListener('click', async e=>{
     S.ptSeats.clear();
     renderLeft(); renderPoints();
     toast('🏅 已為 ' + seats.length + ' 位學生調整黑板積分 ' + (delta>=0?'+'+delta:delta) + ' 分！');
-    enqueue('addPoints', [seats, delta, reason]).then(()=>fetchBoard(true));
+    enqueue('addPoints', [seats, delta, reason]);
     return;
   }
 
