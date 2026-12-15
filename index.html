@@ -162,7 +162,6 @@ svg{display:block}
 .dot.off{background:var(--red)}
 .fbar-acts{display:flex;align-items:center;gap:.6vw;flex-wrap:wrap}
 .tbtn{opacity:.85;padding:.4vh 1vw;border:2px solid var(--ink);border-radius:999px;background:var(--card);font-size:inherit;box-shadow:2px 2px 0 var(--ink)}
-.tbtn.rank{background:var(--yellow);font-weight:700}
 .tbtn:hover,.tbtn:focus-visible{opacity:1}
 .tbtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
 
@@ -482,14 +481,6 @@ body.sandbox-on #front{height:calc(100vh - 52px);height:calc(100dvh - 52px)}
 .sb-btn.warn{background:var(--coral)}
 .sb-btn.sky{background:var(--sky)}
 
-/* 排行榜 */
-.rank-list{display:flex;flex-direction:column;gap:8px}
-.rank-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-size:19px}
-.rank-row.top1{background:#FFF3C4}
-.rank-medal{width:32px;text-align:center;font-size:22px;font-weight:700;flex:none}
-.rank-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rank-sc{font-size:22px;font-weight:700;color:var(--red)}
-
 /* ---------- 老師後台 ---------- */
 #admin{position:fixed;inset:0;z-index:30;display:none;overflow:auto;background:var(--paper);-webkit-overflow-scrolling:touch}
 body.admin-open #admin{display:block}
@@ -573,8 +564,6 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .candy-voucher-box{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px;padding:7px 10px;border:2.5px dashed var(--red);border-radius:12px;background:#FFF4D6}
 .candy-voucher-txt{font-size:14px;font-weight:700;color:var(--red)}
 .release-btn{margin-top:6px;width:100%;min-height:38px;border:2.5px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#FFE066,#B9DAA5);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
-.pet-svg{display:inline-block;width:1em;height:1em;vertical-align:-.18em;overflow:visible}
-.pet-avatar .pet-svg{filter:drop-shadow(0 4px 3px rgba(62,58,57,.18))}
 </style>
 </head>
 <body>
@@ -765,21 +754,9 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
     <span class="sync"><i class="dot" id="dot"></i><span id="syncTxt">同步中…</span></span>
 <div class="fbar-acts">
       <button class="tbtn" id="timerBtn" style="background:var(--sky);font-weight:700">⏱️ 計時器</button>
-      <button class="tbtn rank" id="rankBtn">🏆 積分榜</button>
       <button class="tbtn" id="petBtn" style="background:var(--green);font-weight:700">🐾 寵物樂園</button>
       <button class="tbtn" style="background:var(--yellow);font-weight:700" title="開啟無線即時搶答系統" onclick="window.open('./buzzer.html?v=' + Date.now() ,'_blank','noopener')">🙋 舉手搶答</button>
       <button class="tbtn" id="fsBtn">⛶ 全螢幕</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ 班級積分榜視窗 ============ -->
-<div class="overlay" id="rankOv" role="dialog" aria-modal="true" aria-labelledby="rankTtl">
-  <div class="modal">
-    <h2 id="rankTtl">🏆 班級積分排行榜</h2>
-    <div id="rankBody"></div>
-    <div class="row2">
-      <button type="button" class="btn green grow" id="rankClose">關閉</button>
     </div>
   </div>
 </div>
@@ -1072,72 +1049,6 @@ const SPECIES_POOL = [
  * 規格：身體色/肚皮色/點綴色/耳型(n無 r圓 p尖 l長 f垂)/鼻型(d點 s吻 b喙 t象鼻)/裝飾
  * 裝飾：S條紋 P斑點 E眼圈 M鬃毛 H角 W翅膀 C殼 F鰭 T觸手腳 N觸角 A鹿角 Q刺 L大尾巴 B駝峰
  * ===================================================================== */
-const PET3D = {
-shiba:'F2B66D/FFF1D6/D98A45/f/s/0',cat:'F5A25D/FFE9CF/E07B39/p/d/S',rabbit:'F4EDE6/FFD9E0/F7A8B8/l/d/0',hamster:'EBC48F/FFF3DF/D9A066/r/d/0',
-fox:'F08A3E/FFF4E8/C9611F/p/s/0',panda:'FFFFFF/F4F4F4/3A3A3A/r/s/E',koala:'B9BFC9/E8ECF2/8F96A3/r/d/0',bear:'B57A4A/E8C39B/8A5530/r/s/0',
-polar:'FFFFFF/EAF4FB/BFD9EA/r/s/0',tiger:'F6A23C/FFF1D9/E07B1B/r/s/S',lion:'E9B24E/FFF0CF/B7742A/r/s/M',hedgehog:'A98A6B/F6DDBF/6F5540/r/s/Q',
-raccoon:'A6A9B3/F1F2F5/4A4D57/r/s/E',deer:'C98B55/FFF0DD/8C5A30/r/d/A',alpaca:'F6EFE2/FFFFFF/D8C7A8/l/d/M',squirrel:'C77D4A/FBE7D0/9A5A30/p/d/L',
-poodle:'F7D7E6/FFFFFF/E9A9C6/f/s/M',blackcat:'4A4A5C/6A6A80/2E2E3C/p/d/0',wolf:'9AA7B8/F0F4F8/6F7C8E/p/s/0',monkey:'A9743F/F5D8B0/7C4F25/r/s/0',
-piggy:'F9B4C4/FFD6E0/EE8AA3/p/s/0',cow:'FFFFFF/F4F4F4/2F2F2F/f/s/P',sheep:'F5F0E8/FFF8F0/8E7A68/f/d/M',horse:'C98E5B/F1D3AE/6B4226/p/s/M',
-zebra:'FFFFFF/F4F4F4/2E2E2E/p/s/S',giraffe:'F6CF68/FFF0C4/C98A2E/r/d/P',elephant:'B7C3D3/E4EAF2/8E9DB2/f/t/0',hippo:'B9A2D6/E6D8F4/8D72B5/r/s/0',
-rhino:'A8B1BC/DCE2E9/7A8592/r/s/H',kangaroo:'D79A63/F6DDC0/A8683A/l/s/0',sloth:'BFA98A/EFE2CF/8A7157/r/d/E',badger:'8D8D99/F2F2F5/3A3A44/r/s/S',
-skunk:'3F3F4D/FFFFFF/2A2A35/r/d/S',beaver:'A8764A/F0D5B0/7A4F2A/r/s/0',mouse:'E3E3EA/FFDDE5/F7A8B8/r/d/0',chipmunk:'D28F5B/FFF0DC/8A5A32/r/d/S',
-camel:'E2BC7E/F8E6C4/B98B4C/r/s/B',bison:'8A5E3C/C9A27B/5E3B20/r/s/M',goat:'F4F1EC/FFFFFF/B8AFA3/p/s/H',leopard:'F2C05A/FFF3D0/B8832A/r/s/P',
-penguin:'3B4A6B/FFFFFF/F2A33A/n/b/0',owl:'A9815A/F3E1C4/7A5636/p/b/0',duck:'FFD84D/FFF2B0/FF9F2E/n/b/0',flamingo:'F9A1B8/FFD2DE/F26B8E/n/b/W',
-chick:'FFE066/FFF4B8/FF9F2E/n/b/0',swan:'FFFFFF/F1F6FB/F28C38/n/b/W',peacock:'3FA9B8/B8E6EC/2E7D8F/n/b/W',parrot:'E9453B/FFD8D2/3A9AD9/n/b/W',
-dove:'FFFFFF/F3F7FB/F5A9A9/n/b/W',eagle:'7B5A3C/FFFFFF/F2B632/p/b/W',mallard:'5E9E5A/E9E3D3/F2B632/n/b/0',dodo:'B7A5C9/ECE3F4/F2B632/n/b/0',
-goose:'FFFFFF/F6F6F6/F28C38/n/b/0',turtle:'7BC47F/F0F5D8/4E9A55/n/s/C',frog:'7ED36A/E6F8C8/4CA83F/n/d/0',lizard:'6FCF8E/EAF8D2/3FA865/n/d/S',
-croc:'6CB86A/EAF5D0/3F8A48/n/s/S',snake:'79C96C/EAF5C8/3F9A4A/n/d/S',sauropod:'8FC9A0/E6F5D8/5FA578/n/d/P',trex:'73C07A/E8F5CF/3F9A55/n/s/F',
-otter:'A07A5C/F0DEC4/6F4F36/r/s/0',seal:'D9E0EA/FFFFFF/9AA6B8/n/s/0',dolphin:'7FB7E6/E9F5FF/4F8FC9/n/s/F',whale:'5E9BE0/E3F0FF/3F73B8/n/d/F',
-spouting:'7AAEE8/E8F3FF/4F85C9/n/d/F',tropical:'FFB347/FFE6B8/FF6F3C/n/d/F',clownfish:'FF8A3C/FFFFFF/FFFFFF/n/d/S',puffer:'FFD266/FFF2C8/E8A92F/n/d/Q',
-shark:'8FA6C0/FFFFFF/62799A/n/s/F',octopus:'F09AC2/FFD9EB/D1679A/n/d/T',squid:'F58FA6/FFD6E0/D16680/n/d/T',crab:'F2674F/FFC9BC/C93F2B/n/d/T',
-lobster:'E8493B/FFC4B8/B92E22/n/d/T',shrimp:'FFA38A/FFE0D6/E8745A/n/d/T',jellyfish:'C7A6F5/EBDDFF/9E7BDB/n/d/T',coral:'FF9A8A/FFD8D0/E96D5C/n/d/N',
-shell:'FFD6C9/FFF0E8/F2A79A/n/d/C',bee:'FFD84D/FFF0A8/3A3A3A/n/d/SW',butterfly:'B993F5/EBDDFF/F28CC0/n/d/WN',ladybug:'F0463C/FFC9C2/2A2A2A/n/d/PN',
-snail:'C9E8A0/F4FBE3/F2A65A/n/d/C',caterpillar:'A6E36E/E8F8C8/5FB83A/n/d/PN',cricket:'7ACB5A/E3F5C8/4F9A38/n/d/NW',beetle:'7A5A8C/C9B3D6/3E2B4D/n/d/H',
-dragon:'8F7BF0/E4DEFF/5B48C9/n/s/WH',dragonface:'F2615A/FFD6D2/C93A33/n/s/HM',unicorn:'FFFFFF/FFF0F8/F58FC8/p/s/HM',phoenix:'FF7A3C/FFD9A8/E8453C/n/b/W',
-pegasus:'F2F6FF/FFFFFF/9CC3F5/p/s/WM',spirit:'BDEBFF/F2FBFF/8FD0F2/n/d/N'
-};
-const _petSvgCache = {};
-let _pc = 0;
-function petSvg(icon){
-  if (_petSvgCache[icon]) return _petSvgCache[icon];
-  const sp = SPECIES_POOL.find(x => x.icon === icon);
-  const [b,bl,ac,ear,nose,dc] = ((sp && PET3D[sp.id]) || 'F9B4C4/FFE3EA/EE8AA3/r/d/0').split('/');
-  const id='pg'+(++_pc), B='#'+b, BL='#'+bl, AC='#'+ac, K='#3A2E2E', h=c=>dc.indexOf(c)>-1, two=f=>f(1)+f(-1), X=(s,d)=>50+s*d;
-  let bk='', fr='';
-  if(h('M')) bk+=`<circle cx="50" cy="58" r="42" fill="${AC}"/>`;
-  if(h('C')) bk+=`<ellipse cx="50" cy="52" rx="40" ry="33" fill="${AC}"/>`;
-  if(h('W')) bk+=two(s=>`<ellipse cx="${X(s,38)}" cy="58" rx="12" ry="19" fill="${AC}" transform="rotate(${-22*s} ${X(s,38)} 58)"/>`);
-  if(h('L')) bk+=`<ellipse cx="86" cy="62" rx="9" ry="18" fill="${AC}" transform="rotate(25 86 62)"/>`;
-  if(h('F')) bk+=`<path d="M40 34L50 8L60 34Z" fill="${AC}"/>`;
-  if(h('H')) bk+=`<path d="M44 34L50 4L56 34Z" fill="${AC}"/>`;
-  if(h('B')) bk+=`<ellipse cx="50" cy="30" rx="15" ry="15" fill="${B}"/>`;
-  if(h('Q')) for(let i=0;i<9;i++){const a=(-170+i*20)*Math.PI/180,c=Math.cos,n=Math.sin;
-    bk+=`<path d="M${50+c(a)*30} ${58+n(a)*27}L${50+c(a)*45} ${58+n(a)*42}L${50+c(a+.35)*30} ${58+n(a+.35)*27}Z" fill="${AC}"/>`;}
-  if(h('A')) bk+=`<path d="M34 34Q26 20 30 8M30 20Q22 16 18 18M66 34Q74 20 70 8M70 20Q78 16 82 18" stroke="${AC}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-  if(h('N')) bk+=`<path d="M40 32Q36 18 30 12M60 32Q64 18 70 12" stroke="${AC}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="30" cy="12" r="3.5" fill="${AC}"/><circle cx="70" cy="12" r="3.5" fill="${AC}"/>`;
-  if(h('T')) bk+=[27,41,59,73].map(x=>`<ellipse cx="${x}" cy="87" rx="7" ry="9" fill="${AC}"/>`).join('');
-  else bk+=two(s=>`<ellipse cx="${X(s,16)}" cy="88" rx="9" ry="6" fill="${nose=='b'?AC:B}"/>`);
-  const eF = h('E') ? AC : B, inner = h('E') ? '' : null;
-  if(ear=='r') bk+=two(s=>`<circle cx="${X(s,27)}" cy="33" r="11" fill="${eF}"/>`+(inner===null?`<circle cx="${X(s,27)}" cy="33" r="6" fill="${AC}" opacity=".55"/>`:''));
-  if(ear=='p') bk+=two(s=>`<path d="M${X(s,30)} 44L${X(s,26)} 12L${X(s,4)} 32Z" fill="${B}"/><path d="M${X(s,25)} 37L${X(s,24)} 21L${X(s,13)} 31Z" fill="${AC}" opacity=".55"/>`);
-  if(ear=='l') bk+=two(s=>`<ellipse cx="${X(s,15)}" cy="22" rx="7.5" ry="21" fill="${B}" transform="rotate(${8*s} ${X(s,15)} 22)"/><ellipse cx="${X(s,15)}" cy="23" rx="3.5" ry="14" fill="${AC}" opacity=".5" transform="rotate(${8*s} ${X(s,15)} 22)"/>`);
-  if(ear=='f') bk+=two(s=>`<ellipse cx="${X(s,31)}" cy="50" rx="9" ry="16" fill="${AC}" transform="rotate(${12*s} ${X(s,31)} 50)"/>`);
-  if(h('S')) fr+=`<rect x="46" y="32" width="8" height="12" rx="4" fill="${AC}" opacity=".85"/>`+two(s=>`<rect x="${X(s,14)-3}" y="35" width="6" height="10" rx="3" fill="${AC}" opacity=".85"/><rect x="${X(s,27)-5}" y="60" width="10" height="5" rx="2.5" fill="${AC}" opacity=".85"/>`);
-  if(h('P')) fr+=`<circle cx="30" cy="46" r="6" fill="${AC}" opacity=".85"/><circle cx="70" cy="68" r="7" fill="${AC}" opacity=".85"/><circle cx="63" cy="38" r="4" fill="${AC}" opacity=".85"/>`;
-  if(h('E')) fr+=two(s=>`<ellipse cx="${X(s,13)}" cy="56" rx="7.5" ry="9.5" fill="${AC}" transform="rotate(${-20*s} ${X(s,13)} 56)"/>`);
-  let face = two(s=>`<ellipse cx="${X(s,13)}" cy="56" rx="4.4" ry="5.2" fill="${K}"/><circle cx="${X(s,13)-1.4}" cy="54" r="1.8" fill="#fff"/><circle cx="${X(s,21)}" cy="66" r="4.5" fill="#FF8FA3" opacity=".45"/>`);
-  if(nose=='s') face+=`<ellipse cx="50" cy="66" rx="11" ry="8" fill="${BL}"/><ellipse cx="50" cy="63" rx="4" ry="3" fill="${K}"/><path d="M46 69Q50 73 54 69" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if(nose=='d') face+=`<ellipse cx="50" cy="62" rx="3" ry="2.4" fill="${K}"/><path d="M46 66Q50 70 54 66" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  if(nose=='b') face+=`<path d="M41 62Q50 55 59 62Q50 74 41 62Z" fill="${AC}"/><path d="M44 63Q50 66 56 63" stroke="#0003" stroke-width="1.5" fill="none"/>`;
-  if(nose=='t') face+=`<ellipse cx="50" cy="75" rx="7" ry="14" fill="${AC}"/><ellipse cx="50" cy="63" rx="3" ry="2" fill="${K}" opacity=".0"/>`;
-  const shade=`<ellipse cx="50" cy="60" rx="33" ry="30" fill="url(#${id})"/><ellipse cx="36" cy="40" rx="10" ry="5" fill="#fff" opacity=".55" transform="rotate(-28 36 40)"/>`;
-  const svgStr = `<svg class="pet-svg" viewBox="0 0 100 100" role="img" aria-label="${esc(sp?sp.name:'寵物')}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient></defs>`
-   +`<ellipse cx="50" cy="94" rx="30" ry="5" fill="#000" opacity=".14"/>${bk}<ellipse cx="50" cy="60" rx="33" ry="30" fill="${B}"/><ellipse cx="50" cy="72" rx="20" ry="15" fill="${BL}"/>${shade}${fr}${face}</svg>`;
-  _petSvgCache[icon] = svgStr;
-  return svgStr;
-}
-
 const GEMS_DEF = {
   ruby:     { id:'ruby',     icon:'🔴', name:'紅寶石碎片' },
   sapphire: { id:'sapphire', icon:'🔵', name:'藍水晶碎片' },
@@ -2498,7 +2409,7 @@ function renderLeft(){
       const pRec = (b.pets && b.pets[s.seat]) || {};
       const pSlots = Array.isArray(pRec.slots) ? pRec.slots.filter(Boolean) : (pRec.slots ? Object.values(pRec.slots).filter(Boolean) : []);
       const petTag = pSlots.slice(0, 2).map(mp => mp.stage === 'pet'
-        ? '<span title="'+esc(mp.speciesName)+' (互動 '+(mp.careCount||1)+' 次)" style="font-size:1.05em;flex:none">'+petSvg(mp.icon)+'</span>'
+        ? '<span title="'+esc(mp.speciesName)+' (互動 '+(mp.careCount||1)+' 次)" style="font-size:1.05em;flex:none">'+esc(mp.icon)+'</span>'
         : '<span title="神祕蛋孵化中 ('+(mp.growth||0)+'/5)" style="font-size:.95em;flex:none">'+eggSvg(mp.eggIcon, mp.growth)+'</span>'
       ).join('');
 
@@ -2630,28 +2541,6 @@ $('#fsBtn').addEventListener('click', ()=>{
 });
 document.addEventListener('fullscreenchange', ()=>{ updFsBtn(); setTimeout(fitVertical, 120); });
 document.addEventListener('webkitfullscreenchange', ()=>{ updFsBtn(); setTimeout(fitVertical, 120); });
-
-/* ---------- 班級積分榜（含榮譽稱號徽章顯示） ---------- */
-function openRank(){
-  const b = S.board; if (!b) return;
-  const sc = b.scoreTotal || {};
-  const petsMap = b.pets || {};
-  const ranked = b.students.slice().sort((a,b2)=>((sc[b2.seat]||0)-(sc[a.seat]||0)) || (a.seat-b2.seat));
-  const medals = ['🥇','🥈','🥉'];
-  const h = '<div class="rank-list">' + ranked.map((s, idx) => {
-    const pts = sc[s.seat] || 0;
-    const bag = normBag(petsMap[s.seat] && petsMap[s.seat].bag);
-    const titleHtml = bag.equippedTitle ? '<span class="title-chip">'+esc(bag.equippedTitle)+'</span>' : '';
-    return '<div class="rank-row'+(idx===0 && pts>0?' top1':'')+'">'+
-      '<span class="rank-medal">'+(idx<3 && pts>0 ? medals[idx] : (idx+1))+'</span>'+
-      '<span class="rank-name"><span>'+s.seat+' 號 '+esc(s.name)+'</span>'+titleHtml+'</span>'+
-      '<span class="rank-sc">'+pts+' 分</span></div>';
-  }).join('') +  '</div>';
-  $('#rankBody').innerHTML = h;
-  $('#rankOv').classList.add('show');
-}
-if ($('#rankBtn')) $('#rankBtn').addEventListener('click', openRank);
-$('#rankClose').addEventListener('click', ()=>$('#rankOv').classList.remove('show'));
 
 /* =====================================================
  * 星星抽獎（內建 10 種 + 關閉再刷新限定 5 次）
@@ -3322,7 +3211,7 @@ if (res.candyWon) {
     blocks.push(
       '<div class="event-banner" style="background:linear-gradient(135deg,#EBF6FC,#B9DAA5)">' +
         '<h4>🕊️ 滿等畢業・展開偉大冒險！</h4>' +
-        '<p>「<b>' + esc(res.releasedPet.speciesName) + ' ' + petSvg(res.releasedPet.icon) + '</b>」已正式踏上冒險旅程並永久收錄於成長日記！<br>小窩已經空出來囉，累積滿 <b>25 顆星星</b> 就能領養下一顆全新的神祕蛋！</p>' +
+        '<p>「<b>' + esc(res.releasedPet.speciesName) + ' ' + esc(res.releasedPet.icon) + '</b>」已正式踏上冒險旅程並永久收錄於成長日記！<br>小窩已經空出來囉，累積滿 <b>25 顆星星</b> 就能領養下一顆全新的神祕蛋！</p>' +
       '</div>'
     );
   }
@@ -3378,7 +3267,7 @@ function openPetDiary(ownerSeat, slotIdx){
   const tLogs = Array.isArray(p.treasureLog) ? p.treasureLog : [];
 
   let h = '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:16px;background:var(--paper)">' +
-    '<div style="font-size:48px">' + (isHatched ? petSvg(p.icon) : eggSvg(p.eggIcon, p.growth)) + '</div>' +
+    '<div style="font-size:48px">' + (isHatched ? esc(p.icon) : eggSvg(p.eggIcon, p.growth)) + '</div>' +
     '<div>' +
       '<div style="font-size:20px;font-weight:700">' + (isHatched ? esc(p.speciesName) : '孵化中的神祕蛋') + '</div>' +
       '<div style="font-size:14px;opacity:.85">飼主：' + ownerSeat + ' 號 ' + esc(owner ? owner.name : '') +
@@ -3423,7 +3312,7 @@ function openPetDiary(ownerSeat, slotIdx){
  '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
  bag.graduatedPets.map(gp =>
  '<span style="padding:4px 10px;border:2px solid var(--ink);border-radius:12px;background:#FFF3C4;font-size:14px;font-weight:700">' +
- petSvg(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業)</small></span>'
+ esc(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業)</small></span>'
  ).join('') +
  '</div></div>';
  }
@@ -3444,7 +3333,7 @@ function openGraduatedAlbum(ownerSeat){
     h += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
       bag.graduatedPets.map(gp =>
         '<span style="padding:6px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF3C4;font-size:15px;font-weight:700">' +
-        petSvg(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業・照顧 ' + (gp.careCount || 35) + ' 次)</small></span>'
+        esc(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業・照顧 ' + (gp.careCount || 35) + ' 次)</small></span>'
       ).join('') +
     '</div>';
   }
@@ -3465,7 +3354,7 @@ function openReleaseModal(seat, slotIdx){
  $('#releaseAgree').textContent = '✅ 同意（放生去冒險！）';
  ReleaseUI.seat = seat;
  ReleaseUI.slotIdx = slotIdx;
- $('#releasePetIc').innerHTML = petSvg(p.icon);
+ $('#releasePetIc').innerHTML = esc(p.icon);
  $('#releasePetName').textContent = p.speciesName + '（已照顧 ' + (p.careCount || 35) + ' 次）';
  $('#releaseOv').classList.add('show');
 }
@@ -3673,7 +3562,7 @@ function renderPetModal(){
           petSnacksHtml(p) +
           '<div class="pet-avatar-wrap ' + meta.lvClass + '">' +
             eqHtml +
-            '<div class="pet-avatar">' + petSvg(p.icon) + '</div>' +
+            '<div class="pet-avatar">' + esc(p.icon) + '</div>' +
           '</div>' +
           '<div class="room-items">' + roomItems + '</div>' +
         '</div>' +
@@ -3754,7 +3643,7 @@ function renderPetModal(){
           '<span style="font-size:13px;font-weight:700">對象：</span>' +
           hatchedPets.map(hp =>
             '<button type="button" class="btn sm ' + (hp.i === targetSlot ? 'green' : 'plain') + '" data-shopslot="' + hp.i + '">' +
-            petSvg(hp.p.icon) + ' ' + esc(hp.p.speciesName) + '</button>'
+            esc(hp.p.icon) + ' ' + esc(hp.p.speciesName) + '</button>'
           ).join('') +
         '</div>'
       : '';
@@ -3864,7 +3753,7 @@ function renderPetModal(){
         '<div class="street-who">' + s.seat + ' 號 ' + esc(s.name) + (isMe ? ' (我)' : '') + '</div>' +
         titleHtml +
         (isHatched
-          ? '<div class="street-room">' + hab.svg + '<div class="street-av">' + eqHtml + petSvg(p.icon) + '</div></div>'
+          ? '<div class="street-room">' + hab.svg + '<div class="street-av">' + eqHtml + esc(p.icon) + '</div></div>'
           : '<div class="street-ic">' + eggSvg(p.eggIcon, p.growth) + '</div>') +
         '<div class="street-pet">' + (isHatched ? esc(p.speciesName) + ' (💖' + (p.careCount||1) + ')' : '神祕蛋孵化中') + '</div>' +
         '<div class="street-btns">' +
