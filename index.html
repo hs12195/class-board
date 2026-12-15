@@ -3247,7 +3247,8 @@ function openPetDiary(ownerSeat, slotIdx){
   const b = S.board; if (!b) return;
   const owner = b.students.find(s => s.seat === ownerSeat);
   const rec = (b.pets && b.pets[ownerSeat]) || {};
-  const slots = Array.isArray(rec.slots) ? rec.slots : (rec.slots ? Object.values(rec.slots) : []);
+  const rawSlots = Array.isArray(rec.slots) ? rec.slots : (rec.slots ? Object.values(rec.slots) : []);
+  const slots = rawSlots.filter(Boolean);
   const bag = normBag(rec.bag);
   const p = slots[slotIdx];
   if (!p) return;
@@ -3258,13 +3259,15 @@ function openPetDiary(ownerSeat, slotIdx){
   const favDef = BAG_SNACKS_DEF[favKey];
   const meta = getPetStageMeta(cares);
 
-  const memObj = p.memories || {};
+  const memObj = (p.memories && typeof p.memories === 'object') ? p.memories : {};
   const visitors = Object.entries(memObj)
+    .filter(([seat, m]) => m && typeof m === 'object')
     .map(([seat, m]) => ({ seat: Number(seat), name: m.name || (seat + '號'), total: Number(m.total || 0) }))
     .filter(v => v.total > 0)
     .sort((a, b2) => b2.total - a.total);
 
-  const tLogs = Array.isArray(p.treasureLog) ? p.treasureLog : [];
+  const tLogs = Array.isArray(p.treasureLog) ? p.treasureLog.filter(Boolean) : [];
+  const bottleNotes = Array.isArray(bag.bottleNotes) ? bag.bottleNotes.filter(Boolean) : [];
 
   let h = '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:16px;background:var(--paper)">' +
     '<div style="font-size:48px">' + (isHatched ? esc(p.icon) : eggSvg(p.eggIcon, p.growth)) + '</div>' +
@@ -3296,26 +3299,26 @@ function openPetDiary(ownerSeat, slotIdx){
   h += '</div>';
 
   h += '<div class="diary-sec"><h4>💎 最近尋寶與漂流瓶紀念</h4>';
-  if (!tLogs.length && !bag.bottleNotes.length) {
+  if (!tLogs.length && !bottleNotes.length) {
     h += '<p class="sub">尚未帶回寶物，每天第一次互動必定會發現驚喜寶物喔！</p>';
   } else {
     h += tLogs.slice(0, 6).map(lg =>
-      '<div style="font-size:14px;padding:3px 0">' + lg.icon + ' <b>' + esc(lg.name) + '</b> <span style="opacity:.7">(' + esc(lg.date) + ')</span></div>'
+      '<div style="font-size:14px;padding:3px 0">' + (lg.icon || '💎') + ' <b>' + esc(lg.name) + '</b> <span style="opacity:.7">(' + esc(lg.date) + ')</span></div>'
     ).join('');
-    if (bag.bottleNotes.length) {
-      h += '<div style="margin-top:6px;padding:6px 8px;border-radius:10px;background:#EBF6FC;font-size:13px">🍾 最新漂流瓶紙條：' + esc(bag.bottleNotes[0]) + '</div>';
+    if (bottleNotes.length) {
+      h += '<div style="margin-top:6px;padding:6px 8px;border-radius:10px;background:#EBF6FC;font-size:13px">🍾 最新漂流瓶紙條：' + esc(bottleNotes[0]) + '</div>';
     }
   }
   h += '</div>';
   if (bag.graduatedPets && bag.graduatedPets.length) {
- h += '<div class="diary-sec"><h4>🎓 已畢業冒險夥伴相簿（共 ' + bag.graduatedPets.length + ' 隻）</h4>' +
- '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
- bag.graduatedPets.map(gp =>
- '<span style="padding:4px 10px;border:2px solid var(--ink);border-radius:12px;background:#FFF3C4;font-size:14px;font-weight:700">' +
- esc(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業)</small></span>'
- ).join('') +
- '</div></div>';
- }
+    h += '<div class="diary-sec"><h4>🎓 已畢業冒險夥伴相簿（共 ' + bag.graduatedPets.length + ' 隻）</h4>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      bag.graduatedPets.filter(Boolean).map(gp =>
+        '<span style="padding:4px 10px;border:2px solid var(--ink);border-radius:12px;background:#FFF3C4;font-size:14px;font-weight:700">' +
+        esc(gp.icon) + ' ' + esc(gp.speciesName) + ' <small style="opacity:.75">(' + esc(gp.graduatedDate || '') + ' 畢業)</small></span>'
+      ).join('') +
+      '</div></div>';
+  }
   $('#diaryBody').innerHTML = h;
   $('#diaryOv').classList.add('show');
 }
