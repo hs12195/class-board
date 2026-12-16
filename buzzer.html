@@ -965,7 +965,7 @@
                                 });
                             }
                         } catch (err) { console.error(err); } finally { isResolvingWinner = false; }
-                    }, 350);
+                    }, 140);
                 }
             });
         }
@@ -1018,16 +1018,7 @@
                 statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-rose-500 text-white shadow-md mb-2";
                 statusBadge.innerHTML = '<i class="fa-solid fa-fire"></i> 搶答開始！快按！';
                 statusDesc.textContent = "快點擊下方紅色大按鈕！";
-            } else if (status === 'active' && hasBuzzedThisRound) {
-                // 學生剛按下按鈕，正在等待伺服器回傳最終得主結果
-                mainBtn.disabled = true;
-                mainBtn.className = "candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-amber-100 text-amber-600 flex flex-col items-center justify-center border-8 border-amber-300 cursor-not-allowed";
-                buzzerIcon.className = "fa-solid fa-spinner fa-spin text-6xl mb-3";
-                buzzerLabel.textContent = "判定中";
-                
-                statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-amber-400 text-slate-900 shadow-sm mb-2";
-                statusBadge.innerHTML = '<i class="fa-solid fa-bolt"></i> 已送出搶答！判定誰最快...';
-                statusDesc.textContent = "請稍候一秒鐘...";
+            } else if (status === 'active' && hasBuzzedThisRound) { mainBtn.disabled = true; mainBtn.className = "candy-btn-red translate-y-2 w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-rose-500 to-red-600 text-white flex flex-col items-center justify-center border-8 border-rose-200 cursor-pointer"; buzzerIcon.className = "fa-solid fa-bolt text-7xl mb-2"; buzzerLabel.textContent = "搶答！";
             } else {
                 mainBtn.disabled = true;
                 
@@ -1424,6 +1415,7 @@
             try {
                 const myBuzzRef = ref(db, `buzzer_rooms/${roomId}/buzzes/${myClientId}`);
                 await set(myBuzzRef, { uid: myClientId, name: studentName, reactionMs: reactionMs, roundId: currentRoundId, timestamp: now });
+                setTimeout(async () => { if (currentRoundStatus === 'active' && currentRoundId) { const bRef = ref(db, `buzzer_rooms/${roomId}/buzzes`); const snap = await get(bRef); const all = snap.val() || {}; const cand = Object.values(all).filter(b => b && b.uid && b.roundId === currentRoundId).sort((a,b)=>(a.reactionMs||0)-(b.reactionMs||0)).slice(0,5); if (cand.length > 0) { const chosen = cand[Math.floor(Math.random()*cand.length)]; await runTransaction(ref(db, `buzzer_rooms/${roomId}/state`), curr => (curr && curr.status === 'active' && curr.roundId === currentRoundId) ? { ...curr, status: 'won', winnerName: chosen.name, winnerUid: chosen.uid, winnerTime: chosen.reactionMs, updatedAt: Date.now() } : undefined); } } }, 380);
             } catch (e) {
                 console.error("搶答傳送失敗:", e);
                 hasBuzzedThisRound = false;
