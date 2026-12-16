@@ -4243,7 +4243,7 @@ $('#timerSetCustom').addEventListener('click', ()=>{
 /* =====================================================
  * 🎲 全班幸運抽籤點名活動（雙擊聯絡簿右下角小圖示開啟）
  * ===================================================== */
-const Pick = { mode: 0, busy: false, lastWinner: null };
+const Pick = { mode: 0, busy: false, lastWinner: null, pickedSeats: new Set() };
 
 function openClassPicker(){
   const b = S.board;
@@ -4277,7 +4277,7 @@ function renderClassPicker(){
     ).join('') + '</div>';
     msg.innerHTML = '請點選一張幸運牌，抽出一位幸運同學！';
   } else {
-    $('#pickModeTag').textContent = '🎋 搖搖幸運籤筒';
+    $('#pickModeTag').textContent = '🎋 搖搖幸運籤筒' + remainTxt;
     stage.innerHTML =
       '<div class="tube-wrap">'+
         '<div class="tube-box" id="tubeBox">'+
@@ -5219,3 +5219,4 @@ fetchBoard(true);
 </script>
 </body>
 </html>
+
