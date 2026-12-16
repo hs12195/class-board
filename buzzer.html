@@ -476,6 +476,10 @@
         let isQrOpen = true;
         let unsubscribeRoom = null;
         let unsubscribeQaAnswers = null;
+        let unsubscribeBuzzes = null;
+        let pickedHistoryUids = new Set();
+        let buzzResolveTimer = null;
+        let isResolvingWinner = false;
         let wakeLock = null;
 
         // Firebase 設定 (包含 Realtime Database 亞洲新加坡高速節點網址)
@@ -825,6 +829,7 @@
             updateUrlParams(roomId, 'teacher');
             generateQRCode();
             currentRoundId = 0;
+            pickedHistoryUids.clear();
             setupRoomListener();
             showToast(`已建立新房間：${roomId}`);
         };
@@ -929,6 +934,39 @@
             unsubscribeQaAnswers = onValue(qaAnswersRef, (snapshot) => {
                 qaAnswersMap = snapshot.val() || {};
                 renderQAAnswers();
+            });
+
+            if (unsubscribeBuzzes) unsubscribeBuzzes();
+            const buzzesRef = ref(db, `buzzer_rooms/${roomId}/buzzes`);
+            unsubscribeBuzzes = onValue(buzzesRef, (snapshot) => {
+                if (role !== 'teacher' || currentRoundStatus !== 'active' || isResolvingWinner) return;
+                const val = snapshot.val();
+                if (!val) return;
+                if (!buzzResolveTimer) {
+                    buzzResolveTimer = setTimeout(async () => {
+                        buzzResolveTimer = null;
+                        if (currentRoundStatus !== 'active' || isResolvingWinner) return;
+                        isResolvingWinner = true;
+                        try {
+                            const latestSnap = await get(buzzesRef);
+                            const allBuzzes = latestSnap.val() || {};
+                            const candidates = Object.values(allBuzzes).filter(b => b && b.uid && b.roundId === currentRoundId).sort((a, b) => (a.reactionMs || 0) - (b.reactionMs || 0)).slice(0, 5);
+                            if (candidates.length > 0) {
+                                const unpicked = candidates.filter(c => !pickedHistoryUids.has(c.uid));
+                                const pool = unpicked.length > 0 ? unpicked : candidates;
+                                const chosen = pool[Math.floor(Math.random() * pool.length)];
+                                pickedHistoryUids.add(chosen.uid);
+                                const stateRef = ref(db, `buzzer_rooms/${roomId}/state`);
+                                await runTransaction(stateRef, (curr) => {
+                                    if (curr && curr.status === 'active' && curr.roundId === currentRoundId) {
+                                        return { ...curr, status: 'won', winnerName: chosen.name, winnerUid: chosen.uid, winnerTime: chosen.reactionMs, updatedAt: Date.now() };
+                                    }
+                                    return;
+                                });
+                            }
+                        } catch (err) { console.error(err); } finally { isResolvingWinner = false; }
+                    }, 350);
+                }
             });
         }
 
@@ -1035,6 +1073,8 @@
             }
 
             const now = Date.now();
+            if (buzzResolveTimer) { clearTimeout(buzzResolveTimer); buzzResolveTimer = null; }
+            isResolvingWinner = false;
             const nextRoundId = (currentRoundId || 0) + 1;
             try {
                 // 一次寫入整個房間節點，同時清空上一題排行並開放搶答
@@ -1064,6 +1104,8 @@
         window.teacherResetRound = async function() {
             if (!db) return;
             const now = Date.now();
+            if (buzzResolveTimer) { clearTimeout(buzzResolveTimer); buzzResolveTimer = null; }
+            isResolvingWinner = false;
             const nextRoundId = (currentRoundId || 0) + 1;
             try {
                 await set(ref(db, `buzzer_rooms/${roomId}`), {
@@ -1380,40 +1422,8 @@
             const reactionMs = Math.max(0, now - roundStartTime);
 
             try {
-                // 3. 極速搶奪第一名鎖定權 (毫秒級 Transaction，支援本地快取 null 狀態初始化)
-                const stateRef = ref(db, `buzzer_rooms/${roomId}/state`);
-                const txResult = await runTransaction(stateRef, (currentData) => {
-                    if (currentData === null) {
-                        // Transaction 首次本地猜測狀態為 null 時，回傳預期狀態讓 Firebase 與伺服器比對
-                        return {
-                            ...(latestRoomData || {}),
-                            status: 'won',
-                            winnerName: studentName,
-                            winnerUid: myClientId,
-                            winnerTime: reactionMs,
-                            updatedAt: now
-                        };
-                    }
-                    if (currentData.status === 'active') {
-                        return {
-                            ...currentData,
-                            status: 'won',
-                            winnerName: studentName,
-                            winnerUid: myClientId,
-                            winnerTime: reactionMs,
-                            updatedAt: now
-                        };
-                    }
-                    // 若伺服器上狀態已非 active（代表已被別人搶走或老師已結束），中止交易
-                    return;
-                });
-
-                // 4. 交易完成後立刻依據最新 snapshot 更新畫面，確保顯示「搶到了」或「沒搶到」
-                if (txResult && txResult.snapshot && txResult.snapshot.exists()) {
-                    handleRoomSnapshotData(txResult.snapshot.val());
-                } else {
-                    await forceSyncRoomState(false);
-                }
+                const myBuzzRef = ref(db, `buzzer_rooms/${roomId}/buzzes/${myClientId}`);
+                await set(myBuzzRef, { uid: myClientId, name: studentName, reactionMs: reactionMs, roundId: currentRoundId, timestamp: now });
             } catch (e) {
                 console.error("搶答傳送失敗:", e);
                 hasBuzzedThisRound = false;
