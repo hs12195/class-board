@@ -4266,8 +4266,10 @@ function renderClassPicker(){
   const acts = $('#pickActions');
   Pick.busy = false;
 
+  const totalCnt = stus.length;
+  const leftCnt = Math.max(0, totalCnt - Pick.pickedSeats.size) || totalCnt;
   if (Pick.mode === 0) {
-    $('#pickModeTag').textContent = '🃏 幸運翻牌 3 選 1';
+    $('#pickModeTag').textContent = '🃏 幸運翻牌 3 選 1（本輪剩 ' + leftCnt + '/' + totalCnt + ' 人）';
     const cardIcons = ['#i-star', '#i-moon', '#i-bird'];
     stage.innerHTML = '<div class="pick-cards">' + [0,1,2].map(i =>
       '<button type="button" class="pcard" data-pcard="'+i+'">'+
@@ -4277,7 +4279,7 @@ function renderClassPicker(){
     ).join('') + '</div>';
     msg.innerHTML = '請點選一張幸運牌，抽出一位幸運同學！';
   } else {
-    $('#pickModeTag').textContent = '🎋 搖搖幸運籤筒';
+    $('#pickModeTag').textContent = '🎋 搖搖幸運籤筒（本輪剩 ' + leftCnt + '/' + totalCnt + ' 人）';
     stage.innerHTML =
       '<div class="tube-wrap">'+
         '<div class="tube-box" id="tubeBox">'+
@@ -4296,20 +4298,35 @@ function renderClassPicker(){
 
 function revealPickedStudent(winner){
   Pick.lastWinner = winner;
+  Pick.pickedSeats.add(winner.seat);
+  const total = S.board.students.length;
+  const left = Math.max(0, total - Pick.pickedSeats.size);
   $('#pickMsg').innerHTML =
     '<div class="pick-winner">'+
       '<div class="pw-seat">🎉 恭喜抽中第 ' + winner.seat + ' 號</div>'+
       '<div class="pw-name">' + esc(winner.name) + '</div>'+
+      '<div style="font-size:14px;margin-top:6px;opacity:.85">本輪剩餘未抽：<b>' + left + '</b> / ' + total + ' 人</div>'+
     '</div>';
 
   $('#pickActions').innerHTML =
-    '<button type="button" class="btn sky grow" id="pickAgainBtn">🎲 再抽一位</button>' +
+    '<button type="button" class="btn sky grow" id="pickAgainBtn">🎲 再抽一位（不重複）</button>' +
+    '<button type="button" class="btn coral" id="pickResetRoundBtn">↺ 重新一輪</button>' +
     '<button type="button" class="btn plain" id="pickCloseBtn">關閉</button>';
 }
 
-function pickRandomStudent(){
+function getAvailableStudents(){
   const list = S.board.students;
-  return list[Math.floor(Math.random() * list.length)];
+  let avail = list.filter(s => !Pick.pickedSeats.has(s.seat));
+  if (!avail.length) {
+    Pick.pickedSeats.clear();
+    avail = list.slice();
+    toast('🔄 全班都抽過一輪囉！已自動重新開始新一輪');
+  }
+  return avail;
+}
+function pickRandomStudent(){
+  const avail = getAvailableStudents();
+  return avail[Math.floor(Math.random() * avail.length)];
 }
 
 $('#pickOv').addEventListener('click', async ev => {
@@ -4320,6 +4337,13 @@ $('#pickOv').addEventListener('click', async ev => {
   if (ev.target.closest('#pickSwitchMode')) {
     if (Pick.busy) return;
     Pick.mode = (Pick.mode + 1) % 2;
+    renderClassPicker();
+    return;
+  }
+  if (ev.target.closest('#pickResetRoundBtn')) {
+    if (Pick.busy) return;
+    Pick.pickedSeats.clear();
+    toast('↺ 已清空本輪紀錄，全班重新參與抽籤！');
     renderClassPicker();
     return;
   }
@@ -4339,7 +4363,7 @@ $('#pickOv').addEventListener('click', async ev => {
     $('#pickMsg').textContent = '翻開幸運牌中…';
     await new Promise(r => setTimeout(r, 420));
 
-    const stus = S.board.students;
+    const stus = getAvailableStudents();
     const shuffled = stus.slice().sort(() => Math.random() - 0.5);
     const winner = shuffled[0];
     let otherIdx = 1;
