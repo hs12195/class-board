@@ -4303,7 +4303,6 @@ function revealPickedStudent(winner){
     '</div>';
 
   $('#pickActions').innerHTML =
-    '<button type="button" class="btn green grow" id="pickAwardBtn">⭐ 表現棒 +1 分並關閉</button>' +
     '<button type="button" class="btn sky grow" id="pickAgainBtn">🎲 再抽一位</button>' +
     '<button type="button" class="btn plain" id="pickCloseBtn">關閉</button>';
 }
@@ -4327,18 +4326,6 @@ $('#pickOv').addEventListener('click', async ev => {
   if (ev.target.closest('#pickAgainBtn')) {
     if (Pick.busy) return;
     renderClassPicker();
-    return;
-  }
-  if (ev.target.closest('#pickAwardBtn')) {
-    if (!Pick.lastWinner || Pick.busy) return;
-    const w = Pick.lastWinner;
-    $('#pickOv').classList.remove('show');
-    if (!S.board.scoreTotal) S.board.scoreTotal = {};
-    S.board.scoreTotal[w.seat] = (S.board.scoreTotal[w.seat] || 0) + 1;
-    S.lastJson = '';
-    renderLeft();
-    toast('⭐ 已幫 ' + w.seat + ' 號 ' + w.name + ' 加上 1 分！');
-    enqueue('addPoints', [[w.seat], 1, '🎲 課堂抽籤回答表現優良']);
     return;
   }
 
