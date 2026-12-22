@@ -934,7 +934,7 @@ const _eggSvgCache = {};
 function eggSvg(icon, growth){
   const id = EGG_MAP[icon] || 'egg-plain';
   const g = Number(growth) || 0;
-  const lv = g >= 4 ? 3 : g >= 3 ? 2 : g >= 2 ? 1 : 0;
+  const lv = g >= 8 ? 3 : g >= 6 ? 2 : g >= 3 ? 1 : 0;
   const key = id + '_' + lv;
   if (_eggSvgCache[key]) return _eggSvgCache[key];
   const crack = (id !== 'egg-nest' && lv) ? '<use href="#egg-crack-' + lv + '"/>' : '';
@@ -1896,7 +1896,7 @@ const DIALOG_SCENES = {
           stage: 'egg',
           eggIcon: eggIcons[Math.floor(Math.random() * eggIcons.length)],
           growth: 0,
-          maxGrowth: 5,
+          maxGrowth: 10,
           careCount: 0,
           lastAction: '',
           streak: 0,
@@ -1921,7 +1921,7 @@ const DIALOG_SCENES = {
 
       if (pet.stage === 'egg') {
         pet.growth = Number(pet.growth || 0) + 1;
-        if (pet.growth >= (pet.maxGrowth || 5)) {
+        if (pet.growth >= (pet.maxGrowth || 10)) {
           const sp = rollClassUniqueSpecies();
           classUsedSpecies.add(sp.id);
           pet.stage = 'pet';
@@ -1939,7 +1939,7 @@ const DIALOG_SCENES = {
           const favKey = getFavSnackBySpecies(sp.id);
           speech = '咔啦咔啦——全班獨一無二的「' + sp.name + ' ' + sp.icon + '」破殼出生啦！（最愛吃 ' + BAG_SNACKS_DEF[favKey].icon + BAG_SNACKS_DEF[favKey].name + '！）';
         } else {
-          const left = (pet.maxGrowth || 5) - pet.growth;
+          const left = (pet.maxGrowth || 10) - pet.growth;
           speech = '蛋殼輕輕搖晃了一下！還差 ' + left + ' 點成長值就會破殼囉～';
         }
         pet.lastSpeech = speech;
@@ -3301,7 +3301,7 @@ function openPetDiary(ownerSeat, slotIdx){
   '</div>';
 
   h += '<div class="diary-stat-grid">' +
-    '<div class="diary-stat"><b>' + (isHatched ? cares : (p.growth || 0) + '/5') + '</b><span>' + (isHatched ? '累計互動次數' : '孵化成長值') + '</span></div>' +
+    '<div class="diary-stat"><b>' + (isHatched ? cares : (p.growth || 0) +'/10') + '</b><span>' + (isHatched ? '累計互動次數' : '孵化成長值') + '</span></div>' +
     '<div class="diary-stat"><b>' + visitors.length + ' 位</b><span>來訪好朋友</span></div>' +
     '<div class="diary-stat"><b>' + tLogs.length + ' 件</b><span>尋寶戰利品</span></div>' +
   '</div>';
@@ -3523,7 +3523,7 @@ function renderPetModal(){
         gradBtnHtml +
       '</div>';
     } else if (p.stage === 'egg') {
-      const g = Number(p.growth || 0), mx = Number(p.maxGrowth || 5);
+      const g = Number(p.growth || 0), mx = Number(p.maxGrowth || 10);
       const pct = Math.min(100, Math.round(g / mx * 100));
       cardHtml = '<div class="pet-card">' +
         '<span class="pet-stage-tag">🥚 孵化中 (' + g + '/' + mx + ')</span>' +
