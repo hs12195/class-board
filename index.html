@@ -965,7 +965,7 @@ function fbKey(str){ return encodeURIComponent(String(str)).replace(/\./g, '%2E'
 function fbUnkey(k){ try { return decodeURIComponent(String(k)); } catch(e) { return String(k); } }
 
 /* =====================================================================
- * 🐾 32 種全班完全不重複寵物圖鑑（涵蓋 30 人以上班級絕不撞寵）
+ * 🐾 90 種全班完全不重複寵物圖鑑（涵蓋大班級絕不撞寵）
  * ===================================================================== */
 const SPECIES_POOL = [
   // 1~30 經典與陸地可愛動物
@@ -2431,7 +2431,7 @@ function renderLeft(){
       const pSlots = Array.isArray(pRec.slots) ? pRec.slots.filter(Boolean) : (pRec.slots ? Object.values(pRec.slots).filter(Boolean) : []);
       const petTag = pSlots.slice(0, 2).map(mp => mp.stage === 'pet'
         ? '<span title="'+esc(mp.speciesName)+' (互動 '+(mp.careCount||1)+' 次)" style="font-size:1.05em;flex:none">'+esc(mp.icon)+'</span>'
-        : '<span title="神祕蛋孵化中 ('+(mp.growth||0)+'/5)" style="font-size:.95em;flex:none">'+eggSvg(mp.eggIcon, mp.growth)+'</span>'
+        : '<span title="神祕蛋孵化中 ('+(mp.growth||0)+'/'+(mp.maxGrowth||10)+')" style="font-size:.95em;flex:none">'+eggSvg(mp.eggIcon, mp.growth)+'</span>'
       ).join('');
 
       if (eligible) {
@@ -4027,7 +4027,7 @@ $('#petBtn').addEventListener('click', ()=>{
   }
   openPetPark();
 });
-$('#petClose').addEventListener('click', ()=>$('#petOv').classList.remove('show'));
+$('#petClose').addEventListener('click', ()=>{ clearInterval(PetUI.parkTimer); $('#petOv').classList.remove('show'); });
 $('#petActorSel').addEventListener('change', e=>{
   PetUI.actorSeat = Number(e.target.value);
   PetUI.mySlotIdx = 0;
@@ -5215,6 +5215,7 @@ $('#adPetLock').addEventListener('click', async ()=>{
   try {
     await fbPut('petLocked', next);
     S.lastJson = '';
+    if (S.board) saveLocalSnap(JSON.stringify(S.board));
     toast(next ? '🔒 已鎖定學生端寵物樂園！' : '🔓 已解除寵物樂園鎖定！');
   } catch(e) {
     if (S.board) S.board.petLocked = !next;
