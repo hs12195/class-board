@@ -5460,7 +5460,7 @@ async function triggerRandomEventForSeat(seat){
       if (i === idx) b.classList.add(picked.ok ? 'right' : 'wrong');
     });
 
-    const rw = picked.reward;
+    const rw = picked.ok ? picked.reward : null;
     if (rw) {
       try {
         await fbTxn('pets/' + seat, cur => {
@@ -5500,6 +5500,7 @@ renderLegend();
 bootFromLocalSnap();
 fetchBoard(true);
 </script>
+  <script src="./events/g3-events.js"></script>
 </body>
 </html>
 
