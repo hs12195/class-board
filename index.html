@@ -447,6 +447,16 @@ svg{display:block}
 .diary-sec{margin-top:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:#FFF}
 .diary-sec h4{font-size:16px;margin-bottom:6px;color:var(--navy)}
 
+/* ---------- 🎲 三年級全科隨機偶發事件彈窗 ---------- */
+.evt-modal{width:min(540px,100%);text-align:left}
+.evt-tag{display:inline-block;padding:3px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--sky);font-size:13px;font-weight:700;margin-bottom:8px}
+.evt-q{font-size:18px;line-height:1.55;padding:12px 14px;border:2.5px solid var(--ink);border-radius:16px;background:var(--odd);margin-bottom:12px;font-weight:700}
+.evt-opts{display:grid;gap:9px}
+.evt-opt-btn{width:100%;text-align:left;padding:11px 14px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);box-shadow:3px 3px 0 var(--ink);font-size:16px;font-weight:700;line-height:1.4;transition:transform .12s,background .15s}
+.evt-opt-btn:hover:not(:disabled){background:#FFF4D6;transform:translateY(-2px)}
+.evt-opt-btn.right{background:var(--green);border-color:var(--ink)}
+.evt-opt-btn.wrong{background:#FDEBE6;opacity:.85}
+.evt-fb{margin-top:12px;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#FFFDF5;font-size:15px;line-height:1.5;animation:pop .3s ease-out}
 /* ---------- ⏱️ 大字體視覺倒數計時器 ---------- */
 .timer-modal{width:min(540px,100%);text-align:center}
 .timer-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
@@ -890,6 +900,16 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
  </div>
  </div>
 </div>
+<!-- ============ 🎲 小學三年級全科隨機偶發事件視窗 ============ -->
+<div class="overlay" id="evtOv" role="dialog" aria-modal="true" aria-labelledby="evtTtl">
+  <div class="modal evt-modal">
+    <h2 id="evtTtl">🎲 寵物冒險偶發事件</h2>
+    <div id="evtBody"></div>
+    <div class="row2">
+      <button type="button" class="btn green grow" id="evtCloseBtn" style="display:none">收下獎勵並關閉</button>
+    </div>
+  </div>
+</div>
 <!-- ============ ⏱️ 大字體視覺倒數計時器視窗 ============ -->
 <div class="overlay" id="timerOv" role="dialog" aria-modal="true" aria-labelledby="timerTtl">
   <div class="modal timer-modal" id="timerModalBox">
@@ -1110,7 +1130,10 @@ const BAG_SNACKS_DEF = {
   honey:     { id:'honey',     icon:'🥞', name:'金黃蜂蜜鬆餅' },
   strawberry:{ id:'strawberry',icon:'🍓', name:'鮮甜草莓大福' },
   starfruit: { id:'starfruit', icon:'🍍', name:'黃金鳳梨果乾' },
-  milk:      { id:'milk',      icon:'🥛', name:'香濃牧場鮮奶' }
+  milk:      { id:'milk',      icon:'🥛', name:'香濃牧場鮮奶' },
+  applepie:  { id:'applepie',  icon:'🥧', name:'暖呼呼蘋果派' },
+  boba:      { id:'boba',      icon:'🧋', name:'黑糖珍珠鮮奶' },
+  riceball:  { id:'riceball',  icon:'🍙', name:'海苔元氣飯糰' }
 };
 
 function getFavSnackBySpecies(spId){
@@ -1182,7 +1205,7 @@ const ACH_DEFS = [
 function emptyBag(){
  return {
  gems: { ruby:0, sapphire:0, emerald:0, prism:0 },
- snacks: { fish:0, carrot:0, honey:0 },
+ snacks: { fish:0, carrot:0, honey:0, strawberry:0, starfruit:0, milk:0, applepie:0, boba:0, riceball:0 },
  bottles: 0,
  bottleNotes: [],
  candyVouchers: 0,
@@ -3886,7 +3909,7 @@ function renderPetModal(){
           '<span class="ms-pill ' + (hasSlide ? 'on' : '') + '">🛝滑梯(30)</span>' +
           '<span class="ms-pill ' + (hasRainbow ? 'on' : '') + '">🌈彩虹(' + CARNIVAL_GOAL + ')</span>' +
         '</div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button><button type="button" class="btn sm sky" style="min-height:34px" id="parkFsBtn">⛶ 全螢幕舞台</button></div>' +
+        '<button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button>' +
       '</div>' +
       '<div class="park-stage" id="parkStage">' +
         parkBgSvg +
@@ -4012,7 +4035,7 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       saveLocalSnap(JSON.stringify(S.board));
       renderLeft();
       renderPetModal();
-      showPetEventBanner(res);
+      showPetEventBanner(res); if (action !== 'adopt' && action !== 'equip_acc' && action !== 'equip_title' && Math.random() < 0.40) { setTimeout(() => triggerRandomEventForSeat(PetUI.actorSeat), 450); }
 
       if (res.hatchedNow) {
         fireConfetti(55); playGameSound('fanfare'); toast('🎉 恭喜破殼！全班獨一無二的「' + res.hatchedNow.name + ' ' + res.hatchedNow.icon + '」誕生了！');
@@ -5300,6 +5323,178 @@ document.addEventListener('click', e => {
     if (on) { playGameSound('pop'); toast('🎮 已進入全螢幕大樂園舞台！點擊寵物就能互動喔'); }
   }
 });
+/* =====================================================================
+ * 🎲 國小三年級全科隨機偶發事件引擎（支援 AI 掛載・本機不重複輪播）
+ * ===================================================================== */
+const AI_EVENT_API_URL = ''; // 若有架設 Gemini/AI API 端點，填入網址即可由 AI 即時生成不重複事件
+
+const G3_EVENTS_BANK = [
+  // 國語
+  { id:'chi_1', subj:'國語', title:'成語小偵探', q:'寵物在森林看到兩隻小鳥一直互相稱讚、形影不離，哪個成語最適合形容牠們？',
+    opts:[
+      { t:'形影不離、感情要好', fb:'答對了！用詞精準，寵物開心地拍手並撿到 1 顆藍水晶！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
+      { t:'井底之蛙、各走各的', fb:'差一點點喔！「井底之蛙」是比喻見識短淺，不過勇敢作答還是得到小點心！', ok:false, reward:{ kind:'snack', key:'riceball', icon:'🍙', name:'海苔元氣飯糰' } }
+    ]},
+  { id:'chi_2', subj:'國語', title:'標點符號救星', q:'「你今天寫完功課了嗎□」寵物忘了句尾要放哪個標點符號，快幫牠選一個！',
+    opts:[
+      { t:'問號（？）', fb:'完全正確！疑問句要用問號，寵物獎勵你一份暖呼呼蘋果派！', ok:true, reward:{ kind:'snack', key:'applepie', icon:'🥧', name:'暖呼呼蘋果派' } },
+      { t:'句號（。）', fb:'再想想看喔～這是問問題的句子，應該用問號（？）才對！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+    ]},
+  // 數學
+  { id:'math_1', subj:'數學', title:'寶石分配任務', q:'寵物挖到 24 顆小石頭，要平分裝進 4 個袋子裡，每個袋子可以裝幾顆？',
+    opts:[
+      { t:'6 顆（24 ÷ 4 = 6）', fb:'算得又快又準！獲得 1 顆紅寶石碎片作為數學小達人獎勵！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
+      { t:'8 顆（24 ÷ 3 = 8）', fb:'那是分給 3 個袋子喔！下次再細心一點，先送你一杯珍奶補充腦力！', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
+    ]},
+  { id:'math_2', subj:'數學', title:'時間小管家', q:'現在是下午 2 時 40 分，寵物散步 30 分鐘後回到家，會是幾時幾分？',
+    opts:[
+      { t:'下午 3 時 10 分', fb:'時間換算滿分！獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
+      { t:'下午 2 時 70 分', fb:'記得 60 分鐘要進位成 1 小時喔！正確答案是 3 時 10 分。', ok:false, reward:{ kind:'snack', key:'honey', icon:'🥞', name:'金黃蜂蜜鬆餅' } }
+    ]},
+  // 自然
+  { id:'sci_1', subj:'自然', title:'磁鐵小實驗', q:'寵物把磁鐵掉進草地，下列哪一樣東西會被磁鐵吸起來？',
+    opts:[
+      { t:'迴紋針（鐵製品）', fb:'自然科學滿分！磁鐵會吸引鐵製品，獎勵 1 顆彩虹星鑽！', ok:true, reward:{ kind:'gem', key:'prism', icon:'🌈', name:'彩虹星鑽' } },
+      { t:'橡皮擦與木頭尺', fb:'橡皮擦和木頭都不會被磁鐵吸引喔！送你一塊胡蘿蔔餅加油！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+    ]},
+  { id:'sci_2', subj:'自然', title:'植物的秘密', q:'小花看起來快枯萎了，寵物想幫它長大，最需要立刻補充什麼？',
+    opts:[
+      { t:'適量的水分和陽光', fb:'沒錯！植物需要陽光、空氣、水，獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
+      { t:'把花放進暗暗的盒子', fb:'沒有陽光植物沒辦法行光合作用喔！快拿出來曬太陽吧。', ok:false, reward:{ kind:'snack', key:'fish', icon:'🐟', name:'香酥小魚乾' } }
+    ]},
+  // 社會
+  { id:'soc_1', subj:'社會', title:'校園好公民', q:'下課在走廊遇到同學不小心撞倒書本，寵物問你該怎麼辦？',
+    opts:[
+      { t:'主動停下來幫忙撿書本', fb:'真是貼心的好公民！獲得 1 顆藍水晶碎片與寵物大擁抱！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
+      { t:'笑一笑直接跑去操場', fb:'互相幫忙才會有開心的班級喔，下次記得伸出援手！', ok:false, reward:{ kind:'snack', key:'riceball', icon:'🍙', name:'海苔元氣飯糰' } }
+    ]},
+  // 英語
+  { id:'eng_1', subj:'英語', title:'英語點心屋', q:'寵物肚子餓了，牠指著菜單說 "I want an apple." 牠想吃什麼？',
+    opts:[
+      { t:'蘋果（apple）', fb:'Awesome! 答對了！送你一份香甜的暖呼呼蘋果派！', ok:true, reward:{ kind:'snack', key:'applepie', icon:'🥧', name:'暖呼呼蘋果派' } },
+      { t:'香蕉（banana）', fb:'香蕉是 banana 喔！apple 是蘋果，下次再挑戰！', ok:false, reward:{ kind:'snack', key:'honey', icon:'🥞', name:'金黃蜂蜜鬆餅' } }
+    ]},
+  // 健康與體育
+  { id:'pe_1', subj:'健康與體育', title:'護眼小超人', q:'寵物已經看了 30 分鐘的電子書，接下來最該做什麼保護眼睛？',
+    opts:[
+      { t:'望遠休息 10 分鐘', fb:'Very good! 用眼 30 分鐘休息 10 分鐘，眼睛最健康！獲得紅寶石碎片！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
+      { t:'躺著關燈繼續看', fb:'躺著看和關燈滑螢幕都很傷眼睛喔，要趕快改掉這個習慣！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+    ]},
+  // 藝術與生活
+  { id:'art_1', subj:'藝術與生活', title:'調色魔法師', q:'寵物在畫畫時把「黃色」和「藍色」水彩混在一起，會變成什麼顏色？',
+    opts:[
+      { t:'綠色', fb:'答對囉！你是小小調色大師，獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
+      { t:'紫色', fb:'紅色加藍色才會變成紫色喔！黃色加藍色是綠色～', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
+    ]}
+];
+
+function getSeenEventIds(seat){
+  try {
+    const raw = localStorage.getItem('G3_SEEN_EVTS_' + seat);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch(e){ return new Set(); }
+}
+function markSeenEventId(seat, id){
+  try {
+    const s = getSeenEventIds(seat);
+    s.add(id);
+    localStorage.setItem('G3_SEEN_EVTS_' + seat, JSON.stringify([...s]));
+  } catch(e){}
+}
+
+async function pickRandomG3Event(seat){
+  // 1. 優先嘗試外部 AI 外掛掛載
+  if (typeof window.RANDOM_EVENT_HOOK === 'function') {
+    try { const ev = await window.RANDOM_EVENT_HOOK(seat); if (ev && ev.q && Array.isArray(ev.opts)) return ev; } catch(e){}
+  }
+  if (AI_EVENT_API_URL) {
+    try {
+      const seen = [...getSeenEventIds(seat)];
+      const res = await fetch(AI_EVENT_API_URL, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ grade: 3, seat, excludeIds: seen })
+      });
+      if (res.ok) { const ev = await res.json(); if (ev && ev.q && Array.isArray(ev.opts)) return ev; }
+    } catch(e){}
+  }
+  // 2. 內建國小三年級全科題庫（保證本輪不重複）
+  let seen = getSeenEventIds(seat);
+  let pool = G3_EVENTS_BANK.filter(ev => !seen.has(ev.id));
+  if (!pool.length) {
+    try { localStorage.removeItem('G3_SEEN_EVTS_' + seat); } catch(e){}
+    pool = G3_EVENTS_BANK.slice();
+  }
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  markSeenEventId(seat, chosen.id);
+  return chosen;
+}
+
+async function triggerRandomEventForSeat(seat){
+  if (!S.board || S.sandbox === undefined) return;
+  const ev = await pickRandomG3Event(seat);
+  if (!ev) return;
+  const body = $('#evtBody');
+  const closeBtn = $('#evtCloseBtn');
+  if (!body || !closeBtn) return;
+
+  closeBtn.style.display = 'none';
+  body.innerHTML =
+    '<span class="evt-tag">📚 三年級｜' + esc(ev.subj) + '・' + esc(ev.title) + '</span>' +
+    '<div class="evt-q">' + esc(ev.q) + '</div>' +
+    '<div class="evt-opts">' +
+      ev.opts.map((o, idx) => '<button type="button" class="evt-opt-btn" data-evtidx="' + idx + '">' + String.fromCharCode(65 + idx) + '. ' + esc(o.t) + '</button>').join('') +
+    '</div>' +
+    '<div id="evtFbBox"></div>';
+
+  $('#evtOv').classList.add('show');
+
+  body.onclick = async function(e){
+    const btn = e.target.closest('[data-evtidx]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.evtidx);
+    const picked = ev.opts[idx];
+    if (!picked) return;
+
+    body.querySelectorAll('.evt-opt-btn').forEach((b, i) => {
+      b.disabled = true;
+      if (i === idx) b.classList.add(picked.ok ? 'right' : 'wrong');
+    });
+
+    const rw = picked.reward;
+    if (rw) {
+      try {
+        await fbTxn('pets/' + seat, cur => {
+          const rec = cur || { slots: [] };
+          const bag = normBag(rec.bag);
+          if (rw.kind === 'gem') bag.gems[rw.key] = Number(bag.gems[rw.key] || 0) + 1;
+          else if (rw.kind === 'snack') bag.snacks[rw.key] = Number(bag.snacks[rw.key] || 0) + 1;
+          bag.stats.treasures = Number(bag.stats.treasures || 0) + 1;
+          rec.bag = bag;
+          return rec;
+        });
+        if (!S.board.pets) S.board.pets = {};
+        if (!S.board.pets[seat]) S.board.pets[seat] = { slots: [], bag: emptyBag() };
+        const lb = normBag(S.board.pets[seat].bag);
+        if (rw.kind === 'gem') lb.gems[rw.key] = Number(lb.gems[rw.key] || 0) + 1;
+        else if (rw.kind === 'snack') lb.snacks[rw.key] = Number(lb.snacks[rw.key] || 0) + 1;
+        S.board.pets[seat].bag = lb;
+        S.lastJson = '';
+        if ($('#petOv').classList.contains('show')) renderPetModal();
+      } catch(err){}
+    }
+
+    if (typeof fireConfetti === 'function' && picked.ok) fireConfetti(32);
+    if (typeof playGameSound === 'function') playGameSound(picked.ok ? 'fanfare' : 'pop');
+
+    $('#evtFbBox').innerHTML =
+      '<div class="evt-fb">' +
+        '<div><b>' + (picked.ok ? '🎉 回答很棒！' : '💡 小提醒：') + '</b>' + esc(picked.fb) + '</div>' +
+        (rw ? '<div class="event-reward-pill" style="margin-top:8px">🎁 獲得道具：' + rw.icon + ' ' + esc(rw.name) + '（已放入背包）</div>' : '') +
+      '</div>';
+    closeBtn.style.display = '';
+  };
+}
+$('#evtCloseBtn').addEventListener('click', () => $('#evtOv').classList.remove('show'));
 /* ---------- 啟動 ---------- */
 renderLegend();
 bootFromLocalSnap();
