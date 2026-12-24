@@ -565,6 +565,33 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .candy-voucher-txt{font-size:14px;font-weight:700;color:var(--red)}
 .release-btn{margin-top:6px;width:100%;min-height:38px;border:2.5px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#FFE066,#B9DAA5);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 
+/* ---------- 🎮 遊戲化升級：全螢幕舞台 & 彩帶特效 ---------- */
+.pet-modal.park-fullscreen{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;border-radius:0!important;border:0!important;
+  z-index:90!important;display:flex!important;flex-direction:column!important;padding:12px 16px!important;
+  background:#DFF3FF!important;
+}
+.pet-modal.park-fullscreen .pet-head-row,
+.pet-modal.park-fullscreen .pet-top-bar,
+.pet-modal.park-fullscreen .pet-nav,
+.pet-modal.park-fullscreen #petDrawAlert,
+.pet-modal.park-fullscreen #bagDrawerBox{ display:none!important; }
+.pet-modal.park-fullscreen #petBody{ flex:1;display:flex;flex-direction:column;min-height:0; }
+.pet-modal.park-fullscreen .park-stage{ flex:1;height:auto!important;min-height:0!important;border-radius:18px; }
+.pet-modal.park-fullscreen .park-sprite{ font-size:clamp(46px,7.5vh,78px)!important; }
+.pet-modal.park-fullscreen .park-entity.egg-ent .park-sprite{ font-size:clamp(38px,6vh,62px)!important; }
+.pet-modal.park-fullscreen .park-tag{ font-size:clamp(13px,2vh,18px)!important;padding:2px 10px!important; }
+.confetti-piece{
+  position:fixed;top:-16px;width:12px;height:12px;z-index:9999;pointer-events:none;
+  border-radius:3px;border:1.5px solid #3E3A39;
+  animation:confettiFall var(--dur,2.4s) linear forwards;
+}
+@keyframes confettiFall{
+  0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+  85%{ opacity:1; }
+  100%{ transform:translateY(105vh) rotate(720deg); opacity:0; }
+}
 /* ---------- 🌳 全班共享寵物大樂園 ---------- */
 .park-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--odd);font-size:13px;font-weight:700}
 .park-stage{position:relative;width:100%;height:330px;border:var(--bd);border-radius:18px;overflow:hidden;background:#DFF3FF;user-select:none}
@@ -3859,7 +3886,7 @@ function renderPetModal(){
           '<span class="ms-pill ' + (hasSlide ? 'on' : '') + '">🛝滑梯(30)</span>' +
           '<span class="ms-pill ' + (hasRainbow ? 'on' : '') + '">🌈彩虹(' + CARNIVAL_GOAL + ')</span>' +
         '</div>' +
-        '<button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button><button type="button" class="btn sm sky" style="min-height:34px" id="parkFsBtn">⛶ 全螢幕舞台</button></div>' +
       '</div>' +
       '<div class="park-stage" id="parkStage">' +
         parkBgSvg +
@@ -3988,9 +4015,9 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       showPetEventBanner(res);
 
       if (res.hatchedNow) {
-        toast('🎉 恭喜破殼！全班獨一無二的「' + res.hatchedNow.name + ' ' + res.hatchedNow.icon + '」誕生了！');
+        fireConfetti(55); playGameSound('fanfare'); toast('🎉 恭喜破殼！全班獨一無二的「' + res.hatchedNow.name + ' ' + res.hatchedNow.icon + '」誕生了！');
       } else if (res.evolvedNow) {
-        toast('✨ 進化突破！小寵物晉升為「' + res.evolvedNow.title + '」！');
+        fireConfetti(45); playGameSound('fanfare'); toast('✨ 進化突破！小寵物晉升為「' + res.evolvedNow.title + '」！');
       } else if (res.favSnackTriggered) {
         toast('💖 本命零食大成功！成長互動值直接 +2！');
       } else if (res.craftedItem) {
@@ -4010,7 +4037,7 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       } else if (action === 'redeem_candy') {
         toast('🍬 已成功核銷 1 張實體糖果兌換券！');
       } else if (res.speech) {
-        toast('🐾 互動成功！');
+        playGameSound('pop'); toast('🐾 互動成功！');
       }
     }
   } catch(e) {
@@ -5224,6 +5251,55 @@ $('#adPetLock').addEventListener('click', async ()=>{
   }
 });
 
+/* ---------- 🎮 遊戲化音效與彩帶特效引擎 ---------- */
+function playGameSound(type){
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const playNote = (freq, start, dur, vol) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + start);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.22, ctx.currentTime + start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur + 0.02);
+    };
+    if (type === 'fanfare') {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playNote(f, i * 0.11, 0.35, 0.25));
+    } else if (type === 'pop') {
+      playNote(587.33, 0, 0.12, 0.18);
+      playNote(880.00, 0.07, 0.18, 0.16);
+    }
+  } catch(e){}
+}
+function fireConfetti(count){
+  const colors = ['#F6D27A','#F2A497','#A8D3E6','#B9DAA5','#FFE066','#FFFCF6'];
+  const total = count || 38;
+  for (let i = 0; i < total; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.background = colors[i % colors.length];
+    el.style.setProperty('--dur', (1.8 + Math.random() * 1.4).toFixed(2) + 's');
+    el.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#parkFsBtn')) {
+    const modal = document.querySelector('#petOv .pet-modal');
+    if (!modal) return;
+    const on = modal.classList.toggle('park-fullscreen');
+    const btn = document.querySelector('#parkFsBtn');
+    if (btn) btn.textContent = on ? '✕ 退出全螢幕舞台' : '⛶ 全螢幕舞台';
+    if (on) { playGameSound('pop'); toast('🎮 已進入全螢幕大樂園舞台！點擊寵物就能互動喔'); }
+  }
+});
 /* ---------- 啟動 ---------- */
 renderLegend();
 bootFromLocalSnap();
