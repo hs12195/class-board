@@ -5460,8 +5460,8 @@ async function triggerRandomEventForSeat(seat){
       if (i === idx) b.classList.add(picked.ok ? 'right' : 'wrong');
     });
 
-    const rw = picked.ok ? picked.reward : null;
-    if (rw) {
+    const rw = (picked && picked.ok && picked.reward) ? picked.reward : null;
+   if (picked.ok && rw) {
       try {
         await fbTxn('pets/' + seat, cur => {
           const rec = cur || { slots: [] };
