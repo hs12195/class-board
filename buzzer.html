@@ -20,10 +20,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     
     <style>
-        body {
+        html, body {
             font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            touch-action: manipulation; /* 防止雙擊縮放，優化手機點擊反應 */
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
             user-select: none;
+            overscroll-behavior: none;
             /* 明亮童趣的晴空奶油漸層背景 */
             background: linear-gradient(135deg, #FEF9C3 0%, #E0F2FE 50%, #FCE7F3 100%);
             background-attachment: fixed;
@@ -405,7 +408,7 @@
 
                 <!-- 核心單一按鍵：超大糖果搶答按鈕 -->
                 <div class="my-auto flex items-center justify-center w-full py-2">
-                    <button id="main-buzzer-btn" disabled onclick="studentTriggerBuzz()" 
+                    <button id="main-buzzer-btn" disabled style="touch-action: none;" onpointerdown="event.preventDefault(); studentTriggerBuzz();" 
                         class="candy-btn-disabled w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-slate-200 text-slate-400 flex flex-col items-center justify-center border-8 border-white cursor-not-allowed relative overflow-hidden">
                         <i id="buzzer-icon" class="fa-solid fa-lock text-6xl mb-3"></i>
                         <span id="buzzer-label" class="text-3xl font-black tracking-widest">等待中</span>
@@ -1018,7 +1021,14 @@
                 statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-rose-500 text-white shadow-md mb-2";
                 statusBadge.innerHTML = '<i class="fa-solid fa-fire"></i> 搶答開始！快按！';
                 statusDesc.textContent = "快點擊下方紅色大按鈕！";
-            } else if (status === 'active' && hasBuzzedThisRound) { mainBtn.disabled = true; mainBtn.className = "candy-btn-red translate-y-2 w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-rose-500 to-red-600 text-white flex flex-col items-center justify-center border-8 border-rose-200 cursor-pointer"; buzzerIcon.className = "fa-solid fa-bolt text-7xl mb-2"; buzzerLabel.textContent = "搶答！";
+            } else if (status === 'active' && hasBuzzedThisRound) {
+                mainBtn.disabled = true;
+                mainBtn.className = "w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-500 text-white flex flex-col items-center justify-center border-8 border-emerald-200 shadow-lg cursor-not-allowed scale-95";
+                buzzerIcon.className = "fa-solid fa-circle-check text-7xl mb-2";
+                buzzerLabel.textContent = "已送出！";
+                statusBadge.className = "inline-flex items-center gap-2 px-5 py-2 rounded-full text-base font-black bg-emerald-500 text-white shadow-md mb-2";
+                statusBadge.innerHTML = '<i class="fa-solid fa-bolt"></i> 已搶答！等待揭曉';
+                statusDesc.textContent = "請看大螢幕！";
             } else {
                 mainBtn.disabled = true;
                 
@@ -1413,9 +1423,23 @@
             const reactionMs = Math.max(0, now - roundStartTime);
 
             try {
-                const myBuzzRef = ref(db, `buzzer_rooms/${roomId}/buzzes/${myClientId}`);
-                await set(myBuzzRef, { uid: myClientId, name: studentName, reactionMs: reactionMs, roundId: currentRoundId, timestamp: now });
-                setTimeout(async () => { if (currentRoundStatus === 'active' && currentRoundId) { const bRef = ref(db, `buzzer_rooms/${roomId}/buzzes`); const snap = await get(bRef); const all = snap.val() || {}; const cand = Object.values(all).filter(b => b && b.uid && b.roundId === currentRoundId).sort((a,b)=>(a.reactionMs||0)-(b.reactionMs||0)).slice(0,5); if (cand.length > 0) { const chosen = cand[Math.floor(Math.random()*cand.length)]; await runTransaction(ref(db, `buzzer_rooms/${roomId}/state`), curr => (curr && curr.status === 'active' && curr.roundId === currentRoundId) ? { ...curr, status: 'won', winnerName: chosen.name, winnerUid: chosen.uid, winnerTime: chosen.reactionMs, updatedAt: Date.now() } : undefined); } } }, 380);
+                const stateRef = ref(db, `buzzer_rooms/${roomId}/state`);
+                const result = await runTransaction(stateRef, (curr) => {
+                    if (curr && curr.status === 'active' && curr.roundId === currentRoundId) {
+                        return {
+                            ...curr,
+                            status: 'won',
+                            winnerName: studentName,
+                            winnerUid: myClientId,
+                            winnerTime: reactionMs,
+                            updatedAt: Date.now()
+                        };
+                    }
+                    return; // 已經有人搶到了，直接放棄
+                });
+                if (!result.committed) {
+                    updateUIState(currentRoundStatus, latestRoomData);
+                }
             } catch (e) {
                 console.error("搶答傳送失敗:", e);
                 hasBuzzedThisRound = false;
@@ -1424,7 +1448,18 @@
             }
         };
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        // 防止 iOS/Android 快速連點或雙指縮放破壞搶答畫面
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300 && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+    }
+    lastTouchEnd = now;
+}, { passive: false });
+
+window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
