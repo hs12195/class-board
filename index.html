@@ -2042,7 +2042,7 @@ const DIALOG_SCENES = {
       }
     } 
     const isGoodMorningFirst = (action !== 'adopt' && actorBag.stats.dailyGoodMorningDate !== todayStr);
-    const baseChance = (isAdvancedPet || action === 'trick') ? 0.55 : 0.45;
+    const baseChance = isAdvancedPet ? 0.55 : 0.45;
     const willDropTreasure = (action !== 'adopt') && (isGoodMorningFirst || Math.random() < baseChance);
 
     let treasureDrop = null;
@@ -3599,7 +3599,7 @@ function renderPetModal(){
         '<div class="pet-acts">' +
           '<button type="button" class="pet-act-btn" data-petact="feed" data-owner="'+actorSeat+'" data-slot="'+idx+'"'+(myPts<1?' disabled':'')+'>🍎 餵食<small>-1⭐</small></button>' +
           '<button type="button" class="pet-act-btn" data-petact="pet" data-owner="'+actorSeat+'" data-slot="'+idx+'"'+(myPts<1?' disabled':'')+'>✋ 摸摸<small>-1⭐</small></button>' +
-          '<button type="button" class="pet-act-btn" data-petact="trick" data-owner="'+actorSeat+'" data-slot="'+idx+'"'+(myPts<1?' disabled':'')+'>🎪 特技<small>-1⭐ 易掉寶</small></button>' +
+          '<button type="button" class="pet-act-btn" data-petact="trick" data-owner="'+actorSeat+'" data-slot="'+idx+'"'+(myPts<1?' disabled':'')+'>🎪 特技<small>-1⭐</small></button>' +
         '</div>' +
         bagFeedHtml +
         candyVoucherHtml +
