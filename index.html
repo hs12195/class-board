@@ -2955,7 +2955,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#slotPull')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const pullBtn = $('#slotPull'); pullBtn.disabled = true;
+    const pullBtn = $('#slotPull'); pullbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
     $('#lottoMsg').textContent = '拉霸轉動中…';
     const reels = [$('#reel0'), $('#reel1'), $('#reel2')];
     const syms = ['⭐','🌙','☁️','⛵','🐦','+1','+2','+3'];
@@ -2984,7 +2984,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#wheelSpin')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const spinBtn = $('#wheelSpin'); spinBtn.disabled = true;
+    const spinBtn = $('#wheelSpin'); spinbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
     const drum = $('#wheelDrum'); drum.classList.add('spinning');
     $('#lottoMsg').textContent = '轉盤旋轉中，珠珠即將滾出…';
     try {
@@ -3028,7 +3028,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#ringThrow')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const throwBtn = $('#ringThrow'); throwBtn.disabled = true;
+    const throwBtn = $('#ringThrow'); throwbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
     $('#ringPosts').classList.add('paused');
     $('#lottoMsg').textContent = '圈圈飛出去啦…';
     try {
@@ -3054,7 +3054,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#shootBall')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const shootBtn = $('#shootBall'); shootBtn.disabled = true;
+    const shootBtn = $('#shootBall'); shootbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
     $('#bball').classList.add('shoot');
     $('#lottoMsg').textContent = '漂亮拋物線飛向籃框…';
     try {
@@ -4435,7 +4435,7 @@ $('#pickOv').addEventListener('click', async ev => {
   if (ev.target.closest('#pullTubeBtn') && !Pick.busy) {
     Pick.busy = true;
     const btn = $('#pullTubeBtn');
-    btn.disabled = true;
+    btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
     const box = $('#tubeBox');
     const stick = $('#tubeStick');
     box.classList.add('shake');
@@ -4731,7 +4731,7 @@ $('#adBody').addEventListener('click', async e=>{
     markDirty(card);
     card.querySelector('[data-rows]').innerHTML = rows.map(rowHtml).join('');
   } else if (act === 'save') {
-    btn.disabled = true; btn.textContent = '儲存中…';
+    btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right"); btn.textContent = '儲存中…';
     try {
       await gs('saveHomework', date, rows);
       delete S.dirty[date];
@@ -5216,7 +5216,7 @@ $('#adBody').addEventListener('click', async e=>{
     seen.add(seat); list.push({seat,name}); auto = Math.max(auto,seat)+1;
   });
   list.sort((a,b)=>a.seat-b.seat);
-  const btn = e.target; btn.disabled = true; btn.textContent = '儲存中…';
+  const btn = e.target; btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right"); btn.textContent = '儲存中…';
   try {
     await gs('saveStudents', list);
     toast('名單已更新（'+list.length+' 人）');
@@ -5332,7 +5332,7 @@ const G3_EVENTS_BANK = [
   // 國語
   { id:'chi_1', subj:'國語', title:'成語小偵探', q:'寵物在森林看到兩隻小鳥一直互相稱讚、形影不離，哪個成語最適合形容牠們？',
     opts:[
-      { t:'形影不離、感情要好', fb:'答對了！用詞精準，寵物開心地拍手並撿到 1 顆藍水晶！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
+      { t:'感情要好、互相陪伴', fb:'答對了！用詞精準，寵物開心地拍手並撿到 1 顆藍水晶！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
       { t:'井底之蛙、各走各的', fb:'差一點點喔！「井底之蛙」是比喻見識短淺，不過勇敢作答還是得到小點心！', ok:false, reward:{ kind:'snack', key:'riceball', icon:'🍙', name:'海苔元氣飯糰' } }
     ]},
   { id:'chi_2', subj:'國語', title:'標點符號救星', q:'「你今天寫完功課了嗎□」寵物忘了句尾要放哪個標點符號，快幫牠選一個！',
@@ -5343,8 +5343,8 @@ const G3_EVENTS_BANK = [
   // 數學
   { id:'math_1', subj:'數學', title:'寶石分配任務', q:'寵物挖到 24 顆小石頭，要平分裝進 4 個袋子裡，每個袋子可以裝幾顆？',
     opts:[
-      { t:'6 顆（24 ÷ 4 = 6）', fb:'算得又快又準！獲得 1 顆紅寶石碎片作為數學小達人獎勵！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
-      { t:'8 顆（24 ÷ 3 = 8）', fb:'那是分給 3 個袋子喔！下次再細心一點，先送你一杯珍奶補充腦力！', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
+      { t:'6 顆', fb:'算得又快又準！獲得 1 顆紅寶石碎片作為數學小達人獎勵！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
+      { t:'8 顆', fb:'那是分給 3 個袋子喔！下次再細心一點，先送你一杯珍奶補充腦力！', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
     ]},
   { id:'math_2', subj:'數學', title:'時間小管家', q:'現在是下午 2 時 40 分，寵物散步 30 分鐘後回到家，會是幾時幾分？',
     opts:[
@@ -5354,7 +5354,7 @@ const G3_EVENTS_BANK = [
   // 自然
   { id:'sci_1', subj:'自然', title:'磁鐵小實驗', q:'寵物把磁鐵掉進草地，下列哪一樣東西會被磁鐵吸起來？',
     opts:[
-      { t:'迴紋針（鐵製品）', fb:'自然科學滿分！磁鐵會吸引鐵製品，獎勵 1 顆彩虹星鑽！', ok:true, reward:{ kind:'gem', key:'prism', icon:'🌈', name:'彩虹星鑽' } },
+      { t:'迴紋針', fb:'自然科學滿分！磁鐵會吸引鐵製品，獎勵 1 顆彩虹星鑽！', ok:true, reward:{ kind:'gem', key:'prism', icon:'🌈', name:'彩虹星鑽' } },
       { t:'橡皮擦與木頭尺', fb:'橡皮擦和木頭都不會被磁鐵吸引喔！送你一塊胡蘿蔔餅加油！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
     ]},
   { id:'sci_2', subj:'自然', title:'植物的秘密', q:'小花看起來快枯萎了，寵物想幫它長大，最需要立刻補充什麼？',
@@ -5405,7 +5405,7 @@ function markSeenEventId(seat, id){
 async function pickRandomG3Event(seat){
   // 1. 優先嘗試外部 AI 外掛掛載
   if (typeof window.RANDOM_EVENT_HOOK === 'function') {
-    try { const ev = await window.RANDOM_EVENT_HOOK(seat); if (ev && ev.q && Array.isArray(ev.opts)) return ev; } catch(e){}
+    try { const ev = await window.RANDOM_EVENT_HOOK(seat, typeof getSeenEventIds==="function" ? [...getSeenEventIds(seat)] : []); if (ev && ev.q && Array.isArray(ev.opts)) return ev; } catch(e){}
   }
   if (AI_EVENT_API_URL) {
     try {
@@ -5442,7 +5442,7 @@ async function triggerRandomEventForSeat(seat){
     '<span class="evt-tag">📚 三年級｜' + esc(ev.subj) + '・' + esc(ev.title) + '</span>' +
     '<div class="evt-q">' + esc(ev.q) + '</div>' +
     '<div class="evt-opts">' +
-      ev.opts.map((o, idx) => '<button type="button" class="evt-opt-btn" data-evtidx="' + idx + '">' + String.fromCharCode(65 + idx) + '. ' + esc(o.t) + '</button>').join('') +
+      (ev._shuffled || (ev._shuffled = ev.opts.slice().sort(()=>Math.random()-0.5))).map((o, idx) => '<button type="button" class="evt-opt-btn" data-evtidx="' + idx + '">' + String.fromCharCode(65 + idx) + '. ' + esc(o.t) + '</button>').join('') +
     '</div>' +
     '<div id="evtFbBox"></div>';
 
@@ -5452,7 +5452,7 @@ async function triggerRandomEventForSeat(seat){
     const btn = e.target.closest('[data-evtidx]');
     if (!btn) return;
     const idx = Number(btn.dataset.evtidx);
-    const picked = ev.opts[idx];
+    const picked = (ev._shuffled ? ev._shuffled[idx] : ev.opts[idx]);
     if (!picked) return;
 
     body.querySelectorAll('.evt-opt-btn').forEach((b, i) => {
