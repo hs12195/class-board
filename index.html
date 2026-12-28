@@ -5501,6 +5501,121 @@ bootFromLocalSnap();
 fetchBoard(true);
 </script>
   <script src="./events/g3-events.js"></script>
+<!-- petRestoreModule: 寵物放生快照與後台一鍵還原 -->
+<script>
+(function(){
+  const RELEASE_KEY = 'G3_RELEASED_BACKUP_V1';
+
+  function loadBackup(){
+    try { return JSON.parse(localStorage.getItem(RELEASE_KEY) || '[]'); }
+    catch(e){ return []; }
+  }
+  function saveBackup(list){
+    try { localStorage.setItem(RELEASE_KEY, JSON.stringify(list.slice(0, 30))); } catch(e){}
+  }
+
+  // 供放生動作呼叫：備份某座位的寵物資料
+  window.backupPetBeforeRelease = function(seat, reason){
+    try {
+      const board = (window.S && window.S.board) ? window.S.board : null;
+      if (!board || !board.pets || !board.pets[seat]) return;
+      const petData = JSON.parse(JSON.stringify(board.pets[seat]));
+      const score = (board.scores && typeof board.scores[seat] === 'number') ? board.scores[seat] : null;
+      const list = loadBackup();
+      list.unshift({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: new Date().toLocaleString('zh-TW', { hour12: false }),
+        seat: seat,
+        pet: petData,
+        score: score,
+        reason: reason || '前台放生'
+      });
+      saveBackup(list);
+      if (typeof window.renderPetRestorePanel === 'function') window.renderPetRestorePanel();
+    } catch(e){ console.warn('backupPetBeforeRelease error', e); }
+  };
+
+  // 一鍵還原寵物
+  window.restoreReleasedPet = function(backupId){
+    const list = loadBackup();
+    const idx = list.findIndex(x => x.id === backupId);
+    if (idx === -1) return alert('找不到該筆備份紀錄。');
+    const item = list[idx];
+    if (!confirm(`確定要還原「${item.seat} 號」的寵物（${item.pet?.name || item.pet?.species || '未命名'}）嗎？`)) return;
+
+    if (window.S && window.S.board) {
+      if (!window.S.board.pets) window.S.board.pets = {};
+      window.S.board.pets[item.seat] = JSON.parse(JSON.stringify(item.pet));
+      if (item.score !== null && window.S.board.scores && typeof window.S.board.scores[item.seat] === 'number') {
+        if (confirm(`是否同時將 ${item.seat} 號的星星數還原為當時的 ${item.score} 顆？（按「取消」則保留目前星星數）`)) {
+          window.S.board.scores[item.seat] = item.score;
+        }
+      }
+      if (typeof saveLocalSnap === 'function') saveLocalSnap(JSON.stringify(window.S.board));
+      if (typeof render === 'function') render();
+      list.splice(idx, 1);
+      saveBackup(list);
+      window.renderPetRestorePanel();
+      alert(`已成功還原 ${item.seat} 號的寵物！`);
+    } else {
+      alert('目前無法存取班級資料 S.board，請重新整理後再試。');
+    }
+  };
+
+  // 在畫面上建立「放生還原紀錄」浮動/內嵌開關（後台老師專用）
+  window.renderPetRestorePanel = function(){
+    const box = document.getElementById('petRestoreList');
+    if (!box) return;
+    const list = loadBackup();
+    if (!list.length) {
+      box.innerHTML = '<div style="color:#888;font-size:13px;padding:6px 0;">目前沒有放生備份紀錄。</div>';
+      return;
+    }
+    box.innerHTML = list.map(item => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid #eee;font-size:13px;">
+        <div>
+          <strong>${item.seat} 號</strong> · ${item.pet?.name || item.pet?.species || '寵物'}
+          <span style="color:#888;font-size:12px;">（${item.time}）</span>
+        </div>
+        <button type="button" onclick="window.restoreReleasedPet('${item.id}')" style="background:#2e7d32;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;">還原</button>
+      </div>
+    `).join('');
+  };
+
+  // 頁面載入後，自動在「最近加扣分紀錄」附近插入還原區塊，若找不到則在右下角加一個迷你救援按鈕
+  function mountPanel(){
+    if (document.getElementById('petRestoreWrap')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'petRestoreWrap';
+    wrap.style.cssText = 'margin:12px 0;padding:10px 12px;background:#fffaf0;border:1px solid #f0d9a8;border-radius:10px;';
+    wrap.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:14px;color:#8a5a00;">🛟 寵物放生回收桶（後台還原）</strong>
+        <button type="button" onclick="window.renderPetRestorePanel()" style="font-size:12px;border:1px solid #ccc;background:#fff;border-radius:4px;padding:2px 8px;cursor:pointer;">重新整理</button>
+      </div>
+      <div id="petRestoreList"></div>
+    `;
+
+    // 嘗試尋找包含「最近」或「紀錄」的後台區塊
+    const candidates = Array.from(document.querySelectorAll('h2,h3,h4,div')).filter(el =>
+      el.children.length === 0 && /最近.*紀錄|加扣分紀錄/.test(el.textContent || '')
+    );
+    if (candidates.length > 0) {
+      candidates[0].parentElement.appendChild(wrap);
+    } else {
+      // 備案：放在 body 最底端（老師滑到底部就能看到）
+      document.body.appendChild(wrap);
+    }
+    window.renderPetRestorePanel();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountPanel);
+  } else {
+    mountPanel();
+  }
+})();
+</script>
 </body>
 </html>
 
