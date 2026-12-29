@@ -2955,7 +2955,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#slotPull')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const pullBtn = $('#slotPull'); pullbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
+    const pullBtn = $('#slotPull'); pullBtn.disabled = true;
     $('#lottoMsg').textContent = '拉霸轉動中…';
     const reels = [$('#reel0'), $('#reel1'), $('#reel2')];
     const syms = ['⭐','🌙','☁️','⛵','🐦','+1','+2','+3'];
@@ -2984,7 +2984,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#wheelSpin')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const spinBtn = $('#wheelSpin'); spinbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
+    const spinBtn = $('#wheelSpin'); spinBtn.disabled = true;
     const drum = $('#wheelDrum'); drum.classList.add('spinning');
     $('#lottoMsg').textContent = '轉盤旋轉中，珠珠即將滾出…';
     try {
@@ -3028,7 +3028,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#ringThrow')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const throwBtn = $('#ringThrow'); throwbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
+    const throwBtn = $('#ringThrow'); throwBtn.disabled = true;
     $('#ringPosts').classList.add('paused');
     $('#lottoMsg').textContent = '圈圈飛出去啦…';
     try {
@@ -3054,7 +3054,7 @@ $('#lottoGame').addEventListener('click', async ev=>{
   if (ev.target.closest('#shootBall')) {
     S.lottoBusy = true;
     $('#lottoReroll').disabled = true;
-    const shootBtn = $('#shootBall'); shootbtn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
+    const shootBtn = $('#shootBall'); shootBtn.disabled = true;
     $('#bball').classList.add('shoot');
     $('#lottoMsg').textContent = '漂亮拋物線飛向籃框…';
     try {
@@ -4435,7 +4435,7 @@ $('#pickOv').addEventListener('click', async ev => {
   if (ev.target.closest('#pullTubeBtn') && !Pick.busy) {
     Pick.busy = true;
     const btn = $('#pullTubeBtn');
-    btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right");
+    btn.disabled = true;
     const box = $('#tubeBox');
     const stick = $('#tubeStick');
     box.classList.add('shake');
@@ -4731,7 +4731,7 @@ $('#adBody').addEventListener('click', async e=>{
     markDirty(card);
     card.querySelector('[data-rows]').innerHTML = rows.map(rowHtml).join('');
   } else if (act === 'save') {
-    btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right"); btn.textContent = '儲存中…';
+    btn.disabled = true; btn.textContent = '儲存中…';
     try {
       await gs('saveHomework', date, rows);
       delete S.dirty[date];
@@ -5258,7 +5258,7 @@ $('#adBody').addEventListener('click', async e=>{
     seen.add(seat); list.push({seat,name}); auto = Math.max(auto,seat)+1;
   });
   list.sort((a,b)=>a.seat-b.seat);
-  const btn = e.target; btn.disabled = true; if((ev._shuffled||ev.opts)[i]?.ok) btn.classList.add("right"); btn.textContent = '儲存中…';
+  const btn = e.target; btn.disabled = true; btn.textContent = '儲存中…';
   try {
     await gs('saveStudents', list);
     toast('名單已更新（'+list.length+' 人）');
