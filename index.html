@@ -597,22 +597,6 @@ textarea.in{min-height:220px;line-height:1.6;resize:vertical}
 .release-btn{margin-top:6px;width:100%;min-height:38px;border:2.5px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#FFE066,#B9DAA5);font-size:14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
 
 /* ---------- 🎮 遊戲化升級：全螢幕舞台 & 彩帶特效 ---------- */
-.pet-modal.park-fullscreen{
-  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
-  max-width:none!important;max-height:none!important;border-radius:0!important;border:0!important;
-  z-index:90!important;display:flex!important;flex-direction:column!important;padding:12px 16px!important;
-  background:#DFF3FF!important;
-}
-.pet-modal.park-fullscreen .pet-head-row,
-.pet-modal.park-fullscreen .pet-top-bar,
-.pet-modal.park-fullscreen .pet-nav,
-.pet-modal.park-fullscreen #petDrawAlert,
-.pet-modal.park-fullscreen #bagDrawerBox{ display:none!important; }
-.pet-modal.park-fullscreen #petBody{ flex:1;display:flex;flex-direction:column;min-height:0; }
-.pet-modal.park-fullscreen .park-stage{ flex:1;height:auto!important;min-height:0!important;border-radius:18px; }
-.pet-modal.park-fullscreen .park-sprite{ font-size:clamp(46px,7.5vh,78px)!important; }
-.pet-modal.park-fullscreen .park-entity.egg-ent .park-sprite{ font-size:clamp(38px,6vh,62px)!important; }
-.pet-modal.park-fullscreen .park-tag{ font-size:clamp(13px,2vh,18px)!important;padding:2px 10px!important; }
 .confetti-piece{
   position:fixed;top:-16px;width:12px;height:12px;z-index:9999;pointer-events:none;
   border-radius:3px;border:1.5px solid #3E3A39;
@@ -4197,7 +4181,7 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       saveLocalSnap(JSON.stringify(S.board));
       renderLeft();
       renderPetModal();
-      showPetEventBanner(res); if (action !== 'adopt' && action !== 'equip_acc' && action !== 'equip_title' && Math.random() < 0.40) { setTimeout(() => triggerRandomEventForSeat(PetUI.actorSeat), 450); }
+      showPetEventBanner(res); if (action !== 'adopt' && action !== 'equip_acc' && action !== 'equip_prop' && action !== 'equip_title' && Math.random() < 0.40) { setTimeout(() => triggerRandomEventForSeat(PetUI.actorSeat), 450); }
 
       if (res.hatchedNow) {
         fireConfetti(55); playGameSound('fanfare'); toast('🎉 恭喜破殼！全班獨一無二的「' + res.hatchedNow.name + ' ' + res.hatchedNow.icon + '」誕生了！');
@@ -5364,7 +5348,7 @@ $('#adBody').addEventListener('click', async e=>{
     const [seatS, giS] = rstBtn.dataset.restorepet.split(',');
     const seat = +seatS, gi = +giS;
     try {
-      await fbTxn('pets/' + seat, cur => {
+      const tx = await fbTxn('pets/' + seat, cur => {
         const rec = cur || { slots: [] };
         const slots = Array.isArray(rec.slots) ? rec.slots.filter(Boolean) : (rec.slots ? Object.values(rec.slots).filter(Boolean) : []);
         const bag = normBag(rec.bag);
@@ -5379,6 +5363,8 @@ $('#adBody').addEventListener('click', async e=>{
         bag.graduatedPets.splice(gi, 1);
         return { slots, bag };
       });
+      if (!tx || !tx.committed) return;
+      if (!tx.committed) return;
       toast('已還原 ' + seat + ' 號的寵物！');
       S.lastJson = ''; fetchBoard(true);
     } catch(err) { handleErr(err); }
@@ -5517,16 +5503,6 @@ function fireConfetti(count){
     setTimeout(() => el.remove(), 3800);
   }
 }
-document.addEventListener('click', e => {
-  if (e.target.closest('#parkFsBtn')) {
-    const modal = document.querySelector('#petOv .pet-modal');
-    if (!modal) return;
-    const on = modal.classList.toggle('park-fullscreen');
-    const btn = document.querySelector('#parkFsBtn');
-    if (btn) btn.textContent = on ? '✕ 退出全螢幕舞台' : '⛶ 全螢幕舞台';
-    if (on) { playGameSound('pop'); toast('🎮 已進入全螢幕大樂園舞台！點擊寵物就能互動喔'); }
-  }
-});
 /* =====================================================================
  * 🎲 國小三年級全科隨機偶發事件引擎（支援 AI 掛載・本機不重複輪播）
  * ===================================================================== */
@@ -5537,58 +5513,58 @@ const G3_EVENTS_BANK = [
   { id:'chi_1', subj:'國語', title:'成語小偵探', q:'寵物在森林看到兩隻小鳥一直互相稱讚、形影不離，哪個成語最適合形容牠們？',
     opts:[
       { t:'感情要好、互相陪伴', fb:'答對了！用詞精準，寵物開心地拍手並撿到 1 顆藍水晶！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
-      { t:'井底之蛙、各走各的', fb:'差一點點喔！「井底之蛙」是比喻見識短淺，不過勇敢作答還是得到小點心！', ok:false, reward:{ kind:'snack', key:'riceball', icon:'🍙', name:'海苔元氣飯糰' } }
+      { t:'井底之蛙、各走各的', fb:'差一點點喔！「井底之蛙」是比喻見識短淺，下次再細心想想看喔！', ok:false }
     ]},
   { id:'chi_2', subj:'國語', title:'標點符號救星', q:'「你今天寫完功課了嗎□」寵物忘了句尾要放哪個標點符號，快幫牠選一個！',
     opts:[
       { t:'問號（？）', fb:'完全正確！疑問句要用問號，寵物獎勵你一份暖呼呼蘋果派！', ok:true, reward:{ kind:'snack', key:'applepie', icon:'🥧', name:'暖呼呼蘋果派' } },
-      { t:'句號（。）', fb:'再想想看喔～這是問問題的句子，應該用問號（？）才對！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+      { t:'句號（。）', fb:'再想想看喔～這是問問題的句子，應該用問號（？）才對！', ok:false }
     ]},
   // 數學
   { id:'math_1', subj:'數學', title:'寶石分配任務', q:'寵物挖到 24 顆小石頭，要平分裝進 4 個袋子裡，每個袋子可以裝幾顆？',
     opts:[
       { t:'6 顆', fb:'算得又快又準！獲得 1 顆紅寶石碎片作為數學小達人獎勵！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
-      { t:'8 顆', fb:'那是分給 3 個袋子喔！下次再細心一點，先送你一杯珍奶補充腦力！', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
+      { t:'8 顆', fb:'那是分給 3 個袋子喔！下次再細心一點，加油，下次一定算對！', ok:false }
     ]},
   { id:'math_2', subj:'數學', title:'時間小管家', q:'現在是下午 2 時 40 分，寵物散步 30 分鐘後回到家，會是幾時幾分？',
     opts:[
       { t:'下午 3 時 10 分', fb:'時間換算滿分！獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
-      { t:'下午 2 時 70 分', fb:'記得 60 分鐘要進位成 1 小時喔！正確答案是 3 時 10 分。', ok:false, reward:{ kind:'snack', key:'honey', icon:'🥞', name:'金黃蜂蜜鬆餅' } }
+      { t:'下午 2 時 70 分', fb:'記得 60 分鐘要進位成 1 小時喔！正確答案是 3 時 10 分。', ok:false }
     ]},
   // 自然
   { id:'sci_1', subj:'自然', title:'磁鐵小實驗', q:'寵物把磁鐵掉進草地，下列哪一樣東西會被磁鐵吸起來？',
     opts:[
       { t:'迴紋針', fb:'自然科學滿分！磁鐵會吸引鐵製品，獎勵 1 顆彩虹星鑽！', ok:true, reward:{ kind:'gem', key:'prism', icon:'🌈', name:'彩虹星鑽' } },
-      { t:'橡皮擦與木頭尺', fb:'橡皮擦和木頭都不會被磁鐵吸引喔！送你一塊胡蘿蔔餅加油！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+      { t:'橡皮擦與木頭尺', fb:'橡皮擦和木頭都不會被磁鐵吸引喔！記得再檢查看看喔！', ok:false }
     ]},
   { id:'sci_2', subj:'自然', title:'植物的秘密', q:'小花看起來快枯萎了，寵物想幫它長大，最需要立刻補充什麼？',
     opts:[
       { t:'適量的水分和陽光', fb:'沒錯！植物需要陽光、空氣、水，獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
-      { t:'把花放進暗暗的盒子', fb:'沒有陽光植物沒辦法行光合作用喔！快拿出來曬太陽吧。', ok:false, reward:{ kind:'snack', key:'fish', icon:'🐟', name:'香酥小魚乾' } }
+      { t:'把花放進暗暗的盒子', fb:'沒有陽光植物沒辦法行光合作用喔！快拿出來曬太陽吧。', ok:false }
     ]},
   // 社會
   { id:'soc_1', subj:'社會', title:'校園好公民', q:'下課在走廊遇到同學不小心撞倒書本，寵物問你該怎麼辦？',
     opts:[
       { t:'主動停下來幫忙撿書本', fb:'真是貼心的好公民！獲得 1 顆藍水晶碎片與寵物大擁抱！', ok:true, reward:{ kind:'gem', key:'sapphire', icon:'🔵', name:'藍水晶碎片' } },
-      { t:'笑一笑直接跑去操場', fb:'互相幫忙才會有開心的班級喔，下次記得伸出援手！', ok:false, reward:{ kind:'snack', key:'riceball', icon:'🍙', name:'海苔元氣飯糰' } }
+      { t:'笑一笑直接跑去操場', fb:'互相幫忙才會有開心的班級喔，下次記得伸出援手！', ok:false }
     ]},
   // 英語
   { id:'eng_1', subj:'英語', title:'英語點心屋', q:'寵物肚子餓了，牠指著菜單說 "I want an apple." 牠想吃什麼？',
     opts:[
       { t:'蘋果（apple）', fb:'Awesome! 答對了！送你一份香甜的暖呼呼蘋果派！', ok:true, reward:{ kind:'snack', key:'applepie', icon:'🥧', name:'暖呼呼蘋果派' } },
-      { t:'香蕉（banana）', fb:'香蕉是 banana 喔！apple 是蘋果，下次再挑戰！', ok:false, reward:{ kind:'snack', key:'honey', icon:'🥞', name:'金黃蜂蜜鬆餅' } }
+      { t:'香蕉（banana）', fb:'香蕉是 banana 喔！apple 是蘋果，下次再挑戰！', ok:false }
     ]},
   // 健康與體育
   { id:'pe_1', subj:'健康與體育', title:'護眼小超人', q:'寵物已經看了 30 分鐘的電子書，接下來最該做什麼保護眼睛？',
     opts:[
       { t:'望遠休息 10 分鐘', fb:'Very good! 用眼 30 分鐘休息 10 分鐘，眼睛最健康！獲得紅寶石碎片！', ok:true, reward:{ kind:'gem', key:'ruby', icon:'🔴', name:'紅寶石碎片' } },
-      { t:'躺著關燈繼續看', fb:'躺著看和關燈滑螢幕都很傷眼睛喔，要趕快改掉這個習慣！', ok:false, reward:{ kind:'snack', key:'carrot', icon:'🥕', name:'脆甜胡蘿蔔餅' } }
+      { t:'躺著關燈繼續看', fb:'躺著看和關燈滑螢幕都很傷眼睛喔，要趕快改掉這個習慣！', ok:false }
     ]},
   // 藝術與生活
   { id:'art_1', subj:'藝術與生活', title:'調色魔法師', q:'寵物在畫畫時把「黃色」和「藍色」水彩混在一起，會變成什麼顏色？',
     opts:[
       { t:'綠色', fb:'答對囉！你是小小調色大師，獲得 1 顆翡翠石碎片！', ok:true, reward:{ kind:'gem', key:'emerald', icon:'🟢', name:'翡翠石碎片' } },
-      { t:'紫色', fb:'紅色加藍色才會變成紫色喔！黃色加藍色是綠色～', ok:false, reward:{ kind:'snack', key:'boba', icon:'🧋', name:'黑糖珍珠鮮奶' } }
+      { t:'紫色', fb:'紅色加藍色才會變成紫色喔！黃色加藍色是綠色～', ok:false }
     ]}
 ];
 
@@ -5633,7 +5609,15 @@ async function pickRandomG3Event(seat){
   return chosen;
 }
 
-async function triggerRandomEventForSeat(seat){
+async function triggerRandomEventForSeat(seat) {
+  try {
+    const todayKey = 'ev_daily_' + new Date().toLocaleDateString('zh-TW') + '_' + seat;
+    if (localStorage.getItem(todayKey) === '1') {
+      if (typeof toast === 'function') toast('今天的隨機小驚喜已經觸發過囉，明天再來！');
+      return false;
+    }
+    localStorage.setItem(todayKey, '1');
+  } catch (e) {}
   if (!S.board) return;
   const ev = await pickRandomG3Event(seat);
   if (!ev) return;
@@ -5664,10 +5648,10 @@ async function triggerRandomEventForSeat(seat){
       if (i === idx) b.classList.add(picked.ok ? 'right' : 'wrong');
     });
 
-    const rw = (picked && picked.ok && picked.reward) ? picked.reward : null;
+    const rw = (picked && picked.reward) ? picked.reward : null;
    if (picked.ok && rw) {
       try {
-        await fbTxn('pets/' + seat, cur => {
+        const tx = await fbTxn('pets/' + seat, cur => {
           const rec = cur || { slots: [] };
           const bag = normBag(rec.bag);
           if (rw.kind === 'gem') bag.gems[rw.key] = Number(bag.gems[rw.key] || 0) + 1;
@@ -5705,6 +5689,171 @@ bootFromLocalSnap();
 fetchBoard(true);
 </script>
   <script src="./events/g3-events.js"></script>
+<script id="gemini-patch-2026">
+(function() {
+  // ===== 1. 每日僅限觸發 1 次檢查 (依日期 + 座號) =====
+  window.canTriggerPropEventToday = function(seat) {
+    try {
+      const today = new Date().toLocaleDateString('zh-TW');
+      const key = 'prop_ev_daily_' + today + '_' + (seat || 'guest');
+      if (localStorage.getItem(key) === '1') {
+        if (typeof showToast === 'function') {
+          showToast('今天的道具驚喜已經觸發過囉，明天再來！');
+        }
+        return false;
+      }
+      localStorage.setItem(key, '1');
+      return true;
+    } catch (e) {
+      return true;
+    }
+  };
+
+  // ===== 2. 掃描並退還已購買但不適用的道具/飾品星星 =====
+  window.refundIncompatibleItemsForSeat = async function(seat, targetPet, shopItems) {
+    if (!seat || !targetPet || !shopItems) return 0;
+    let totalRefund = 0;
+    const refundedNames = [];
+
+    // 檢查已裝備/持有的棲地道具 (equippedProps)
+    if (Array.isArray(targetPet.equippedProps) && typeof isPropFitHab === 'function' && typeof getPetHab === 'function') {
+      const petHab = getPetHab(targetPet);
+      const keepProps = [];
+      for (const propItem of targetPet.equippedProps) {
+        const id = typeof propItem === 'string' ? propItem : (propItem && propItem.id);
+        const cfg = shopItems[id];
+        if (cfg && cfg.type === 'prop' && !isPropFitHab(cfg, petHab)) {
+          totalRefund += Number(cfg.cost || 0);
+          refundedNames.push(cfg.name);
+        } else {
+          keepProps.push(propItem);
+        }
+      }
+      targetPet.equippedProps = keepProps;
+    }
+
+    // 檢查已裝備的飾品 (equippedAccs / accs，視原本結構而定)
+    const accKey = Array.isArray(targetPet.equippedAccs) ? 'equippedAccs' : (Array.isArray(targetPet.accs) ? 'accs' : null);
+    if (accKey && typeof isAccFit === 'function' && typeof getPetBody === 'function') {
+      const petBody = getPetBody(targetPet);
+      const keepAccs = [];
+      for (const accItem of targetPet[accKey]) {
+        const id = typeof accItem === 'string' ? accItem : (accItem && accItem.id);
+        const cfg = shopItems[id];
+        if (cfg && cfg.type === 'acc' && !isAccFit(cfg, petBody)) {
+          totalRefund += Number(cfg.cost || 0);
+          refundedNames.push(cfg.name);
+        } else {
+          keepAccs.push(accItem);
+        }
+      }
+      targetPet[accKey] = keepAccs;
+    }
+
+    if (totalRefund > 0 && typeof refundStars === 'function') {
+      await refundStars(seat, totalRefund);
+      if (typeof showToast === 'function') {
+        showToast('已自動退還不適用道具「' + refundedNames.join('、') + '」，共退回 ⭐' + totalRefund + '！');
+      }
+    }
+    return totalRefund;
+  };
+})();
+</script>
+<script id="gemini-auto-refund-2026">
+(function() {
+  const REFUND_TABLE = [
+    // 飾品 (依 body)
+    { type:'acc', icon:'👑', name:'閃亮小皇冠', cost:8, fits:['quad','bird','reptile','mythic','fish','bug'] },
+    { type:'acc', icon:'🎀', name:'粉紅蝴蝶結', cost:5, fits:['quad','bird','reptile','mythic','fish','bug'] },
+    { type:'acc', icon:'🧣', name:'暖呼呼圍巾', cost:6, fits:['quad','bird','reptile','mythic'] },
+    { type:'acc', icon:'🕶️', name:'酷炫太陽眼鏡', cost:7, fits:['quad','bird','reptile','mythic','fish','bug'] },
+    { type:'acc', icon:'🪽', name:'天使小翅膀', cost:10, fits:['quad','bird','reptile','mythic','bug'] },
+    { type:'acc', icon:'🎩', name:'紳士魔術禮帽', cost:7, fits:['quad','bird','reptile','mythic'] },
+    { type:'acc', icon:'🎧', name:'潮流音樂耳機', cost:6, fits:['quad','bird','reptile','mythic'] },
+    { type:'acc', icon:'🌸', name:'春櫻小花飾', cost:4, fits:['quad','bird','reptile','mythic','fish','bug'] },
+    { type:'acc', icon:'🏅', name:'榮譽金牌項鍊', cost:9, fits:['quad','bird','reptile','mythic','fish','bug'] },
+    { type:'acc', icon:'🎒', name:'探險家小背包', cost:8, fits:['quad','bird','reptile','mythic'] },
+    // 棲地道具 (依 hab)
+    { type:'prop', icon:'🛟', name:'海邊泳圈', cost:8, hab:'beach' },
+    { type:'prop', icon:'🔥', name:'森林營火', cost:8, hab:'forest' },
+    { type:'prop', icon:'🪁', name:'草地風箏', cost:8, hab:'meadow' },
+    { type:'prop', icon:'🪴', name:'花園盆栽', cost:8, hab:'garden' },
+    { type:'prop', icon:'⛄', name:'冰原雪人', cost:8, hab:'snow' },
+    { type:'prop', icon:'☁️', name:'雲端軟綿抱枕', cost:8, hab:'cloud' }
+  ];
+
+  // 提供給後台或學生開啟寵物時手動/自動退星使用
+  window.checkAndRefundUnfitItems = async function(seat) {
+    if (!seat || typeof fbTxn !== 'function' || typeof refundStars !== 'function') return;
+    let totalRefund = 0;
+    const refundedNames = [];
+
+    const tx = await fbTxn('pets/' + seat, cur => {
+      if (!cur || !cur.slots) return undefined;
+      const rec = Object.assign({}, cur);
+      const isArr = Array.isArray(rec.slots);
+      const slots = isArr ? rec.slots.slice() : Object.values(rec.slots);
+      let changed = false;
+
+      for (const p of slots) {
+        if (!p || p.stage !== 'pet') continue;
+
+        // 1. 檢查已購買的棲地道具 (p.props 存的是 icon)
+        if (Array.isArray(p.props) && typeof getPetHab === 'function') {
+          const petHab = getPetHab(p);
+          const keepP = [];
+          for (const ic of p.props) {
+            const cfg = REFUND_TABLE.find(x => x.type === 'prop' && x.icon === ic);
+            if (cfg && cfg.hab !== petHab) {
+              totalRefund += cfg.cost;
+              refundedNames.push(cfg.name);
+              changed = true;
+            } else {
+              keepP.push(ic);
+            }
+          }
+          p.props = keepP;
+          if (Array.isArray(p.equippedProps)) {
+            p.equippedProps = p.equippedProps.filter(ic => keepP.includes(ic));
+          }
+        }
+
+        // 2. 檢查已購買的飾品 (p.accessories 存的是 icon)
+        if (Array.isArray(p.accessories) && typeof getPetBody === 'function' && typeof isAccFit === 'function') {
+          const petBody = getPetBody(p);
+          const keepA = [];
+          for (const ic of p.accessories) {
+            const cfg = REFUND_TABLE.find(x => x.type === 'acc' && x.icon === ic);
+            if (cfg && !isAccFit(cfg, petBody)) {
+              totalRefund += cfg.cost;
+              refundedNames.push(cfg.name);
+              changed = true;
+            } else {
+              keepA.push(ic);
+            }
+          }
+          p.accessories = keepA;
+        }
+      }
+      if (!changed) return undefined;
+      rec.slots = isArr ? slots : rec.slots;
+      return rec;
+    });
+
+    if (totalRefund > 0) {
+      await refundStars(seat, totalRefund);
+      if (typeof toast === 'function') {
+        toast('已自動退還不適用道具「' + refundedNames.join('、') + '」，共退回 ⭐' + totalRefund + '！');
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
+
+
+
+
 
