@@ -4055,7 +4055,7 @@ function renderPetModal(){
           '<span class="ms-pill ' + (hasSlide ? 'on' : '') + '">🛝滑梯(30)</span>' +
           '<span class="ms-pill ' + (hasRainbow ? 'on' : '') + '">🌈彩虹(' + CARNIVAL_GOAL + ')</span>' +
         '</div>' +
-        '<button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button>' + '<button type="button" class="btn sm sky" style="min-height:34px" id="parkFsBtn">⛶ 全螢幕舞台</button>' +
+        '<button type="button" class="btn sm" style="min-height:34px;background:#FFE066" id="findMyPetBtn">🔍 找我的寵物</button>' + 
       '</div>' +
       '<div class="park-stage" id="parkStage">' +
         parkBgSvg +
@@ -4181,7 +4181,7 @@ async function runPetAction(ownerSeat, slotIdx, action, extraArg){
       saveLocalSnap(JSON.stringify(S.board));
       renderLeft();
       renderPetModal();
-      showPetEventBanner(res); if (action !== 'adopt' && action !== 'equip_acc' && action !== 'equip_prop' && action !== 'equip_title' && Math.random() < 0.40) { setTimeout(() => triggerRandomEventForSeat(PetUI.actorSeat), 450); }
+      showPetEventBanner(res); if (action !== 'adopt' && action !== 'equip_acc' && action !== 'toggle_prop' && action !== 'equip_title' && Math.random() < 0.40) { setTimeout(() => triggerRandomEventForSeat(PetUI.actorSeat), 450); }
 
       if (res.hatchedNow) {
         fireConfetti(55); playGameSound('fanfare'); toast('🎉 恭喜破殼！全班獨一無二的「' + res.hatchedNow.name + ' ' + res.hatchedNow.icon + '」誕生了！');
@@ -5347,6 +5347,7 @@ $('#adBody').addEventListener('click', async e=>{
   if (rstBtn) {
     const [seatS, giS] = rstBtn.dataset.restorepet.split(',');
     const seat = +seatS, gi = +giS;
+    let slotFull = false;
     try {
       const tx = await fbTxn('pets/' + seat, cur => {
         const rec = cur || { slots: [] };
@@ -5354,7 +5355,7 @@ $('#adBody').addEventListener('click', async e=>{
         const bag = normBag(rec.bag);
         const gp = bag.graduatedPets[gi];
         if (!gp) return undefined;
-        if (slots.length >= 2) { toast('該生小窩已滿 2 隻，無法還原'); return undefined; }
+        if (slots.length >= 2) { slotFull = true; return undefined; }
         slots.push({
           stage:'pet', speciesId:gp.speciesId, speciesName:gp.speciesName, icon:gp.icon,
           rarity:gp.rarity||'可愛', careCount:Number(gp.careCount||35),
@@ -5363,8 +5364,8 @@ $('#adBody').addEventListener('click', async e=>{
         bag.graduatedPets.splice(gi, 1);
         return { slots, bag };
       });
+      if (slotFull) { toast('該生小窩已滿 2 隻，無法還原'); return; }
       if (!tx || !tx.committed) return;
-      if (!tx.committed) return;
       toast('已還原 ' + seat + ' 號的寵物！');
       S.lastJson = ''; fetchBoard(true);
     } catch(err) { handleErr(err); }
@@ -5610,14 +5611,16 @@ async function pickRandomG3Event(seat){
 }
 
 async function triggerRandomEventForSeat(seat) {
-  try {
-    const todayKey = 'ev_daily_' + new Date().toLocaleDateString('zh-TW') + '_' + seat;
-    if (localStorage.getItem(todayKey) === '1') {
-      if (typeof toast === 'function') toast('今天的隨機小驚喜已經觸發過囉，明天再來！');
-      return false;
-    }
-    localStorage.setItem(todayKey, '1');
-  } catch (e) {}
+  if (!S.sandbox) {
+    try {
+      const todayKey = 'ev_daily_' + new Date().toLocaleDateString('zh-TW') + '_' + seat;
+      if (localStorage.getItem(todayKey) === '1') {
+        if (typeof toast === 'function') toast('今天的隨機小驚喜已經觸發過囉，明天再來！');
+        return false;
+      }
+      localStorage.setItem(todayKey, '1');
+    } catch (e) {}
+  }
   if (!S.board) return;
   const ev = await pickRandomG3Event(seat);
   if (!ev) return;
@@ -5691,169 +5694,137 @@ fetchBoard(true);
   <script src="./events/g3-events.js"></script>
 <script id="gemini-patch-2026">
 (function() {
-  // ===== 1. 每日僅限觸發 1 次檢查 (依日期 + 座號) =====
-  window.canTriggerPropEventToday = function(seat) {
+  // ===== 自動檢查並退還「不適用已購道具/飾品」的星星或工坊寶石（交易鎖防覆蓋／防重複退款） =====
+  const REFUND_COSTS = {
+    '👑': 8, '🎀': 5, '🧣': 6, '🕶️': 7, '🪽': 10,
+    '🎩': 7, '🎧': 6, '🌸': 4, '🏅': 9, '🎒': 8,
+    '🛟': 6, '🔥': 7, '🪁': 6, '🪴': 5, '⛄': 6, '☁️': 8
+  };
+  const PROP_HAB_MAP = {
+    '🛟': 'beach', '🔥': 'forest', '🪁': 'meadow',
+    '🪴': 'garden', '⛄': 'snow', '☁️': 'cloud'
+  };
+
+  async function autoRefundInvalidItems(seat) {
+    if (!S || !S.board || !S.board.pets || !S.board.pets[seat] || S.sandbox) return;
+    let refundStarsTotal = 0;
+    let refundGemsTotal = {};
+
+    let slotFull = false;
     try {
-      const today = new Date().toLocaleDateString('zh-TW');
-      const key = 'prop_ev_daily_' + today + '_' + (seat || 'guest');
-      if (localStorage.getItem(key) === '1') {
-        if (typeof showToast === 'function') {
-          showToast('今天的道具驚喜已經觸發過囉，明天再來！');
-        }
-        return false;
+      const tx = await fbTxn('pets/' + seat, cur => {
+        if (!cur) return undefined;
+        const rec = Object.assign({}, cur);
+        const slots = Array.isArray(rec.slots)
+          ? rec.slots.filter(Boolean).map(x => Object.assign({}, x))
+          : (rec.slots ? Object.values(rec.slots).filter(Boolean).map(x => Object.assign({}, x)) : []);
+        const bag = normBag(rec.bag);
+        let changed = false;
+        let localStars = 0;
+        let localGems = {};
+
+        slots.forEach(p => {
+          if (!p || p.stage !== 'pet') return;
+          const body = typeof getPetBody === 'function' ? getPetBody(p) : 'quad';
+          const hab = typeof getPetHab === 'function' ? getPetHab(p) : 'meadow';
+
+          // 檢查不適用飾品（區分商店飾品退星星、工坊合成飾品退寶石）
+          if (Array.isArray(p.accessories)) {
+            const keptAcc = [];
+            p.accessories.forEach(ic => {
+              const meta = typeof getAccMetaByIcon === 'function' ? getAccMetaByIcon(ic) : null;
+              if (meta && typeof isAccFit === 'function' && !isAccFit(meta, body)) {
+                const craftDef = (typeof CRAFT_CATALOG !== 'undefined' && Array.isArray(CRAFT_CATALOG))
+                  ? CRAFT_CATALOG.find(c => c.icon === ic)
+                  : null;
+                if (craftDef && craftDef.recipe) {
+                  Object.keys(craftDef.recipe).forEach(gk => {
+                    const amt = Number(craftDef.recipe[gk] || 0);
+                    if (amt > 0) {
+                      bag.gems[gk] = Number(bag.gems[gk] || 0) + amt;
+                      localGems[gk] = (localGems[gk] || 0) + amt;
+                    }
+                  });
+                } else {
+                  localStars += (REFUND_COSTS[ic] || 0);
+                }
+                if (p.equippedAcc === ic) p.equippedAcc = '';
+                changed = true;
+              } else {
+                keptAcc.push(ic);
+              }
+            });
+            p.accessories = keptAcc;
+          }
+
+          // 檢查不適用場地道具
+          if (Array.isArray(p.props)) {
+            const keptProps = [];
+            p.props.forEach(ic => {
+              const reqHab = PROP_HAB_MAP[ic];
+              if (reqHab && reqHab !== hab) {
+                localStars += (REFUND_COSTS[ic] || 0);
+                if (Array.isArray(p.equippedProps)) {
+                  p.equippedProps = p.equippedProps.filter(x => x !== ic);
+                }
+                changed = true;
+              } else {
+                keptProps.push(ic);
+              }
+            });
+            p.props = keptProps;
+          }
+        });
+
+        if (!changed) return undefined;
+        refundStarsTotal = localStars;
+        refundGemsTotal = localGems;
+        rec.slots = slots;
+        rec.bag = bag;
+        return rec;
+      });
+
+      if (!tx || !tx.committed) return;
+
+      if (tx.value) {
+        S.board.pets[seat] = tx.value;
       }
-      localStorage.setItem(key, '1');
-      return true;
+      if (refundStarsTotal > 0) {
+        await fbPut('petStars/' + seat, SV_INC(refundStarsTotal));
+        if (!S.board.petStarTotal) S.board.petStarTotal = {};
+        S.board.petStarTotal[seat] = (S.board.petStarTotal[seat] || 0) + refundStarsTotal;
+      }
+
+      const gemMsgs = Object.keys(refundGemsTotal).map(gk => {
+        const gDef = (typeof GEMS_DEF !== 'undefined' && GEMS_DEF[gk]) ? GEMS_DEF[gk] : { icon: '💎', name: gk };
+        return gDef.icon + gDef.name + '×' + refundGemsTotal[gk];
+      });
+      if (typeof toast === 'function' && (refundStarsTotal > 0 || gemMsgs.length > 0)) {
+        const parts = [];
+        if (refundStarsTotal > 0) parts.push(refundStarsTotal + ' 顆星星');
+        if (gemMsgs.length > 0) parts.push(gemMsgs.join('、'));
+        toast('♻️ 已自動移除不適用道具並退還 ' + parts.join(' 與 ') + '！');
+      }
+      S.lastJson = '';
+      if (typeof renderPetModal === 'function' && document.querySelector('#petOv.show')) {
+        renderPetModal();
+      }
     } catch (e) {
-      return true;
+      console.error('自動退款失敗:', e);
     }
-  };
+  }
 
-  // ===== 2. 掃描並退還已購買但不適用的道具/飾品星星 =====
-  window.refundIncompatibleItemsForSeat = async function(seat, targetPet, shopItems) {
-    if (!seat || !targetPet || !shopItems) return 0;
-    let totalRefund = 0;
-    const refundedNames = [];
-
-    // 檢查已裝備/持有的棲地道具 (equippedProps)
-    if (Array.isArray(targetPet.equippedProps) && typeof isPropFitHab === 'function' && typeof getPetHab === 'function') {
-      const petHab = getPetHab(targetPet);
-      const keepProps = [];
-      for (const propItem of targetPet.equippedProps) {
-        const id = typeof propItem === 'string' ? propItem : (propItem && propItem.id);
-        const cfg = shopItems[id];
-        if (cfg && cfg.type === 'prop' && !isPropFitHab(cfg, petHab)) {
-          totalRefund += Number(cfg.cost || 0);
-          refundedNames.push(cfg.name);
-        } else {
-          keepProps.push(propItem);
-        }
+  // 開啟寵物樂園時自動靜默執行檢查
+  const _origOpenPet = window.openPetPark;
+  if (typeof _origOpenPet === 'function') {
+    window.openPetPark = function() {
+      _origOpenPet.apply(this, arguments);
+      if (typeof PetUI !== 'undefined' && PetUI.actorSeat) {
+        autoRefundInvalidItems(PetUI.actorSeat);
       }
-      targetPet.equippedProps = keepProps;
-    }
-
-    // 檢查已裝備的飾品 (equippedAccs / accs，視原本結構而定)
-    const accKey = Array.isArray(targetPet.equippedAccs) ? 'equippedAccs' : (Array.isArray(targetPet.accs) ? 'accs' : null);
-    if (accKey && typeof isAccFit === 'function' && typeof getPetBody === 'function') {
-      const petBody = getPetBody(targetPet);
-      const keepAccs = [];
-      for (const accItem of targetPet[accKey]) {
-        const id = typeof accItem === 'string' ? accItem : (accItem && accItem.id);
-        const cfg = shopItems[id];
-        if (cfg && cfg.type === 'acc' && !isAccFit(cfg, petBody)) {
-          totalRefund += Number(cfg.cost || 0);
-          refundedNames.push(cfg.name);
-        } else {
-          keepAccs.push(accItem);
-        }
-      }
-      targetPet[accKey] = keepAccs;
-    }
-
-    if (totalRefund > 0 && typeof refundStars === 'function') {
-      await refundStars(seat, totalRefund);
-      if (typeof showToast === 'function') {
-        showToast('已自動退還不適用道具「' + refundedNames.join('、') + '」，共退回 ⭐' + totalRefund + '！');
-      }
-    }
-    return totalRefund;
-  };
-})();
-</script>
-<script id="gemini-auto-refund-2026">
-(function() {
-  const REFUND_TABLE = [
-    // 飾品 (依 body)
-    { type:'acc', icon:'👑', name:'閃亮小皇冠', cost:8, fits:['quad','bird','reptile','mythic','fish','bug'] },
-    { type:'acc', icon:'🎀', name:'粉紅蝴蝶結', cost:5, fits:['quad','bird','reptile','mythic','fish','bug'] },
-    { type:'acc', icon:'🧣', name:'暖呼呼圍巾', cost:6, fits:['quad','bird','reptile','mythic'] },
-    { type:'acc', icon:'🕶️', name:'酷炫太陽眼鏡', cost:7, fits:['quad','bird','reptile','mythic','fish','bug'] },
-    { type:'acc', icon:'🪽', name:'天使小翅膀', cost:10, fits:['quad','bird','reptile','mythic','bug'] },
-    { type:'acc', icon:'🎩', name:'紳士魔術禮帽', cost:7, fits:['quad','bird','reptile','mythic'] },
-    { type:'acc', icon:'🎧', name:'潮流音樂耳機', cost:6, fits:['quad','bird','reptile','mythic'] },
-    { type:'acc', icon:'🌸', name:'春櫻小花飾', cost:4, fits:['quad','bird','reptile','mythic','fish','bug'] },
-    { type:'acc', icon:'🏅', name:'榮譽金牌項鍊', cost:9, fits:['quad','bird','reptile','mythic','fish','bug'] },
-    { type:'acc', icon:'🎒', name:'探險家小背包', cost:8, fits:['quad','bird','reptile','mythic'] },
-    // 棲地道具 (依 hab)
-    { type:'prop', icon:'🛟', name:'海邊泳圈', cost:8, hab:'beach' },
-    { type:'prop', icon:'🔥', name:'森林營火', cost:8, hab:'forest' },
-    { type:'prop', icon:'🪁', name:'草地風箏', cost:8, hab:'meadow' },
-    { type:'prop', icon:'🪴', name:'花園盆栽', cost:8, hab:'garden' },
-    { type:'prop', icon:'⛄', name:'冰原雪人', cost:8, hab:'snow' },
-    { type:'prop', icon:'☁️', name:'雲端軟綿抱枕', cost:8, hab:'cloud' }
-  ];
-
-  // 提供給後台或學生開啟寵物時手動/自動退星使用
-  window.checkAndRefundUnfitItems = async function(seat) {
-    if (!seat || typeof fbTxn !== 'function' || typeof refundStars !== 'function') return;
-    let totalRefund = 0;
-    const refundedNames = [];
-
-    const tx = await fbTxn('pets/' + seat, cur => {
-      if (!cur || !cur.slots) return undefined;
-      const rec = Object.assign({}, cur);
-      const isArr = Array.isArray(rec.slots);
-      const slots = isArr ? rec.slots.slice() : Object.values(rec.slots);
-      let changed = false;
-
-      for (const p of slots) {
-        if (!p || p.stage !== 'pet') continue;
-
-        // 1. 檢查已購買的棲地道具 (p.props 存的是 icon)
-        if (Array.isArray(p.props) && typeof getPetHab === 'function') {
-          const petHab = getPetHab(p);
-          const keepP = [];
-          for (const ic of p.props) {
-            const cfg = REFUND_TABLE.find(x => x.type === 'prop' && x.icon === ic);
-            if (cfg && cfg.hab !== petHab) {
-              totalRefund += cfg.cost;
-              refundedNames.push(cfg.name);
-              changed = true;
-            } else {
-              keepP.push(ic);
-            }
-          }
-          p.props = keepP;
-          if (Array.isArray(p.equippedProps)) {
-            p.equippedProps = p.equippedProps.filter(ic => keepP.includes(ic));
-          }
-        }
-
-        // 2. 檢查已購買的飾品 (p.accessories 存的是 icon)
-        if (Array.isArray(p.accessories) && typeof getPetBody === 'function' && typeof isAccFit === 'function') {
-          const petBody = getPetBody(p);
-          const keepA = [];
-          for (const ic of p.accessories) {
-            const cfg = REFUND_TABLE.find(x => x.type === 'acc' && x.icon === ic);
-            if (cfg && !isAccFit(cfg, petBody)) {
-              totalRefund += cfg.cost;
-              refundedNames.push(cfg.name);
-              changed = true;
-            } else {
-              keepA.push(ic);
-            }
-          }
-          p.accessories = keepA;
-        }
-      }
-      if (!changed) return undefined;
-      rec.slots = isArr ? slots : rec.slots;
-      return rec;
-    });
-
-    if (totalRefund > 0) {
-      await refundStars(seat, totalRefund);
-      if (typeof toast === 'function') {
-        toast('已自動退還不適用道具「' + refundedNames.join('、') + '」，共退回 ⭐' + totalRefund + '！');
-      }
-    }
-  };
+    };
+  }
 })();
 </script>
 </body>
 </html>
-
-
-
-
-
